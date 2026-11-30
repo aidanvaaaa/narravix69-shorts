@@ -314,10 +314,13 @@ export class PWorld {
 
     if (id === 1 || id === 4) inmates("neutral", false);
     if (id === 1) {
-      const wv = ease(t, at("single") - 0.5, at("single"));
+      const wv = ease(t, at("single") - 0.9, at("single") - 0.35);
       person("pris", PRISONER, PX, PZ, t > at("single") - 0.4 ? "grin" : "smile", { seed: 3, wave: wv > 0.02 ? wv : undefined });
       const hx = PX + right.x * 0.34, hz = PZ + right.z * 0.34;
-      if (wv > 0.5) crumb(hx, 1.6 + 0.03 * Math.sin(t * 3), hz, 0.12, false);
+      if (wv > 0.3) {
+        fxc.push({ key: "glowC", cw: 128, ch: 128, draw: drawGlow, at: [hx, 1.62, hz - 0.03], w: 0.42, h: 0.42, soft: true });
+        crumb(hx, 1.6 + 0.03 * Math.sin(t * 3), hz, 0.2, false);
+      }
       burst(hx, 1.6, hz, at("breadcrumb1"), 0.5);
     } else if (id === 2) {
       const k = walkK(t), p = lerp3(P_WALK[0], P_WALK[1], k), walking = k > 0 && k < 1;
