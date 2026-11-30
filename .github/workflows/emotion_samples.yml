@@ -9,6 +9,12 @@ on:
       text:
         description: "text to read in story mode"
         default: ""
+      voices:
+        description: "american_story voices (comma separated)"
+        default: "am_puck,am_liam,am_michael"
+
+permissions:
+  contents: write
 
 jobs:
   voices:
@@ -33,6 +39,7 @@ jobs:
       - name: Chatterbox samples
         env:
           STORY_TEXT: ${{ inputs.text }}
+          VOICES: ${{ inputs.voices }}
         run: |
           pip install --quiet chatterbox-tts faster-whisper
           python -m pipeline.emotion_samples ${{ inputs.mode || 'make' }}
@@ -43,3 +50,10 @@ jobs:
             out/emotion/*.mp3
             out/emotion/*.json
           retention-days: 7
+      - name: Save outputs to a branch (outputs/<run id>) so they can be fetched with git
+        if: always()
+        run: |
+          mkdir -p /tmp/o && cp out/emotion/*.mp3 out/emotion/*.json /tmp/o/ 2>/dev/null || true
+          cd /tmp/o && git init -q && git checkout -q -b x && git add -A
+          git -c user.name=narravix69-bot -c user.email=bot@users.noreply.github.com commit -qm "outputs ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x:refs/heads/outputs/${{ github.run_id }}
