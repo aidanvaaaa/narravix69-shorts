@@ -49,7 +49,8 @@ export const drawSpeech = (p: Pen, txt: string, size = 54) => {
   const g = p.g; g.fillStyle = "#ffffff"; g.strokeStyle = INK; g.lineWidth = 10;
   g.beginPath(); g.ellipse(256, 110, 236, 92, 0, 0, Math.PI * 2); g.fill(); g.stroke();
   g.beginPath(); g.moveTo(170, 185); g.lineTo(140, 250); g.lineTo(225, 195); g.fill(); g.stroke();
-  g.fillStyle = INK; g.font = `900 ${size}px Arial Black, Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, 256, 112);
+  g.fillStyle = INK; g.font = `900 ${size}px Arial Black, Arial`; g.textAlign = "center"; g.textBaseline = "middle";
+  const ls = txt.split("\n"); ls.forEach((l, i) => g.fillText(l, 256, 112 + (i - (ls.length - 1) / 2) * size * 1.08));
 };
 export const drawSweat = (p: Pen) => { p.ol = 6; p.poly([[64, 10], [100, 70], [64, 110], [28, 70]], "#bfe6ff"); p.ol = 12; };
 export const drawSparkle = (p: Pen) => {

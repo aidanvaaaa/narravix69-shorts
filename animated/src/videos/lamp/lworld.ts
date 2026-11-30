@@ -339,7 +339,7 @@ export class LWorld {
       fxc.push({ key: "tx" + key, cw: 512, ch: 256, draw: (pp) => drawText(pp, s2, col, rot, s2.length > 7 ? 70 : 100), at: p, w: w * (0.6 + 0.4 * u), h: w * 0.5 * (0.6 + 0.4 * u) });
     };
     const speech = (key: string, s2: string, p: V3, w: number, t0 = -1) => {
-      if (t0 >= 0 && t < t0) return; fxc.push({ key: "sp" + key, cw: 512, ch: 256, draw: (pp) => drawSpeech(pp, s2, s2.length > 14 ? 38 : 54), at: p, w, h: w * 0.5 });
+      if (t0 >= 0 && t < t0) return; const ml = Math.max(...s2.split("\n").map((l) => l.length)); fxc.push({ key: "sp" + key, cw: 512, ch: 256, draw: (pp) => drawSpeech(pp, s2, ml > 14 ? 40 : 54), at: p, w, h: w * 0.5 });
     };
     const sparkle = (p: V3, size: number, t0: number) => { const u = (t - t0) * 2; if (u < 0 || u > 1.4) return; fxc.push({ key: "spk", cw: 128, ch: 128, draw: drawSparkle, at: p, w: size * (0.5 + 0.5 * Math.sin(u * 3)), h: size * (0.5 + 0.5 * Math.sin(u * 3)), rot: u }); };
     const burst = (p: V3, size: number, t0: number) => { const u = (t - t0) / 0.4; if (u > 0 && u < 1) fxc.push({ key: "burst" + q(u, 12), cw: 512, ch: 512, draw: (pp) => { pp.g.scale(512 / 600, 512 / 600); fxBurst(pp, q(u, 12)); }, at: p, w: size, h: size }); };
@@ -427,7 +427,7 @@ export class LWorld {
       person("man", LAMP_MAN, 0.15, 0.5, "neutral", { seed: 3, side: true, mirror: true });
     } else if (id === 19) { // Dana: "Sir. This lamp has never worked."
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
-      speech("sir", "Sir. This lamp has never worked.", [0.15, 1.97, CASHIER[2] - 0.5], 0.62, at("sir") - 0.2);
+      speech("sir", "Sir. This lamp\nhas never worked.", [0.15, 1.97, CASHIER[2] - 0.5], 0.62, at("sir") - 0.2);
     } else if (id === 20) { // silence
       lampAt(LAMP_ON, 0, 0.35);
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
