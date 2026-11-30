@@ -374,7 +374,7 @@ export class PWorld {
       const gk = ease(t, at("empty") - 0.1, at("empty") + 0.35), jolt = t > at("empty") ? Math.max(0, 1 - (t - at("empty")) * 3) : 0;
       person("guardA", GUARD_A, lerp(-0.9, 0.3, gk), 3.55, t > at("empty") ? "shock" : "stern", { seed: 5, scale: 1.12, blink: false, tilt: q(-8 * jolt, 1), headTilt: q(8 * jolt, 1) });
       person("guardB", GUARD_B, lerp(3.0, 1.95, gk), 3.6, t > at("empty") ? "shock" : "stern", { seed: 6, scale: 1.1, blink: false, tilt: q(8 * jolt, 1), headTilt: q(-8 * jolt, 1) });
-      if (t > at("empty") + 0.1) for (const [x, k, s] of [[0.6, 0, "WHAT?!"], [1.65, 1, "HOW?!"], [1.1, 2, "?!"]] as const) {
+      if (t > at("empty") + 0.1) for (const [x, k, s] of [[0.85, 0, "WHAT?!"], [1.65, 1, "HOW?!"], [1.1, 2, "?!"]] as const) {
         const u = clamp01((t - at("empty") - 0.1 - k * 0.15) * 4);
         if (u > 0) fxc.push({ key: "wh" + k, cw: 512, ch: 256, draw: (p) => { const g = p.g; g.save(); g.translate(256, 135); g.rotate((k - 1) * 0.12); g.font = "900 100px Arial Black, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 22; g.strokeStyle = "#241726"; g.strokeText(s, 0, 0); g.fillStyle = k === 2 ? "#ffe066" : "#ff6a5a"; g.fillText(s, 0, 0); g.restore(); }, at: [x, 2.45 + (k === 2 ? 0.25 : 0), 3.4], w: 0.7 * u, h: 0.35 * u });
       }

@@ -43,7 +43,7 @@ const CAMS: Key[][] = [
    K(at("single") - 0.25, { pos: [0.22, 1.5, -0.85], look: [-0.25, 1.48, 0.6], fov: 42, roll: 0.03 }, 0.4)],
   // 2 morning routine: three-quarter view of the walk to the window
   [K(SCENES[1], { pos: [1.85, 1.45, 0.95], look: [-0.1, 1.15, -1.0], fov: 46 }), K(5.2, { pos: [1.88, 1.5, 0.2], look: [0.8, 1.4, -2.2], fov: 44 }, 1.0),
-   K(6.15, { pos: [1.9, 1.6, -0.55], look: [0.8, 1.45, -2.45], fov: 46 }, 0.75), K(at("leaves") + 0.2, { pos: [1.86, 1.62, -0.75], look: [0.75, 1.5, -2.5], fov: 42 }, 1.2)],
+   K(6.15, { pos: [1.9, 1.6, -0.5], look: [1.0, 1.45, -2.45], fov: 46 }, 0.75), K(at("leaves") + 0.2, { pos: [1.86, 1.62, -0.7], look: [0.95, 1.5, -2.5], fov: 42 }, 1.2)],
   // 3 the first pigeon: close on the window from inside
   [K(SCENES[2], { pos: [0.35, 1.5, -1.05], look: [0.65, 1.72, -2.65], fov: 32 })],
   // 4 two, then a hard cut to the wide cell full of pigeons on "forty"
@@ -90,7 +90,7 @@ export const camAt = (f: number): Cam => {
 /** shot 9: the warden marches from the far end of the corridor to the cell door */
 export const wardenX = (t: number) => lerp(-4.8, 0.95, ease(t, KW.warden - 0.6, KW.cell - 0.1));
 /** shot 2: prisoner walks from mid-cell to the window */
-export const P_WALK: [V3, V3] = [[-1.0, 0, 0.1], [0.98, 0, -2.2]];
+export const P_WALK: [V3, V3] = [[-1.0, 0, 0.1], [1.38, 0, -2.2]];
 export const walkK = (t: number) => clamp01((t - 4.35) / 2.0);
 
 /** the forty pigeons: home spots in the cell (shots 4-6), deterministic */
