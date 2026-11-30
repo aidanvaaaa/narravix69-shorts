@@ -19,7 +19,7 @@ export const OUTLET: V3 = [-0.75, 0.42, -0.37];
 export const DOOR: V3 = [-2.5, 0, 6];
 export const BREAK: V3 = [43, 0, 0];           // the break room (whiteboard on the back wall, z = -3)
 /** shot 1: outside in the parking lot, marching toward the doors (stays outside the front wall at z = 6) */
-export const lotWalk = (t: number): V3 => lerp3([-1.6, 0, 15.5], [-2.5, 0, 7.4], ease(t, -0.2, 3.3));
+export const lotWalk = (t: number): V3 => lerp3([-1.9, 0, 13.6], [-2.5, 0, 7.4], ease(t, -0.2, 3.3));
 /** the man walking in: from the doors to the counter */
 export const manWalk = (t: number, t0: number, t1: number): V3 => lerp3([-2.5, 0, 7.5], [CUSTOMER[0] - 0.2, 0, CUSTOMER[2] + 0.4], ease(t, t0, t1));
 
@@ -72,7 +72,7 @@ const CAMS: Key[][] = [
   // 21 the man smiles, close
   [K(S[20], { pos: [0.15, 1.46, 0.35], look: [-0.1, 1.44, 1.55], fov: 38 })],
   // 22 insert: OWNER name tag held up, sparkle
-  [K(S[21], { pos: [0.0, 1.25, 0.2], look: [-0.05, 1.12, 1.15], fov: 36, roll: 0.05 })],
+  [K(S[21], { pos: [-0.12, 1.3, 0.2], look: [-0.19, 1.13, 1.15], fov: 42, roll: 0.05 })],
   // 23 hero low angle: he was the owner (Kyle + Brenda shocked in front)
   [K(S[22], { pos: [0.55, 0.55, 2.7], look: [-0.05, 1.55, 0.6], fov: 60, roll: -0.06 })],
   // 24 47 weeks: side view of the counter, the same return over and over
@@ -82,7 +82,7 @@ const CAMS: Key[][] = [
   // 26 Kyle & Brenda on lamp duty in the parking lot
   [K(S[25], { pos: [3.2, 1.3, 14.5], look: [2.0, 1.15, 10.0], fov: 46, roll: -0.05 })],
   // 27 the lamp on Dana's desk: click... still no bulb
-  [K(S[26], { pos: [BREAK[0] + 0.25, 1.15, BREAK[2] + 1.15], look: [BREAK[0] + 0.55, 0.95, BREAK[2] + 0.2], fov: 42 }), K(S[26] + 0.1, { pos: [BREAK[0] + 0.35, 1.08, BREAK[2] + 0.85], look: [BREAK[0] + 0.55, 0.98, BREAK[2] + 0.2], fov: 38 }, 3.0)],
+  [K(S[26], { pos: [BREAK[0] + 0.15, 1.32, BREAK[2] + 1.75], look: [BREAK[0] + 0.5, 1.05, BREAK[2] + 0.2], fov: 46 }), K(S[26] + 0.1, { pos: [BREAK[0] + 0.2, 1.27, BREAK[2] + 1.45], look: [BREAK[0] + 0.5, 1.05, BREAK[2] + 0.2], fov: 42 }, 3.0)],
 ];
 
 /** every hold creeps in (Ricks-style constant camera life) */

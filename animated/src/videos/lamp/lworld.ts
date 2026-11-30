@@ -353,7 +353,7 @@ export class LWorld {
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], "neutral", { seed: 3, over: MAN_O, overKey: "m", mirror: true });
       txt("click", "*click*", [LAMP_ON[0] + 0.1, 1.75, LAMP_ON[2]], 0.4, "#ffffff", -0.05, at("nothing") - 0.4);
-      txt("noth", "NOTHING.", [LAMP_ON[0] + 0.45, 1.4, LAMP_ON[2]], 0.55, "#9aa0a8", 0.05, at("nothing"));
+      txt("noth", "NOTHING.", [LAMP_ON[0] + 0.12, 1.62, LAMP_ON[2] + 0.25], 0.55, "#9aa0a8", 0.05, at("nothing"));
     } else if (id === 17) { // shade off, no bulb
       lampAt(LAMP_ON, 0, 0.35 * ease(t, at("shade") - 0.4, at("shade")));
       txt("q", "?!", [LAMP_ON[0] + 0.12, 1.75, LAMP_ON[2] - 0.05], 0.22, "#ffe066", 0, at("bulb"));
