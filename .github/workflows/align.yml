@@ -27,12 +27,13 @@ jobs:
         env:
           AUDIO: ${{ inputs.audio }}
           TEXT: ${{ inputs.text }}
+          MODEL: base.en
         run: |
           mkdir -p /tmp/o
           python - <<'EOF'
           import json, os
           from faster_whisper import WhisperModel
-          wm = WhisperModel("small.en", device="cpu", compute_type="int8")
+          wm = WhisperModel(os.environ.get("MODEL") or "base.en", device="cpu", compute_type="int8")
           segs, _ = wm.transcribe(os.environ["AUDIO"], word_timestamps=True, initial_prompt=os.environ.get("TEXT") or None, vad_filter=False)
           words = [[w.word.strip(), round(w.start, 3), round(w.end, 3)] for s in segs for w in s.words]
           json.dump(words, open("/tmp/o/words.json", "w"))
