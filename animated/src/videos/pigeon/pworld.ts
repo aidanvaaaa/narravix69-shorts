@@ -51,7 +51,7 @@ export class PWorld {
   private strings: THREE.Mesh[] = []; private strMat = new THREE.MeshBasicMaterial({ color: "#cfc8b8" });
   private glow: THREE.Sprite;
   private clouds: THREE.Mesh[] = [];
-  private counter!: THREE.Mesh; private count0!: THREE.Texture; private countA!: THREE.Texture;
+  private counter!: THREE.Mesh; private count0!: THREE.Texture; private countA!: THREE.Texture; private countB!: THREE.Texture;
   private v = new THREE.Vector3();
 
   constructor() {
@@ -186,7 +186,7 @@ export class PWorld {
     decal("pg_v4", V1, 1.6, 3.2, -1.99, 2.6, 1.4, Math.PI / 2); decal("pg_v5", V2, 1.6, 3.2, 1.99, 2.6, -1.2, -Math.PI / 2); decal("pg_v6", V0, 1.4, 2.8, 1.99, 2.8, 1.6, -Math.PI / 2);
     decal("pg_v7", V0, 2.0, 2.2, -0.6, 3.1, 2.49, 0); decal("pg_v8", V2, 2.0, 2.2, 1.4, 3.1, 2.49, 0);
     decal("pg_v9", V1, 2.0, 4.0, -4.5, 6.2, 7.19, Math.PI); decal("pg_v10", V0, 2.0, 4.0, 3.2, 6.2, 7.19, Math.PI); decal("pg_v13", V2, 1.6, 3.6, -6.49, 5.0, 5.0, Math.PI / 2); decal("pg_v11", V2, 1.6, 3.2, -2.6, 2.6, 2.81, 0); decal("pg_v12", V1, 1.6, 3.2, 3.4, 2.6, 2.81, 0);
-    decal("pg_tallyM", tallyTex(), 1.1, 1.1, -1.99, 1.25, -1.0, Math.PI / 2);
+    decal("pg_tallyM", tallyTex(), 1.3, 1.3, -1.99, 1.35, -1.75, Math.PI / 2); decal("pg_tallyM2", tallyTex(), 1.0, 1.0, -1.99, 1.3, -0.45, Math.PI / 2);
     for (const [x, z, ry] of [[-1.98, -2.48, 0], [1.98, -2.48, -Math.PI / 2]] as const) decal("pg_webM", webTex(), 0.7, 0.7, x + (ry ? -0.0 : 0.35), 3.2, z + (ry ? 0.35 : 0), ry);
     for (const [x, z, s] of [[0.9, 0.9, 0.9], [-0.9, 1.9, 0.6], [2.6, 4.8, 1.1], [-2.0, 5.6, 0.8]] as const) decal("pg_puddleM", puddleTex(), s, s * 0.7, x, 0.006, z, 0.4, true);
     decal("pg_noPets", signTex("pg_noPetsT", [["NO", 70], ["PETS", 70]], true), 1.0, 0.62, 0.35, 3.8, 7.19, Math.PI);
@@ -197,9 +197,11 @@ export class PWorld {
     for (const [x, z, ry] of [[-3.0, 2.81, 0], [3.0, 2.81, 0], [-1.8, 7.19, Math.PI], [1.4, 7.19, Math.PI]] as const) {
       const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffe7a8" })); lamp.position.set(x, 3.0, z + (ry ? -0.08 : 0.08)); lamp.layers.set(NOINK); R.add(lamp);
     }
-    this.counter = decal("pg_countA", signTex("pg_countAT", [["DAYS WITHOUT", 40], ["AN ESCAPE", 40], ["2431", 96]]), 1.0, 0.62, 1.95, 3.8, 7.19, Math.PI);
+    this.countA = signTex("pg_countAT", [["DAYS WITHOUT", 40], ["AN ESCAPE", 40], ["2431", 96]]);
     this.count0 = signTex("pg_count0T", [["DAYS WITHOUT", 40], ["AN ESCAPE", 40], ["0", 110]]);
-    this.countA = (this.counter.material as THREE.MeshLambertMaterial).map!;
+    this.countB = signTex("pg_countBT", [["DAYS WITHOUT", 40], ["AN ESCAPE", 40], ["2461", 96]]);
+    this.counter = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.93), new THREE.MeshBasicMaterial({ map: this.countA, alphaTest: 0.4, side: THREE.DoubleSide }));
+    this.counter.position.set(1.95, 3.55, 7.17); this.counter.rotation.y = Math.PI; R.add(this.counter);
     // sky set clouds around the flock's path
     const cm = [0, 1, 2, 3].map((k) => cloudHD(k + 10, CLOUD_GOLD));
     for (let i = 0; i < 16; i++) {
@@ -251,7 +253,7 @@ export class PWorld {
     this.blanket.visible = id <= 8;
     const bk = id === 8 ? 1 - 0.85 * stringsK(t) : 1;
     this.blanket.scale.set(0.98 * Math.max(0.15, bk), 1, 0.92 * Math.max(0.15, bk));
-    (this.counter.material as THREE.MeshLambertMaterial).map = id >= 10 && t > at("empty") ? this.count0 : this.countA;
+    (this.counter.material as THREE.MeshBasicMaterial).map = id >= 10 && t > at("empty") ? this.count0 : id >= 9 ? this.countB : this.countA;
     this.door.rotation.y = id === 10 ? -1.25 * ease(t, KW.finds - 0.45, KW.finds + 0.25) : 0;
 
     // ---- cast ----
@@ -285,8 +287,10 @@ export class PWorld {
           const pos = lerp3(WINDOW, sp.p, smooth(k)); pos[1] += Math.sin(Math.PI * k) * 0.5;
           pigeon(i, pos[0], pos[1], pos[2], sp.mirror, flapAt(sp.ph, 4.5), 0, true);
         } else {
-          const pk = Math.max(0, Math.sin((t * 1.3 + sp.ph) * Math.PI * 2)) ** 6;
-          pigeon(i, sp.p[0], sp.p[1], sp.p[2], sp.mirror, -0.15, pk, false);
+          const sill = i < 2, pk = sill ? Math.max(0, Math.sin((t * 3.2 + sp.ph) * Math.PI * 2)) ** 2 : Math.max(0, Math.sin((t * 1.3 + sp.ph) * Math.PI * 2)) ** 6;
+          pigeon(i, sp.p[0], sp.p[1], sp.p[2], sill ? i === 0 : sp.mirror, -0.15, pk, false);
+          if (sill && pk > 0.6) for (let b = 0; b < 3; b++) crumb(0.7 + (b - 1) * 0.05 + (i ? 0.04 : -0.04), 1.6 + pk * 0.04 + b * 0.015, -2.6, 0.022, false);
+          if (!sill && i < 30) crumb(sp.p[0] + (sp.mirror ? -0.1 : 0.1), 0.012, sp.p[2] + 0.04, 0.045); // crumbs scattered on the floor
         }
       }
     };
@@ -317,7 +321,17 @@ export class PWorld {
     } else if (id === 2) {
       const k = walkK(t), p = lerp3(P_WALK[0], P_WALK[1], k), walking = k > 0 && k < 1;
       const dx = walking || k === 0 ? P_WALK[1][0] - P_WALK[0][0] : -1, dz = walking || k === 0 ? P_WALK[1][2] - P_WALK[0][2] : -0.25;
-      person("pris", PRISONER, p[0], p[2], t > at("leaves") - 0.4 ? "grin" : "smile", { seed: 3, side: true, mode: walking ? "march" : "stand", phase: walking ? (t * 1.7) % 1 : 0, mirror: dx * right.x + dz * right.z < 0 });
+      if (t < 6.3) {
+        const mir = dx * right.x + dz * right.z < 0;
+        person("pris", PRISONER, p[0], p[2], "smile", { seed: 3, side: true, mode: walking ? "march" : "stand", phase: walking ? (t * 1.7) % 1 : 0, mirror: mir });
+        const fl = Math.hypot(dx, dz), fx2 = dx / fl, fz2 = dz / fl, sw = walking ? Math.sin(t * 1.7 * Math.PI * 2) * 0.06 : 0;
+        crumb(p[0] + fx2 * (0.2 + sw), 0.98, p[2] + fz2 * (0.2 + sw), 0.075, false); // the breadcrumb in his hand
+      } else {
+        const lift = ease(t, 6.3, at("leaves") - 0.45), place = ease(t, at("leaves") - 0.45, at("leaves"));
+        person("pris", PRISONER, p[0], p[2], t > at("leaves") - 0.1 ? "grin" : "smile_closed", { seed: 3, mirror: true, look: 1, headTilt: q(-6 * lift, 1), wave: t < at("leaves") + 0.5 ? 0.15 + 0.6 * lift : undefined });
+        const hand: V3 = [p[0] - right.x * 0.36, 1.05 + 0.6 * lift, p[2] - right.z * 0.36];
+        if (place < 1) crumb(lerp(hand[0], 0.7, place), lerp(hand[1], 1.6, place), lerp(hand[2], -2.6, place), 0.075, false);
+      }
       if (t > at("leaves")) crumb(0.7, 1.556, -2.62);
       burst(0.7, 1.62, -2.6, at("leaves"), 0.35);
     } else if (id === 3 || id === 4) {
@@ -355,7 +369,14 @@ export class PWorld {
     } else if (id === 10) {
       inmates(t > at("empty") ? "grin" : "neutral", false, t > at("empty"));
       const ex: Expr = t > at("empty") ? "shock" : t > at("finds") - 0.2 ? "nervous" : "stern";
-      person("warden", WARDEN, 1.1, 3.25, ex, { seed: 9, blink: ex === "shock" ? false : undefined });
+      person("warden", WARDEN, 1.1, 3.25, ex, { seed: 9, blink: ex === "shock" ? false : undefined, headTilt: ex === "shock" ? q(Math.sin(t * 30) * 3, 1) : 0 });
+      const gk = ease(t, at("empty") - 0.1, at("empty") + 0.35), jolt = t > at("empty") ? Math.max(0, 1 - (t - at("empty")) * 3) : 0;
+      person("guardA", GUARD_A, lerp(-0.9, 0.3, gk), 3.55, t > at("empty") ? "shock" : "stern", { seed: 5, scale: 1.12, blink: false, tilt: q(-8 * jolt, 1), headTilt: q(8 * jolt, 1) });
+      person("guardB", GUARD_B, lerp(3.0, 1.95, gk), 3.6, t > at("empty") ? "shock" : "stern", { seed: 6, scale: 1.1, blink: false, tilt: q(8 * jolt, 1), headTilt: q(-8 * jolt, 1) });
+      if (t > at("empty") + 0.1) for (const [x, k, s] of [[0.3, 0, "WHAT?!"], [1.95, 1, "HOW?!"], [1.1, 2, "?!"]] as const) {
+        const u = clamp01((t - at("empty") - 0.1 - k * 0.15) * 4);
+        if (u > 0) fxc.push({ key: "wh" + k, cw: 512, ch: 256, draw: (p) => { const g = p.g; g.save(); g.translate(256, 135); g.rotate((k - 1) * 0.12); g.font = "900 100px Arial Black, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 22; g.strokeStyle = "#241726"; g.strokeText(s, 0, 0); g.fillStyle = k === 2 ? "#ffe066" : "#ff6a5a"; g.fillText(s, 0, 0); g.restore(); }, at: [x, 2.45 + (k === 2 ? 0.25 : 0), 3.4], w: 0.9 * u, h: 0.45 * u });
+      }
     } else if (id === 12) {
       crumb(-1.48, 0.665, -2.12, 0.11);
       burst(-1.48, 0.76, -2.1, at("breadcrumb2"), 0.32);

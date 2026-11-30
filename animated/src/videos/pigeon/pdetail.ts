@@ -88,7 +88,8 @@ export const vineTex = (seed: number) => ctex("pg_vine" + seed, 512, 1024, (g, r
 
 /** scratched tally marks + the escape plan doodle (transparent, 512 x 512) */
 export const tallyTex = () => ctex("pg_tally", 512, 512, (g, r) => {
-  g.strokeStyle = "rgba(236,230,218,0.85)"; g.lineCap = "round"; g.lineWidth = 4;
+  g.strokeStyle = "rgba(246,242,232,0.97)"; g.lineCap = "round"; g.lineWidth = 6;
+  g.font = "bold 40px Arial"; g.fillStyle = "rgba(246,242,232,0.97)"; g.fillText("DAY 2431", 300, 330);
   for (let row = 0; row < 5; row++) for (let grp = 0; grp < 6; grp++) {
     const x0 = 20 + grp * 80, y0 = 20 + row * 52;
     for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(x0 + k * 12 + r() * 2, y0); g.lineTo(x0 + k * 12 + r() * 3, y0 + 38); g.stroke(); }
@@ -102,7 +103,7 @@ export const tallyTex = () => ctex("pg_tally", 512, 512, (g, r) => {
   g.beginPath(); g.arc(360, 360, 12, 0, 7); g.moveTo(360, 372); g.lineTo(360, 420); g.moveTo(360, 385); g.lineTo(340, 360); g.moveTo(360, 385); g.lineTo(382, 360);
   g.moveTo(360, 420); g.lineTo(345, 450); g.moveTo(360, 420); g.lineTo(375, 450); g.stroke();
   for (const dx of [-30, 0, 30]) { g.beginPath(); g.moveTo(360 + dx * 0.5, 345); g.lineTo(360 + dx, 300); g.stroke(); g.beginPath(); g.arc(360 + dx, 292, 8, 0, 7); g.stroke(); }
-  g.font = "bold 46px Arial"; g.fillStyle = "rgba(236,230,218,0.85)"; g.fillText("PLAN", 400, 480);
+  g.font = "bold 46px Arial"; g.fillStyle = "rgba(246,242,232,0.97)"; g.fillText("PLAN", 400, 480);
 });
 
 export const webTex = () => ctex("pg_web", 256, 256, (g) => {
