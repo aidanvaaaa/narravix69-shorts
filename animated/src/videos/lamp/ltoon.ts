@@ -9,6 +9,18 @@ export const KYLE: Outfit = { jacket: VEST, pants: "#2b2f3a", boots: "#f4f1ea", 
 export const BRENDA: Outfit = { jacket: VEST, pants: "#3b3f52", boots: "#2b2b33", hat: "hair", hair: "#3a2216", skin: "#c99067" };
 export const MANAGER: Outfit = { jacket: VEST, pants: "#3d4440", boots: "#2b2b33", hat: null, skin: "#e8bf9c", build: "stout", moustache: "#3a2a20" };
 export const DANA: Outfit = { jacket: VEST, pants: "#2b2f3a", boots: "#2b2b33", hat: "hair", hair: "#1c1410", skin: "#d6a47e" };
+export const JERRY: Outfit = { jacket: "#2b5fb3", pants: "#2b2f3a", boots: "#2b2b33", hat: null, skin: "#f0c8a0", build: "adult", buttons: "#f4f1ea" };
+/** Jerry's tinfoil hat: a crinkled silver cone with a tiny antenna */
+export const tinfoil = (p: Pen) => {
+  const g = p.g; g.save();
+  const gr = g.createLinearGradient(200, 0, 400, 0); gr.addColorStop(0, "#9aa3ad"); gr.addColorStop(0.35, "#eef2f6"); gr.addColorStop(0.55, "#b9c2cb"); gr.addColorStop(0.8, "#f4f7fa"); gr.addColorStop(1, "#8e97a1");
+  g.fillStyle = gr; g.strokeStyle = INK; g.lineWidth = 7; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(186, 222); g.lineTo(214, 196); g.lineTo(236, 210); g.lineTo(262, 120); g.lineTo(286, 60); g.lineTo(300, 34); g.lineTo(318, 64); g.lineTo(338, 118); g.lineTo(364, 206); g.lineTo(388, 194); g.lineTo(414, 224); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(60,70,80,0.55)"; g.lineWidth = 3;
+  for (const [x0, y0, x1, y1] of [[250, 200, 280, 140], [300, 70, 290, 150], [320, 120, 350, 190], [270, 175, 330, 160], [230, 214, 262, 190], [340, 210, 372, 200], [300, 110, 316, 92]]) { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.moveTo(300, 36); g.lineTo(306, 2); g.stroke(); g.fillStyle = "#e2453c"; g.beginPath(); g.arc(306, 0, 9, 0, 7); g.fill(); g.stroke();
+  g.restore();
+};
 export const DANA_BOSS: Outfit = { ...DANA, jacket: "#1f2a44", buttons: "#e8c45a" };
 export const SHOPPER = (i: number): Outfit => ({
   jacket: ["#3b7dd8", "#3fae6a", "#f2c230", "#7b5ac9", "#f08a2c", "#2fb5b0"][i % 6], pants: ["#3b5b9a", "#2b2f3a", "#6b4a2e"][i % 3],

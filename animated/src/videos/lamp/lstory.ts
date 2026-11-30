@@ -58,8 +58,10 @@ const CAMS: Key[][] = [
   [K(S[9], { pos: [BREAK[0] - 0.95, 1.45, BREAK[2] + 0.75], look: [BREAK[0] - 1.35, 1.45, BREAK[2] - 0.6], fov: 40, roll: 0.06 })],
   // 11 Brenda: hearts
   [K(S[10], { pos: [BREAK[0] + 1.1, 1.45, BREAK[2] + 0.7], look: [BREAK[0] + 1.35, 1.45, BREAK[2] - 0.6], fov: 40, roll: -0.06 })],
-  // 12 the manager peeks from behind a shelf end, sweating
-  [K(S[11], { pos: [-2.2, 1.5, -0.4], look: [-3.2, 1.45, -3.05], fov: 40, roll: 0.1 })],
+  // 12 the manager peeks from behind a shelf end, sweating -> CUT to Jerry in electronics (tinfoil hat), snap in on "alien"
+  [K(S[11], { pos: [-2.2, 1.5, -0.4], look: [-3.2, 1.45, -3.05], fov: 40, roll: 0.1 }),
+   K(KW.jerry - 0.03, cu(-7.7, 3.25, Math.PI / 2 + 0.3, 1.75, 42, { roll: -0.08 }), 0, true),
+   K(KW.alien - 0.05, cu(-7.7, 3.25, Math.PI / 2 + 0.3, 1.3, 40, { roll: 0.1 }), 0.18)],
   // 13 WEEK 47: very low angle, he strides in (camera backs away in front of him)
   [K(S[12], (t) => { const m = manWalk(t, S[12] - 1.6, S[13] + 1.0); return { pos: [m[0] + 0.5, 0.35, m[2] - 2.3], look: [m[0], 1.5, m[2]], fov: 58, roll: 0.14 }; })],
   // 14 Dana, close (Kyle and Brenda peeking behind her)

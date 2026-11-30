@@ -10,8 +10,9 @@ import { TONE, CHAR } from "../bridge/shade";
 import { LIGHTS, LOOK } from "../bridge/lights";
 import { NOINK } from "../bridge/ink";
 import { carParts, CAR_COLS } from "../tsunami/tdetail";
+import { storeFloorTex, lotAsphaltTex, sidewalkTex, brickTex, awningTex, windowPostersTex, alienTvTex } from "./ltex";
 import {
-  LAMP_MAN, KYLE, BRENDA, MANAGER, DANA, DANA_BOSS, SHOPPER, glasses, nameTag, curls, ponytail, drawCash, drawHeart, drawText, drawSpeech, drawSweat, drawSparkle,
+  LAMP_MAN, KYLE, BRENDA, MANAGER, DANA, DANA_BOSS, SHOPPER, JERRY, tinfoil, glasses, nameTag, curls, ponytail, drawCash, drawHeart, drawText, drawSpeech, drawSweat, drawSparkle,
   signTex, boardTex, calendarTex, posterTex, productTex, floorTex, wallTex, asphaltTex,
 } from "./ltoon";
 import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, CASHIER, CUSTOMER, LAMP_ON, OUTLET, BREAK, manWalk, lotWalk, ease, clamp01, lerp, lerp3 } from "./lstory";
@@ -79,7 +80,7 @@ export class LWorld {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), unlit ? new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, transparent: false }) : lam(key, () => ({ map, side: THREE.DoubleSide })));
       m.position.set(x, y, z); m.rotation.y = ry; R.add(m); return m;
     };
-    const floor = lam("lp_floorM", () => ({ map: floorTex() })), wallA = lam("lp_wallA", () => ({ map: wallTex("#f3ead6", "#5f9e8f") }));
+    const floor = lam("lp_floorM", () => ({ map: storeFloorTex() })), wallA = lam("lp_wallA", () => ({ map: wallTex("#f3ead6", "#5f9e8f") }));
     const wallB = lam("lp_wallB", () => ({ map: wallTex("#e9f0f2", "#c8322e") })), ceil = lam("lp_ceil", () => ({ color: "#f4f1ea" }));
     const white = lam("lp_white", () => ({ color: "#f4f1ea" })), dark = lam("lp_dark", () => ({ color: "#2b2f3a" })), metal = lam("lp_metal", () => ({ color: "#a9adb5" }));
     const wood = lam("lp_wood", () => ({ color: "#b8875a" })), woodD = lam("lp_woodD", () => ({ color: "#7a5636" })), red = lam("lp_red", () => ({ color: "#c8322e" }));
@@ -88,7 +89,7 @@ export class LWorld {
     const panel = new THREE.MeshBasicMaterial({ color: "#fffaf0" });
 
     // ================= the store: x -9..9, z -14..6, ceiling 4.2 =================
-    box(floor, -9, -0.02, -14, 9, 0, 6, 1.2);
+    box(floor, -9, -0.02, -14, 9, 0, 6, 2.4);
     box(ceil, -9, 4.2, -14, 9, 4.3, 6);
     box(wallA, -9.1, 0, -14, -9, 4.2, 6, 1); box(wallA, 9, 0, -14, 9.1, 4.2, 6, 1); box(wallB, -9, 0, -14.1, 9, 4.2, -14, 1);
     // front wall with the glass door gap (x -3.6..-1.4) and a big window (x 1..8)
@@ -235,6 +236,26 @@ export class LWorld {
     box(woodD, 8.2, 0, -8.5, 8.95, 0.5, -1.5); box(woodD, 8.2, 1.2, -8.5, 8.95, 1.25, -1.5); box(woodD, 8.85, 0, -8.5, 8.95, 2.2, -1.5);
     const shades = ["#f2c230", "#e87ab0", "#3b7dd8", "#f4f1ea", "#3fae6a", "#e2453c", "#7b5ac9", "#f08a2c"];
     for (let k = 0; k < 10; k++) { const l = makeLamp(shades[k % 8], true); l.position.set(8.55, k % 2 ? 1.25 : 0.5, -8.1 + (k >> 1) * 1.45 + (k % 2) * 0.5); R.add(l); }
+    // ---- v3: life on the shop floor ----
+    const decal = (key: string, tex: THREE.Texture, w: number, d: number, x: number, z: number, rz = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: tex, transparent: true })); m.rotation.x = -Math.PI / 2; m.rotation.z = rz; m.position.set(x, 0.006, z); R.add(m); return m; };
+    decal("lp3_mat", signTex("lp3_matT", [["WELCOME", 90, "#e8dcc4"]], "#3a3d45", "#e8dcc4", "#2b2e35", 768, 320), 2.0, 0.9, -2.5, 5.35);
+    decal("lp3_matO", signTex("lp3_matOT", [["HELLO", 90, "#e8dcc4"]], "#5a3a2a", "#e8dcc4", "#3a2418", 768, 320), 1.8, 0.8, -2.5, 6.85);
+    for (let k = 0; k < 3; k++) decal("lp3_arrow" + k, signTex("lp3_arrowT", [["RETURNS →", 70]], "#f2c230", "#1c1c22", "#1c1c22", 512, 160), 0.9, 0.3, -1.9 + k * 0.55, 4.6 - k * 1.05, Math.PI / 2 + 0.55);
+    decal("lp3_receipt", signTex("lp3_rcT", [["REFUND", 40], ["LAMP  $24.99", 30], ["x47", 46, "#c8322e"]], "#ffffff", "#1c1c22", "#ffffff", 256, 384), 0.12, 0.2, 0.55, 1.75, 0.6);
+    // a display table of lamps that all work (glowing) right behind the customer spot
+    box(woodD, 0.35, 0, 3.35, 1.95, 0.72, 3.95); box(wood, 0.3, 0.72, 3.3, 2.0, 0.78, 4.0);
+    {
+      ["#3b7dd8", "#e87ab0", "#3fae6a", "#f08a2c"].forEach((c, k) => { const l = makeLamp(c, true); l.scale.setScalar(0.8); l.position.set(0.55 + k * 0.45, 0.78, 3.65); R.add(l);
+ });
+      const pl = new THREE.PointLight("#ffd79a", 1.0, 3.5, 1.5); pl.position.set(1.15, 1.6, 3.65); R.add(pl); }
+    plane("lp3_tested", signTex("lp3_testedT", [["ALL LAMPS", 64], ["TESTED ✓", 64, "#3fae6a"]], "#ffffff", "#1c1c22", "#3fae6a", 512, 256), 0.5, 0.25, 1.15, 0.92, 3.3, Math.PI);
+    // electronics corner (front-left): TV cabinet + TVs showing aliens, a roll of tinfoil, a hanging sign
+    box(woodD, -8.95, 0, 1.9, -8.25, 0.85, 4.7);
+    for (let k = 0; k < 3; k++) { const z = 2.35 + k * 0.95; box(dark, -8.85, 0.85, z - 0.42, -8.65, 1.5, z + 0.42);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.56), new THREE.MeshBasicMaterial({ map: alienTvTex(k) })); scr.position.set(-8.64, 1.175, z); scr.rotation.y = Math.PI / 2; scr.layers.set(NOINK); R.add(scr); }
+    { box(dark, -8.98, 1.75, 2.6, -8.92, 2.55, 4.1); const big = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.74), new THREE.MeshBasicMaterial({ map: alienTvTex(2) })); big.position.set(-8.91, 2.15, 3.35); big.rotation.y = Math.PI / 2; big.layers.set(NOINK); R.add(big); }
+    b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.4, 14).rotateX(Math.PI / 2).translate(-8.4, 0.92, 4.45), metal);
+    hang("lp3_sElec", signTex("lp3_sElecT", [["ELECTRONICS", 64]], "#3b7dd8", "#ffffff", "#ffffff"), 1.8, 0.5, -7.6, 3.2, 3.3, Math.PI / 2);
     // a few floor items: potted plants, a cart, a basket stack, a "wet floor" sign
     for (const [x, z] of [[-8.4, 5.4], [8.4, 5.4], [-8.4, -13.4]] as const) { b.add(new THREE.CylinderGeometry(0.28, 0.22, 0.5, 14).translate(x, 0.25, z), lam("lp_pot", () => ({ color: "#d9773a" }))); b.add(new THREE.SphereGeometry(0.5, 12, 10).translate(x, 0.95, z), lam("lp_leaf", () => ({ color: "#3f8a3a" }))); }
     for (let k = 0; k < 5; k++) box(red, -0.6 - 0.02 * k, 0.05 + k * 0.08, 3.8, 0.0 - 0.02 * k, 0.12 + k * 0.08, 4.25);
@@ -269,12 +290,72 @@ export class LWorld {
     plane("lp_dnf", signTex("lp_dnfT", [["DO NOT", 70], ["FIX", 90, "#c8322e"]], "#ffffff", "#1c1c22", "#1c1c22"), 0.16, 0.08, BX + 0.55, 0.82, 0.36, 0);
 
     // ================= outside: facade, sign, awning, parking lot =================
-    const facade = lam("lp_facade", () => ({ color: "#e8dcc4" }));
-    box(facade, -14, 0, 6.1, 14, 5.6, 6.3); box(lam("lp_awning", () => ({ color: "#c8322e" })), -9, 2.75, 6.3, 9, 2.85, 7.4);
-    plane("lp_bigsign", signTex("lp_bigsignT", [["BRIGHT HOME", 110]], "#c8322e", "#ffffff", "#ffffff", 1024, 192), 9, 1.7, 0, 4.3, 6.32);
-    plane("lp_open", signTex("lp_openT", [["OPEN", 110, "#ff4a4a"]], "#1c1c22", "#ff4a4a", "#ff4a4a"), 0.8, 0.4, -0.9, 2.2, 6.32);
-    { const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 80), lam("lp_lot", () => ({ map: asphaltTex() }))); m.rotation.x = -Math.PI / 2; m.position.set(0, -0.01, 46.3); m.receiveShadow = true; R.add(m); }
-    box(lam("lp_curb", () => ({ color: "#cfc8b8" })), -14, 0, 6.3, 14, 0.12, 8.2);
+    // v3 exterior: brick + stucco facade with real openings, striped awnings, marquee sign, sidewalk life, painted lot
+    const brick = lam("lp3_brickM", () => ({ map: brickTex() })), stucco = lam("lp3_stucco", () => ({ color: "#efe3c8" })), trim = lam("lp3_trim", () => ({ color: "#2f6b5a" }));
+    // brick lower storey (gaps for the door x -3.6..-1.4 and the window x 1..8)
+    box(brick, -14, 0, 6.1, -3.6, 3.0, 6.3, 1.6); box(brick, -1.4, 0, 6.1, 1, 3.0, 6.3, 1.6); box(brick, 8, 0, 6.1, 14, 3.0, 6.3, 1.6);
+    box(brick, 1, 0, 6.1, 8, 0.9, 6.3, 1.6); box(brick, -3.6, 2.7, 6.1, -1.4, 3.0, 6.3, 1.6);
+    // pilasters
+    for (const x of [-13.8, -9.2, -4.0, 1.2, 8.2, 13.6]) box(lam("lp3_pil", () => ({ color: "#9c4632" })), x - 0.22, 0, 6.1, x + 0.22, 3.05, 6.45);
+    // stucco upper storey, cornice, cap
+    box(stucco, -14, 3.0, 6.1, 14, 5.6, 6.3); box(trim, -14.2, 3.0, 6.25, 14.2, 3.15, 6.45);
+    box(stucco, -14.3, 5.55, 6.0, 14.3, 5.75, 6.6); box(trim, -14.35, 5.75, 5.95, 14.35, 5.85, 6.65);
+    for (let k = 0; k < 28; k++) box(stucco, -13.9 + k * 1.0, 5.3, 6.3, -13.75 + k * 1.0, 5.55, 6.42); // dentils
+    // window mullions, sill, posters on the glass
+    for (const x of [1, 3.33, 5.66, 8]) box(trim, x - 0.05, 0.9, 6.28, x + 0.05, 3.0, 6.36);
+    box(trim, 1, 0.86, 6.25, 8, 0.94, 6.45); box(trim, 1, 2.96, 6.28, 8, 3.02, 6.36);
+    { const m = new THREE.Mesh(new THREE.PlaneGeometry(6.9, 2.0), new THREE.MeshBasicMaterial({ map: windowPostersTex(), transparent: true, depthWrite: false })); m.position.set(4.5, 1.95, 6.34); R.add(m); }
+    // door frame + "WELCOME" decal
+    for (const x of [-3.6, -1.4]) box(trim, x - 0.07, 0, 6.28, x + 0.07, 2.75, 6.38); box(trim, -3.65, 2.65, 6.28, -1.35, 2.78, 6.38);
+    plane("lp3_welc", signTex("lp3_welcT", [["WELCOME!", 80], ["automatic doors (mostly)", 34, "#c8322e"]], "#ffffff", "#1c1c22", "#2f6b5a", 512, 192), 1.1, 0.4, -2.5, 1.55, 6.33);
+    // striped awnings (sloped canopy + scalloped valance)
+    const awnM = lam("lp3_awnM", () => ({ map: awningTex(), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }));
+    for (const [cx, w] of [[4.5, 7.6], [-2.5, 3.0]] as [number, number][]) {
+      const top = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.15), awnM); top.rotation.x = -1.15; top.position.set(cx, 3.0, 6.85); R.add(top);
+      const val = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.32), awnM); val.position.set(cx, 2.62, 7.37); R.add(val);
+      for (const dx of [-w / 2 + 0.1, w / 2 - 0.1]) b.add(new THREE.CylinderGeometry(0.015, 0.015, 1.2, 5).rotateX(1.1).translate(cx + dx, 2.95, 6.9), dark);
+    }
+    // marquee sign: dark backing + the sign + a ring of warm bulbs
+    box(lam("lp3_signBack", () => ({ color: "#7d1c18" })), -4.9, 3.35, 6.3, 4.9, 5.25, 6.5);
+    plane("lp_bigsign", signTex("lp_bigsignT", [["BRIGHT HOME", 110]], "#c8322e", "#ffffff", "#ffffff", 1024, 192), 9, 1.6, 0, 4.3, 6.52);
+    { const bm = new THREE.MeshBasicMaterial({ color: "#fff3c2" });
+      for (let k = 0; k < 46; k++) { const u = k / 46, per = 2 * (9.5 + 1.75); let d = u * per, x: number, y: number;
+        if (d < 9.5) { x = -4.75 + d; y = 5.17; } else if ((d -= 9.5) < 1.75) { x = 4.75; y = 5.17 - d; } else if ((d -= 1.75) < 9.5) { x = 4.75 - d; y = 3.42; } else { d -= 9.5; x = -4.75; y = 3.42 + d; }
+        const bl = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), bm); bl.position.set(x, y, 6.55); bl.layers.set(NOINK); R.add(bl); } }
+    plane("lp_open", signTex("lp_openT", [["OPEN", 110, "#ff4a4a"]], "#1c1c22", "#ff4a4a", "#ff4a4a"), 0.8, 0.4, -0.75, 2.2, 6.34);
+    // wall sconces by the door
+    for (const x of [-4.1, -0.9]) { box(dark, x - 0.06, 2.05, 6.3, x + 0.06, 2.2, 6.42); const sc = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), new THREE.MeshBasicMaterial({ color: "#ffe9a8" })); sc.position.set(x, 2.3, 6.45); sc.layers.set(NOINK); R.add(sc); }
+    // sidewalk slab + painted curb
+    box(lam("lp3_sideM", () => ({ map: sidewalkTex() })), -14, 0, 6.3, 14, 0.15, 8.9, 1.5);
+    box(lam("lp3_curbY", () => ({ color: "#e8c22e" })), -14, 0, 8.9, 14, 0.15, 9.05);
+    // the lot: properly tiled asphalt (4 m per repeat)
+    { const t = lotAsphaltTex(); t.repeat.set(30, 20); const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 80), lam("lp_lot", () => ({ map: t }))); m.rotation.x = -Math.PI / 2; m.position.set(0, -0.01, 46.3); m.receiveShadow = true; R.add(m); }
+    const paint = (w: number, d: number, x: number, z: number, col = "#f4f1e6", ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.88 })); m.rotation.x = -Math.PI / 2; m.rotation.z = ry; m.position.set(x, 0.004, z); R.add(m); return m; };
+    for (let k = 0; k < 10; k++) { paint(0.12, 4.8, -13.55 + k * 3.1, 15); paint(0.12, 4.8, -13.55 + k * 3.1, 22); }
+    for (let k = 0; k < 5; k++) paint(0.32, 2.8, -3.4 + k * 0.45, 10.5, "#f4f1e6"); // crosswalk to the door
+    paint(0.2, 1.4, 3.0, 11.4); { const ah = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-0.45, 0), new THREE.Vector2(0.45, 0), new THREE.Vector2(0, 0.7)])), new THREE.MeshBasicMaterial({ color: "#f4f1e6" })); ah.rotation.x = -Math.PI / 2; ah.rotation.z = Math.PI; ah.position.set(3.0, 0.005, 10.7); R.add(ah); }
+    paint(14, 0.3, -4, 9.3, "#d23a30"); // fire lane
+    // bollards, planters with shrubs, bench, trash can, ice chest, cart corral, sandwich board
+    const yel = lam("lp3_yel", () => ({ color: "#f2c230" })), green = lam("lp3_bush", () => ({ color: "#4f9a46" })), greenD = lam("lp3_bushD", () => ({ color: "#3b7a37" }));
+    for (const x of [-4.4, -3.2, -1.8, -0.6]) { b.add(new THREE.CylinderGeometry(0.11, 0.11, 0.95, 12).translate(x, 0.62, 8.55), yel); b.add(new THREE.SphereGeometry(0.11, 12, 6, 0, 6.3, 0, 1.6).translate(x, 1.1, 8.55), yel); box(dark, x - 0.115, 0.85, 8.44, x + 0.115, 0.9, 8.66); }
+    for (const x of [-6.2, 0.2, 9.4, -11]) { box(lam("lp3_planter", () => ({ color: "#8a6a4e" })), x - 0.55, 0.15, 6.55, x + 0.55, 0.75, 7.25);
+      for (let k = 0; k < 5; k++) b.add(new THREE.IcosahedronGeometry(0.28 + r() * 0.1, 1).translate(x - 0.35 + k * 0.18, 0.95 + r() * 0.15, 6.9 + (r() - 0.5) * 0.2), k % 2 ? green : greenD);
+      for (let k = 0; k < 3; k++) b.add(new THREE.SphereGeometry(0.05, 6, 5).translate(x - 0.3 + k * 0.3, 1.15 + r() * 0.1, 7.05), lam("lp3_flower" + (k % 3), () => ({ color: ["#e85a8a", "#f2c230", "#ffffff"][k % 3] }))); }
+    box(woodD, 10.6, 0.15, 7.5, 12.4, 0.2, 7.95); for (let k = 0; k < 3; k++) box(wood, 10.6, 0.48 + k * 0.01, 7.45 + k * 0.17, 12.4, 0.52 + k * 0.01, 7.6 + k * 0.17); box(wood, 10.6, 0.6, 7.95, 12.4, 1.0, 8.02);
+    for (const x of [10.7, 12.3]) box(dark, x - 0.04, 0.15, 7.45, x + 0.04, 0.5, 8.0);
+    b.add(new THREE.CylinderGeometry(0.3, 0.27, 0.95, 16).translate(-5.1, 0.62, 8.35), lam("lp3_trash", () => ({ color: "#2f6b5a" }))); b.add(new THREE.CylinderGeometry(0.33, 0.33, 0.08, 16).translate(-5.1, 1.12, 8.35), dark);
+    box(white, -8.4, 0.15, 6.5, -6.9, 1.35, 7.25); plane("lp3_ice", signTex("lp3_iceT", [["ICE", 120, "#3b7dd8"]], "#ffffff", "#3b7dd8", "#3b7dd8", 512, 192), 1.2, 0.45, -7.65, 0.95, 7.26);
+    // cart corral with carts
+    box(metal, 5.0, 0.15, 7.1, 8.4, 0.2, 7.15); box(metal, 5.0, 0.15, 8.2, 8.4, 0.2, 8.25); box(red, 4.95, 0.15, 7.1, 5.05, 1.0, 8.25);
+    plane("lp3_cartS", signTex("lp3_cartST", [["CART", 70], ["RETURN", 60]], "#c8322e", "#ffffff", "#ffffff", 512, 256), 0.6, 0.3, 5.0, 1.2, 7.7, Math.PI / 2);
+    for (let k = 0; k < 4; k++) { const cx = 5.6 + k * 0.32;
+      box(metal, cx - 0.04, 0.45, 7.25, cx + 0.42, 0.95, 8.05); box(red, cx + 0.4, 0.95, 7.25, cx + 0.46, 1.0, 8.05);
+      for (const wz of [7.3, 8.0]) b.add(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 8).rotateZ(Math.PI / 2).translate(cx + 0.2, 0.2, wz), dark); }
+    { const sb = signTex("lp3_sandT", [["LAMPS!", 90], ["returns?", 40, "#1c1c22"], ["ask for KYLE", 44, "#c8322e"]], "#fffaf0", "#c8322e", "#1c1c22", 512, 640);
+      const p1 = plane("lp3_sand1", sb, 0.62, 0.8, -0.3, 0.6, 8.25, 0); p1.rotation.x = -0.18; const p2 = plane("lp3_sand2", sb, 0.62, 0.8, -0.3, 0.6, 7.95, Math.PI); p2.rotation.x = 0.18; }
+    // trees in lot islands
+    for (const [tx, tz] of [[-13.5, 18.5], [13.5, 18.5], [-2.5, 26.5]] as [number, number][]) { box(lam("lp3_island", () => ({ color: "#bdb7aa" })), tx - 1.0, 0, tz - 1.0, tx + 1.0, 0.16, tz + 1.0); b.add(new THREE.CylinderGeometry(0.12, 0.16, 2.4, 8).translate(tx, 1.2, tz), woodD);
+      for (let k = 0; k < 5; k++) b.add(new THREE.IcosahedronGeometry(0.9 + r() * 0.4, 1).translate(tx + (r() - 0.5) * 1.2, 2.9 + r() * 0.8, tz + (r() - 0.5) * 1.2), k % 2 ? green : greenD); }
     for (let k = 0; k < 9; k++) carParts(CAR_COLS[k % CAR_COLS.length], b, new THREE.Matrix4().compose(V(-12 + k * 3.1, 0, 15 + (k % 2) * 7), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), (k % 2 ? 0 : Math.PI) + (r() - 0.5) * 0.2), V(1, 1, 1)));
     for (const x of [-10, 10]) { b.add(new THREE.CylinderGeometry(0.07, 0.07, 5, 8).translate(x, 2.5, 19), dark); box(dark, x - 0.5, 4.95, 18.9, x + 0.5, 5.05, 19.1); }
     for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), new THREE.MeshBasicMaterial({ map: cloudHD(k + 3, CLOUD_DAY), transparent: true, depthWrite: false, fog: false })); c.position.set(-60 + k * 60, 40 + k * 6, 200); c.lookAt(0, 30, 0); c.layers.set(NOINK); R.add(c); }
@@ -347,6 +428,7 @@ export class LWorld {
     const KYLE_O = (p: Pen) => nameTag(p, "KYLE"), BREN_O = (p: Pen) => { curls(p, BRENDA.hair!); nameTag(p, "BRENDA"); };
     const DANA_O = (p: Pen) => { ponytail(p, DANA.hair!); nameTag(p, "DANA", "#fff6c8"); }, MAN_O = (p: Pen) => glasses(p), MGR_O = (p: Pen) => { glasses(p, 316); nameTag(p, "MGR", "#ffffff", 476); };
     const shoppers = (n: number, expr: Expr = "neutral") => { for (let i = 0; i < n; i++) person("sh" + i, SHOPPER(i), [-4.5, 6.2, -1.6, 4.4, -7.5, 2.6][i], [-4.6, -3.2, 3.4, -0.8, 1.6, -6.4][i], expr, { seed: 60 + i, mirror: i % 2 === 1 }); };
+    const JERRY_O = (p: Pen) => { tinfoil(p); nameTag(p, "JERRY", "#dbe8ff"); };
     const staffBehind = (expr: Expr) => { person("kyle", KYLE, -1.1, -1.55, expr, { seed: 11, over: KYLE_O, overKey: "k" }); person("bren", BRENDA, 1.35, -1.6, expr, { seed: 12, over: BREN_O, overKey: "b" }); };
 
     const T0 = s.t0;
@@ -396,11 +478,16 @@ export class LWorld {
       if (id === 9) txt("pool", "$$$", [BX - 0.1, 1.15, 0.0], 0.45, "#7fe07f", 0.05, at("pool"));
       if (id === 10) speech("crazy", "He's crazy.", [BX - 1.0, 2.0, -0.6], 0.6, at("crazy") - 0.3);
       if (id === 11) { for (let k = 0; k < 4; k++) { const u = ((t - T0) * 0.8 + k * 0.25) % 1; fxc.push({ key: "heart", cw: 512, ch: 300, draw: drawHeart, at: [BX + 1.2 + 0.25 * Math.sin(k * 2 + t * 2), 1.75 + 0.6 * u, -0.7], w: 0.18, h: 0.105 }); } }
-    } else if (id === 12) { // manager peeks
+    } else if (id === 12 && t < at("jerry") - 0.03) { // manager peeks
       person("mgr", MANAGER, -3.05, -3.0, "nervous", { seed: 13, over: MGR_O, overKey: "g", headTilt: -8 });
       sweat([-2.85, 1.62, -2.9], T0);
       txt("eye", "...", [-2.6, 1.95, -2.9], 0.4, "#ffffff", 0, at("eye") - 0.2);
       shoppers(2);
+    } else if (id === 12) { // NEW: Jerry from electronics, tinfoil hat, TVs full of aliens behind him
+      const al = t > at("alien") - 0.05;
+      person("jerry", JERRY, -7.7, 3.25, al ? "shock" : "stern", { seed: 21, over: JERRY_O, overKey: "j", headTilt: al ? 6 : -4, blink: al ? false : undefined });
+      txt("jer", "JERRY", [-7.45, 2.02, 3.0], 0.42, "#ffffff", 0, at("jerry"));
+      txt("alien", "ALIEN?!", [-7.55, 1.98, 3.55], 0.62, "#7be05a", 0.12, at("alien"));
     } else if (id === 13) { // WEEK 47, backlit entrance
       const m = manWalk(t, T0 - 1.6, SCENES[13] + 1.0);
       person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, mode: "march", phase: (t * 1.9) % 1, over: MAN_O, overKey: "m" });
@@ -457,6 +544,7 @@ export class LWorld {
       for (let k = 0; k < 18; k++) { const u = ((t - T0) * 0.7 + hh(k, 2)) % 1; fxc.push({ key: "conf" + (k % 5), cw: 64, ch: 64, draw: (p) => { p.g.fillStyle = ["#e2453c", "#f2c230", "#3b7dd8", "#3fae6a", "#e87ab0"][k % 5]; p.g.fillRect(8, 20, 48, 24); }, at: [CASHIER[0] - 0.8 + hh(k, 1) * 1.6, 2.4 - u * 1.8, CASHIER[2] + 0.4 + hh(k, 3) * 0.4], w: 0.06, h: 0.06, rot: t * 3 + k }); }
       txt("prom", "PROMOTED", [CASHIER[0], 1.86, CASHIER[2] + 0.2], 0.8, "#ffe066", -0.06, at("promoted"));
     } else if (id === 26) { // lamp duty in the parking lot
+      person("jerry", JERRY, 3.35, 11.6, "stern", { seed: 21, over: JERRY_O, overKey: "j", headTilt: 14 });
       this.lamp.visible = false;
       person("kyle", KYLE, 1.4, 10.0, "nervous", { seed: 11, over: KYLE_O, overKey: "k" });
       person("bren", BRENDA, 2.4, 10.2, "nervous", { seed: 12, over: BREN_O, overKey: "b" });

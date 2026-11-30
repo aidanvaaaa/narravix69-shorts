@@ -1,0 +1,45 @@
+name: Align captions (word timings)
+
+on:
+  workflow_dispatch:
+    inputs:
+      audio:
+        description: "path in the repo of the audio file (wav/mp3)"
+        required: true
+      text:
+        description: "the script (helps Whisper spell words right)"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet faster-whisper
+      - name: Transcribe with word timings
+        env:
+          AUDIO: ${{ inputs.audio }}
+          TEXT: ${{ inputs.text }}
+        run: |
+          mkdir -p /tmp/o
+          python - <<'EOF'
+          import json, os
+          from faster_whisper import WhisperModel
+          wm = WhisperModel("small.en", device="cpu", compute_type="int8")
+          segs, _ = wm.transcribe(os.environ["AUDIO"], word_timestamps=True, initial_prompt=os.environ.get("TEXT") or None, vad_filter=False)
+          words = [[w.word.strip(), round(w.start, 3), round(w.end, 3)] for s in segs for w in s.words]
+          json.dump(words, open("/tmp/o/words.json", "w"))
+          print(len(words), "words;", " ".join(w[0] for w in words))
+          EOF
+      - name: Save outputs to a branch (outputs/<run id>)
+        run: |
+          cd /tmp/o && git init -q && git checkout -q -b x && git add -A
+          git -c user.name=narravix69-bot -c user.email=bot@users.noreply.github.com commit -qm "outputs ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x:refs/heads/outputs/${{ github.run_id }}
