@@ -403,8 +403,8 @@ export class LWorld {
     } else if (id === 27) { // still no bulb
       this.lamp.visible = false;
       const BX = BREAK[0];
-      txt("click2", "*click*", [BX + 0.15, 1.12, 0.8], 0.32, "#ffffff", 0.05, at("still") - 0.3);
-      txt("still", "STILL NO BULB", [BX + 0.4, 1.44, 0.72], 0.42, "#ffe066", -0.05, at("still") + 0.3);
+      txt("click2", "*click*", [BX + 0.3, 1.14, 0.8], 0.2, "#ffffff", 0.05, at("still") - 0.3);
+      txt("still", "STILL NO BULB", [BX + 0.43, 1.38, 0.62], 0.26, "#ffe066", -0.05, at("still") + 0.3);
     }
     if (id === 18 || id === 20) this.lamp.visible = true;
 
