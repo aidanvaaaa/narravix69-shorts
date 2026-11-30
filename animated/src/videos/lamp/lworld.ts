@@ -420,14 +420,14 @@ export class LWorld {
     } else if (id === 17) { // shade off, no bulb
       lampAt(LAMP_ON, 0, 0.35 * ease(t, at("shade") - 0.4, at("shade")));
       txt("q", "?!", [LAMP_ON[0] + 0.12, 1.75, LAMP_ON[2] - 0.05], 0.22, "#ffe066", 0, at("bulb"));
-      txt("nob", "NO BULB", [LAMP_ON[0] - 0.05, 1.62, LAMP_ON[2] + 0.04], 0.22, "#ff6a5a", 0.15, at("bulb") + 0.1);
+      txt("nob", "NO BULB", [LAMP_ON[0] + 0.0, 1.62, LAMP_ON[2] + 0.04], 0.2, "#ff6a5a", 0.15, at("bulb") + 0.1);
     } else if (id === 18) { // stare-down profile
       lampAt(LAMP_ON, 0, 0.35);
       person("dana", DANA, 0.15, -0.42, "stern", { seed: 14, side: true, over: undefined });
       person("man", LAMP_MAN, 0.15, 0.5, "neutral", { seed: 3, side: true, mirror: true });
     } else if (id === 19) { // Dana: "Sir. This lamp has never worked."
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
-      speech("sir", "Sir. This lamp has never worked.", [CASHIER[0] + 0.35, 1.8, CASHIER[2] + 0.25], 0.6, at("sir") - 0.2);
+      speech("sir", "Sir. This lamp has never worked.", [CASHIER[0] + 0.08, 1.83, CASHIER[2] + 0.35], 0.55, at("sir") - 0.2);
     } else if (id === 20) { // silence
       lampAt(LAMP_ON, 0, 0.35);
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
@@ -467,7 +467,7 @@ export class LWorld {
       this.lamp.visible = false;
       const BX = BREAK[0];
       txt("click2", "*click*", [BX + 0.3, 1.14, 0.8], 0.2, "#ffffff", 0.05, at("still") - 0.3);
-      txt("still", "STILL NO BULB", [BX + 0.36, 1.38, 0.62], 0.23, "#ffe066", -0.05, at("still") + 0.3);
+      txt("still", "STILL NO BULB", [BX + 0.28, 1.38, 0.62], 0.2, "#ffe066", -0.05, at("still") + 0.3);
     }
     if (id === 18 || id === 20) this.lamp.visible = true;
 

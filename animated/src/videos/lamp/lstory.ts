@@ -71,7 +71,7 @@ const CAMS: Key[][] = [
   // 17 top-down into the lamp: shade off, no bulb
   [K(S[16], { pos: [LAMP_ON[0], 2.05, LAMP_ON[2] + 0.05], look: [LAMP_ON[0], 1.2, LAMP_ON[2]], fov: 40, roll: 0.3 })],
   // 18 the stare-down: tight profiles across the counter, dutch tilt
-  [K(S[17], { pos: [-2.9, 1.5, 0.04], look: [0.1, 1.45, 0.04], fov: 44, roll: -0.16 }), K(S[17] + 0.1, { pos: [-2.6, 1.5, 0.04], look: [0.1, 1.45, 0.04], fov: 42, roll: -0.18 }, 1.8)],
+  [K(S[17], { pos: [-3.2, 1.5, 0.04], look: [0.1, 1.45, 0.04], fov: 44, roll: -0.16 }), K(S[17] + 0.1, { pos: [-2.95, 1.5, 0.04], look: [0.1, 1.45, 0.04], fov: 42, roll: -0.18 }, 1.8)],
   // 19 Dana, close: "Sir. This lamp has never worked."
   [K(S[18], cu(CASHIER[0], CASHIER[2], -0.15, 1.75, 40, { ly: 0.08 }))],
   // 20 the whole store goes silent: high wide shot
