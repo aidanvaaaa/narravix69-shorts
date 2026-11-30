@@ -28,7 +28,7 @@ def youtube(path, plan):
     body = {"snippet": {"title": (plan["title"] + " #Shorts")[:100], "description": caption_text(plan),
                         "tags": plan["hashtags"], "categoryId": "24"},
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
-                       "containsSyntheticMedia": True}}
+                       "containsSyntheticMedia": False}}
     req = yt.videos().insert(part="snippet,status", body=body,
                              media_body=MediaFileUpload(str(path), mimetype="video/mp4", resumable=True))
     resp = None
