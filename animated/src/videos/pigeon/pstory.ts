@@ -40,7 +40,7 @@ const K = (t: number, c: Cam | ((t: number) => Cam), dur = 0.8, cut = false): Ke
 const CAMS: Key[][] = [
   // 1 hook: medium on the prisoner, punch in on "single breadcrumb"
   [K(0, { pos: [0.6, 1.55, -1.45], look: [-0.3, 1.38, 0.6], fov: 50, roll: 0.05 }), K(0.01, { pos: [0.28, 1.52, -0.95], look: [-0.3, 1.4, 0.6], fov: 44, roll: -0.02 }, 0.55),
-   K(at("single") - 0.25, { pos: [0.2, 1.52, -0.8], look: [-0.08, 1.55, 0.6], fov: 42, roll: 0.03 }, 0.4)],
+   K(at("single") - 0.25, { pos: [0.02, 1.52, -0.9], look: [-0.45, 1.52, 0.6], fov: 46, roll: 0.03 }, 0.4)],
   // 2 morning routine: three-quarter view of the walk to the window
   [K(SCENES[1], { pos: [1.85, 1.45, 0.95], look: [-0.1, 1.15, -1.0], fov: 46 }), K(5.2, { pos: [1.88, 1.5, 0.2], look: [0.8, 1.4, -2.2], fov: 44 }, 1.0),
    K(6.15, { pos: [1.9, 1.6, -0.5], look: [1.0, 1.45, -2.45], fov: 46 }, 0.75), K(at("leaves") + 0.2, { pos: [1.86, 1.62, -0.7], look: [0.95, 1.5, -2.5], fov: 42 }, 1.2)],
