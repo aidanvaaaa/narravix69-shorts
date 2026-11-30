@@ -72,7 +72,7 @@ const CAMS: Key[][] = [
   // 21 the man smiles, close
   [K(S[20], { pos: [0.15, 1.46, 0.35], look: [-0.1, 1.44, 1.55], fov: 38 })],
   // 22 insert: OWNER name tag held up, sparkle
-  [K(S[21], { pos: [-0.12, 1.3, 0.2], look: [-0.19, 1.13, 1.15], fov: 42, roll: 0.05 })],
+  [K(S[21], { pos: [-0.08, 1.38, -0.05], look: [-0.12, 1.2, 1.15], fov: 52, roll: 0.05 })],
   // 23 hero low angle: he was the owner (Kyle + Brenda shocked in front)
   [K(S[22], { pos: [0.55, 0.55, 2.7], look: [-0.05, 1.55, 0.6], fov: 60, roll: -0.06 })],
   // 24 47 weeks: side view of the counter, the same return over and over
