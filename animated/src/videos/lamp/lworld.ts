@@ -156,6 +156,67 @@ export class LWorld {
       g.lineWidth = 10; g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 60); g.stroke(); g.lineWidth = 7; g.beginPath(); g.moveTo(128, 128); g.lineTo(180, 150); g.stroke();
     }) })); c.position.set(0.3, 1.85, -2.18); R.add(c); }
     box(dark, -0.3, 1.1, -2.2, -0.12, 1.4, -2.12);
+    // ---- story details behind the cashier (seen in every staff close-up) ----
+    plane("lp_days", ctex("lp_daysT", 512, 300, (g) => {
+      g.fillStyle = "#fffaf0"; g.fillRect(0, 0, 512, 300); g.strokeStyle = "#1c1c22"; g.lineWidth = 12; g.strokeRect(6, 6, 500, 288);
+      g.fillStyle = "#1c1c22"; g.font = "900 40px Arial Black, Arial"; g.textAlign = "center"; g.fillText("DAYS WITHOUT A", 256, 62); g.fillText("LAMP RETURN", 256, 108);
+      g.fillStyle = "#ffffff"; g.fillRect(186, 130, 140, 140); g.strokeRect(186, 130, 140, 140); g.fillStyle = "#c8322e"; g.font = "900 120px Arial Black, Arial"; g.fillText("0", 256, 245);
+    }), 0.5, 0.29, -0.5, 2.08, -2.18);
+    plane("lp_tally", ctex("lp_tallyT", 384, 480, (g, r) => {
+      g.fillStyle = "#fdfbe8"; g.fillRect(0, 0, 384, 480); g.strokeStyle = "#9ec3e6"; g.lineWidth = 2; for (let y = 90; y < 480; y += 34) { g.beginPath(); g.moveTo(0, y); g.lineTo(384, y); g.stroke(); }
+      g.fillStyle = "#c8322e"; g.font = "bold 40px Comic Sans MS, Arial"; g.textAlign = "center"; g.fillText("LAMP GUY", 192, 60);
+      g.strokeStyle = "#1c1c22"; g.lineWidth = 5; g.lineCap = "round";
+      for (let k = 0; k < 46; k++) { const grp = Math.floor(k / 5), i = k % 5, gx = 30 + (grp % 3) * 115, gy = 110 + Math.floor(grp / 3) * 80;
+        if (i < 4) { g.beginPath(); g.moveTo(gx + i * 18 + r() * 3, gy); g.lineTo(gx + i * 18 + r() * 3, gy + 56); g.stroke(); } else { g.beginPath(); g.moveTo(gx - 8, gy + 50); g.lineTo(gx + 72, gy + 6); g.stroke(); } }
+      g.fillStyle = "#e8c45a"; g.fillRect(150, -6, 84, 28);
+    }), 0.34, 0.42, 0.85, 1.22, -2.18);
+    const sticky = (key: string, txt2: string[], col: string, x: number, y: number, z: number, rz: number, ry = 0) => {
+      const m = plane(key, ctex(key + "T", 160, 160, (g) => { g.fillStyle = col; g.fillRect(0, 0, 160, 160); g.fillStyle = "rgba(0,0,0,0.08)"; g.fillRect(0, 0, 160, 22);
+        g.fillStyle = "#1c1c22"; g.font = "bold 30px Comic Sans MS, Arial"; g.textAlign = "center"; txt2.forEach((l, i) => g.fillText(l, 80, 64 + i * 36)); }), 0.11, 0.11, x, y, z, ry);
+      m.rotation.z = rz; return m;
+    };
+    sticky("lp_st1", ["CHECK", "THE", "LAMP?"], "#fff176", -0.28, 1.6, -2.17, 0.12);
+    sticky("lp_st2", ["KYLE:", "FIX", "SCANNER"], "#ff9ec7", -0.12, 1.52, -2.17, -0.08);
+    sticky("lp_st3", ["DON'T", "ASK"], "#a7e3ff", -0.32, 1.47, -2.17, -0.15);
+    sticky("lp_st4", ["OUTLET", "OK ✓"], "#fff176", OUTLET[0] + 0.14, OUTLET[1] + 0.06, OUTLET[2] - 0.012, 0.1, Math.PI);
+    // team photo frame
+    plane("lp_team", ctex("lp_teamT", 320, 240, (g) => {
+      g.fillStyle = "#7a5636"; g.fillRect(0, 0, 320, 240); g.fillStyle = "#cfe8f5"; g.fillRect(16, 16, 288, 208);
+      const sk = ["#f5d2b0", "#c99067", "#d6a47e", "#e8bf9c"]; for (let k = 0; k < 4; k++) { g.fillStyle = "#c8322e"; g.beginPath(); g.ellipse(64 + k * 64, 205, 26, 40, 0, 0, 7); g.fill();
+        g.fillStyle = sk[k]; g.beginPath(); g.arc(64 + k * 64, 140, 24, 0, 7); g.fill(); g.fillStyle = "#1c1c22"; g.fillRect(56 + k * 64, 136, 4, 4); g.fillRect(68 + k * 64, 136, 4, 4); g.fillRect(58 + k * 64, 150, 12, 3); }
+      g.fillStyle = "#1c1c22"; g.font = "bold 26px Comic Sans MS, Arial"; g.textAlign = "center"; g.fillText("TEAM BRIGHT", 160, 52);
+    }), 0.42, 0.32, -1.62, 1.62, -2.18);
+    // bunting across the top of the staff wall
+    for (let k = 0; k < 15; k++) { const x = -1.9 + k * 0.31, sag = 0.08 * Math.sin((k / 14) * Math.PI);
+      const m = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 3), lam("lp_flag" + (k % 5), () => ({ color: ["#e2453c", "#f2c230", "#3b7dd8", "#3fae6a", "#e87ab0"][k % 5] })));
+      m.rotation.set(Math.PI, 0, 0); m.scale.z = 0.12; m.position.set(x, 2.55 - sag, -2.15); R.add(m); }
+    b.add(new THREE.CylinderGeometry(0.004, 0.004, 4.7, 4).rotateZ(Math.PI / 2).translate(0.27, 2.62, -2.15), dark);
+    // wall shelf: binders, a radio, a mug of pens, a stack of paper bags
+    box(woodD, -1.95, 1.02, -2.2, -0.75, 1.05, -1.98);
+    for (let k = 0; k < 6; k++) box(lam("lp_binder" + (k % 4), () => ({ color: ["#3b7dd8", "#c8322e", "#3fae6a", "#f2c230"][k % 4] })), -1.9 + k * 0.07, 1.05, -2.17, -1.84 + k * 0.07, 1.33 - (k % 2) * 0.03, -2.02);
+    box(lam("lp_radio", () => ({ color: "#5a5f6a" })), -1.3, 1.05, -2.16, -1.0, 1.22, -2.04); b.add(new THREE.CylinderGeometry(0.05, 0.05, 0.01, 16).rotateX(Math.PI / 2).translate(-1.21, 1.13, -2.035), dark);
+    b.add(new THREE.CylinderGeometry(0.003, 0.003, 0.3, 4).rotateZ(0.5).translate(-1.05, 1.32, -2.1), metal);
+    for (let k = 0; k < 6; k++) box(lam("lp_bag", () => ({ color: "#c9a77a" })), 1.75 - k * 0.004, 0.0 + k * 0.03, -1.95, 2.25 - k * 0.004, 0.028 + k * 0.03, -1.6);
+    // power cord: plug -> lamp, up the back of the counter
+    { const cm = lam("lp_cord", () => ({ color: "#2b2b30" }));
+      const cord = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(OUTLET[0], OUTLET[1], OUTLET[2] - 0.07), V(OUTLET[0] + 0.05, 0.3, OUTLET[2] - 0.2), V(OUTLET[0] + 0.2, 0.62, OUTLET[2] - 0.12), V(LAMP_ON[0] + 0.05, 0.93, LAMP_ON[2] - 0.38), V(LAMP_ON[0], 0.96, LAMP_ON[2] - 0.05)]), 40, 0.007, 6), cm);
+      R.add(cord); }
+    // ---- warm pendant lamps over the counter (real light, cosy pools of warm colour) ----
+    for (const px of [-0.6, 0.95]) {
+      b.add(new THREE.CylinderGeometry(0.006, 0.006, 1.4, 4).translate(px, 3.5, -0.15), dark);
+      b.add(new THREE.CylinderGeometry(0.06, 0.24, 0.2, 24, 1, true).translate(px, 2.72, -0.15), lam("lp_pend", () => ({ color: "#2f6b5a", side: THREE.DoubleSide })));
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: "#fff1c4" })); bulb.position.set(px, 2.64, -0.15); bulb.layers.set(NOINK); R.add(bulb);
+      const pl = new THREE.PointLight("#ffcf8a", 1.3, 5, 1.4); pl.position.set(px, 2.55, -0.15); R.add(pl);
+    }
+    // ---- the store front side (behind the man in his close-ups): sale banner, balloons, gumball machine ----
+    plane("lp_sale", signTex("lp_saleT", [["LAMP SALE!", 120], ["no refunds* (*lol)", 44, "#1c1c22"]], "#f2c230", "#c8322e", "#c8322e", 1024, 300), 3.0, 0.88, -0.6, 3.05, 4.4, Math.PI, false);
+    for (let k = 0; k < 5; k++) { const bx = 1.0 + k * 0.22, by = 2.35 + (k % 2) * 0.22;
+      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), lam("lp_ball" + (k % 4), () => ({ color: ["#e2453c", "#3b7dd8", "#f2c230", "#e87ab0"][k % 4] }))); bl.scale.y = 1.18; bl.position.set(bx, by, 4.0); R.add(bl);
+      b.add(new THREE.CylinderGeometry(0.003, 0.003, by - 1.0, 3).translate(bx, (by + 1.0) / 2 - 0.08, 4.0), white); }
+    box(red, 1.15, 0.9, 3.95, 1.95, 1.0, 4.15);
+    b.add(new THREE.CylinderGeometry(0.16, 0.2, 0.9, 16).translate(-1.9, 0.45, 3.3), red);
+    { const gl2 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 14), new THREE.MeshLambertMaterial({ color: "#dff2ff", transparent: true, opacity: 0.45 })); gl2.position.set(-1.9, 1.15, 3.3); R.add(gl2);
+      for (let k = 0; k < 40; k++) { const a1 = r() * 6.28, a2 = r() * 3.14, rr = r() * 0.2; b.add(new THREE.SphereGeometry(0.035, 6, 5).translate(-1.9 + Math.cos(a1) * Math.sin(a2) * rr, 1.08 + Math.cos(a2) * rr * 0.7, 3.3 + Math.sin(a1) * Math.sin(a2) * rr), lam("lp_gum" + (k % 5), () => ({ color: ["#e2453c", "#f2c230", "#3b7dd8", "#3fae6a", "#ffffff"][k % 5] }))); } }
     // ---- aisles: two double-sided shelving units + end caps ----
     const prods = [0, 1, 2, 3, 4, 5].map((k) => productTex(k));
     for (const sx of [-6, -3]) {
@@ -302,23 +363,24 @@ export class LWorld {
       person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, side: walking, mode: walking ? "march" : "stand", phase: (t * 1.9) % 1, over: walking ? undefined : MAN_O, overKey: "m" });
       lampAt(carry(m, 1), 0.3); shoppers(4);
       person("kyle", KYLE, CASHIER[0], CASHIER[2], "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
-      txt("mon", "MONDAY", [m[0] + 0.8, 2.5, m[2] - 0.3], 1.1, "#ffffff", -0.08, T0);
+      txt("mon", "MONDAY", [m[0] + 0.35, 2.0, m[2] - 0.4], 0.9, "#ffffff", -0.08, T0);
     } else if (id === 4) { // over Kyle's shoulder: lamp lands on the counter
-      person("kyle", KYLE, CASHIER[0] + 0.3, CASHIER[2] - 0.15, "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
+      person("kyle", KYLE, 0.75, -1.25, "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], "neutral", { seed: 3, wave: 0.25, over: MAN_O, overKey: "m" });
       const k = ease(t, at("counter") - 0.5, at("counter")); lampAt(lerp3([LAMP_ON[0] + 0.05, 1.3, LAMP_ON[2] + 0.5], LAMP_ON, k));
       burst([LAMP_ON[0], 1.0, LAMP_ON[2] + 0.1], 0.45, at("counter"));
       shoppers(3);
     } else if (id === 5) { // "It doesn't work."
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], "neutral", { seed: 3, over: MAN_O, overKey: "m" });
-      speech("work", "It doesn't work.", [CUSTOMER[0] - 0.55, 1.95, CUSTOMER[2] - 0.2], 0.75, at("work") - 0.6);
+      speech("work", "It doesn't work.", [CUSTOMER[0] - 0.55, 1.8, CUSTOMER[2] - 0.15], 0.6, at("work") - 0.6);
       staffBehind("neutral");
     } else if (id === 6) { // the drawer pops, cash
+      person("kyle", KYLE, 0.7, -0.95, t > at("refund") ? "smile" : "neutral", { seed: 11, over: KYLE_O, overKey: "k", look: 1 });
       burst([1.0, 1.0, -0.4], 0.35, at("refund"));
       txt("ref", "FULL REFUND", [0.95, 1.32, -0.3], 0.55, "#7fe07f", 0.1, at("refund"));
     } else if (id === 7) { // Kyle hands it over
       person("kyle", KYLE, CASHIER[0], CASHIER[2], "neutral", { seed: 11, over: (p) => { KYLE_O(p); drawCash(p, 2); }, overKey: "kc", wave: 0.55 });
-      speech("noq", "No questions.", [CASHIER[0] + 0.32, 1.92, CASHIER[2] + 0.1], 0.55, at("questions") - 0.3);
+      speech("noq", "No questions.", [CASHIER[0] + 0.45, 1.8, CASHIER[2] + 0.15], 0.5, at("questions") - 0.3);
     } else if (id === 8) { // Tuesday: he buys it back
       person("kyle", KYLE, CASHIER[0], CASHIER[2], t > at("back") ? "shock" : "neutral", { seed: 11, over: KYLE_O, overKey: "k", blink: t > at("back") ? false : undefined });
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], t > at("back") ? "smile" : "neutral", { seed: 3, over: (p) => { MAN_O(p); drawCash(p, 1); }, overKey: "mc", wave: 0.4 });
@@ -327,9 +389,10 @@ export class LWorld {
     } else if (id >= 9 && id <= 11) { // the break room
       const BX = BREAK[0];
       const kEx: Expr = id === 10 ? "smile" : "neutral", bEx: Expr = id === 11 ? "smile_closed" : "neutral";
-      person("kyle", KYLE, BX - 1.35, -0.75, kEx, { seed: 11, over: KYLE_O, overKey: "k", wave: id === 10 ? q(0.65 + 0.15 * Math.sin(t * 12), 6) : undefined, headTilt: id === 10 ? 6 : 0 });
-      person("bren", BRENDA, BX + 1.35, -0.75, bEx, { seed: 12, over: BREN_O, overKey: "b", headTilt: id === 11 ? q(8 * Math.sin(t * 2), 1) : 0 });
-      person("mgr", MANAGER, BX + 0.05, -1.6, "nervous", { seed: 13, over: MGR_O, overKey: "g" });
+      const kx = id === 9 ? BX - 0.75 : BX - 1.35, bx = id === 9 ? BX + 0.8 : BX + 1.35, kz = id === 9 ? -0.2 : -0.75;
+      person("kyle", KYLE, kx, kz, kEx, { seed: 11, over: KYLE_O, overKey: "k", wave: id === 10 ? q(0.65 + 0.15 * Math.sin(t * 12), 6) : undefined, headTilt: id === 10 ? 6 : 0 });
+      person("bren", BRENDA, bx, kz, bEx, { seed: 12, over: BREN_O, overKey: "b", headTilt: id === 11 ? q(8 * Math.sin(t * 2), 1) : 0 });
+      person("mgr", MANAGER, BX + 1.95, -2.0, "nervous", { seed: 13, over: MGR_O, overKey: "g" });
       if (id === 9) txt("pool", "$$$", [BX - 0.1, 1.15, 0.0], 0.45, "#7fe07f", 0.05, at("pool"));
       if (id === 10) speech("crazy", "He's crazy.", [BX - 1.0, 2.0, -0.6], 0.6, at("crazy") - 0.3);
       if (id === 11) { for (let k = 0; k < 4; k++) { const u = ((t - T0) * 0.8 + k * 0.25) % 1; fxc.push({ key: "heart", cw: 512, ch: 300, draw: drawHeart, at: [BX + 1.2 + 0.25 * Math.sin(k * 2 + t * 2), 1.75 + 0.6 * u, -0.7], w: 0.18, h: 0.105 }); } }
@@ -345,26 +408,26 @@ export class LWorld {
       txt("w47", "WEEK 47", [m[0] + 0.1, 2.35, m[2] + 0.4], 1.1, "#ffe066", 0.08, T0);
     } else if (id === 14) { // Dana
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
-      staffBehind(t > at("nobody") ? "shock" : "neutral");
+      { const e: Expr = t > at("nobody") ? "shock" : "neutral"; person("kyle", KYLE, -0.55, -1.6, e, { seed: 11, over: KYLE_O, overKey: "k", blink: e === "shock" ? false : undefined }); person("bren", BRENDA, 0.78, -1.65, e, { seed: 12, over: BREN_O, overKey: "b", blink: e === "shock" ? false : undefined }); }
       txt("new", "NEW", [CASHIER[0] + 0.35, 1.95, CASHIER[2]], 0.35, "#ffe066", 0.15, at("dana"));
     } else if (id === 15) { // the plug
       burst([OUTLET[0], OUTLET[1], OUTLET[2] - 0.05], 0.18, at("plugs"));
     } else if (id === 16) { // nothing
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], "neutral", { seed: 3, over: MAN_O, overKey: "m", mirror: true });
-      txt("click", "*click*", [LAMP_ON[0] + 0.1, 1.75, LAMP_ON[2]], 0.4, "#ffffff", -0.05, at("nothing") - 0.4);
-      txt("noth", "NOTHING.", [LAMP_ON[0] + 0.12, 1.62, LAMP_ON[2] + 0.25], 0.55, "#9aa0a8", 0.05, at("nothing"));
+      txt("click", "*click*", [LAMP_ON[0] - 0.02, 1.8, LAMP_ON[2] + 0.1], 0.22, "#ffffff", -0.05, at("nothing") - 0.4);
+      txt("noth", "NOTHING.", [0.0, 1.85, -0.6], 0.5, "#9aa0a8", 0.05, at("nothing"));
     } else if (id === 17) { // shade off, no bulb
       lampAt(LAMP_ON, 0, 0.35 * ease(t, at("shade") - 0.4, at("shade")));
       txt("q", "?!", [LAMP_ON[0] + 0.12, 1.75, LAMP_ON[2] - 0.05], 0.22, "#ffe066", 0, at("bulb"));
-      txt("nob", "NO BULB", [LAMP_ON[0], 1.62, LAMP_ON[2] + 0.12], 0.35, "#ff6a5a", 0.15, at("bulb") + 0.1);
+      txt("nob", "NO BULB", [LAMP_ON[0], 1.62, LAMP_ON[2] - 0.08], 0.3, "#ff6a5a", 0.15, at("bulb") + 0.1);
     } else if (id === 18) { // stare-down profile
       lampAt(LAMP_ON, 0, 0.35);
-      person("dana", DANA, CASHIER[0] + 0.05, CASHIER[2] + 0.35, "neutral", { seed: 14, side: true, over: undefined, mirror: true });
-      person("man", LAMP_MAN, CUSTOMER[0] + 0.05, CUSTOMER[2] - 0.45, "neutral", { seed: 3, side: true });
+      person("dana", DANA, 0.15, -0.42, "stern", { seed: 14, side: true, over: undefined, mirror: true });
+      person("man", LAMP_MAN, 0.15, 0.5, "neutral", { seed: 3, side: true });
     } else if (id === 19) { // Dana: "Sir. This lamp has never worked."
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
-      speech("sir", "Sir. This lamp has never worked.", [CASHIER[0] - 0.05, 1.95, CASHIER[2] + 0.15], 0.62, at("sir") - 0.2);
+      speech("sir", "Sir. This lamp has never worked.", [CASHIER[0] + 0.35, 1.8, CASHIER[2] + 0.25], 0.6, at("sir") - 0.2);
     } else if (id === 20) { // silence
       lampAt(LAMP_ON, 0, 0.35);
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
@@ -385,8 +448,8 @@ export class LWorld {
     } else if (id === 24) { // 47 weeks of returns
       const wk = [1, 9, 17, 25, 33, 41, 46][Math.min(6, Math.floor((t - T0) * 3.2))];
       const off = ((t - T0) * 3.2) % 1;
-      person("man", LAMP_MAN, CUSTOMER[0] - 0.1, CUSTOMER[2] - 0.3, "neutral", { seed: 3, side: true, mirror: wk % 2 === 0 });
-      person("kyle", KYLE, CASHIER[0], CASHIER[2] + 0.3, "neutral", { seed: 11, side: true, mirror: true });
+      person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], wk % 2 ? "neutral" : "smile", { seed: 3, over: MAN_O, overKey: "m", wave: off < 0.5 ? 0.3 : undefined });
+      person("kyle", KYLE, 0.65, -1.2, wk > 30 ? "stern" : "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
       lampAt([LAMP_ON[0] + 0.3 * Math.sin(off * Math.PI), 0.95, LAMP_ON[2]]);
       txt("wk" + wk, "WEEK " + wk, [0.2, 2.0, 0.15], 0.7, "#ffffff", 0.05);
     } else if (id === 25) { // promoted
@@ -399,7 +462,7 @@ export class LWorld {
       person("bren", BRENDA, 2.4, 10.2, "nervous", { seed: 12, over: BREN_O, overKey: "b" });
       this.dutyLamps[0].visible = this.dutyLamps[1].visible = true;
       this.dutyLamps[0].position.set(1.4 + right.x * 0.3, 0.52, 10.15); this.dutyLamps[1].position.set(2.4 - right.x * 0.3, 0.52, 10.35);
-      txt("duty", "LAMP DUTY", [1.9, 2.2, 10.1], 0.9, "#ffffff", -0.05, at("duty"));
+      txt("duty", "LAMP DUTY", [1.9, 1.95, 10.1], 0.8, "#ffffff", -0.05, at("duty"));
     } else if (id === 27) { // still no bulb
       this.lamp.visible = false;
       const BX = BREAK[0];

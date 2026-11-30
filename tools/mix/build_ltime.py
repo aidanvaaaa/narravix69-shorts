@@ -56,6 +56,7 @@ def wstart(word, after):
     k = norm(word)
     return next(a for (n, a, b) in W if n == k and a > after)
 scenes[26] = round(wstart("and", kw["duty"]) - 0.04, 3)
+scenes[1] = round(wstart("times", 0) - 0.04, 3)
 scenes[14] = round(kw["plugs"] - 0.34, 3)
 scenes[15] = round(kw["nothing"] - 0.2, 3)
 assert all(b > a for a, b in zip(scenes, scenes[1:])), scenes
