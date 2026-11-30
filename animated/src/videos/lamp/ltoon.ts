@@ -55,7 +55,8 @@ export const drawHeart = (p: Pen) => { p.ol = 10; p.poly([[256, 230], [120, 120]
 export const drawText = (p: Pen, txt: string, col = "#ffffff", rot = -0.06, size = 100) => {
   const g = p.g; g.save(); g.translate(256, 135); g.rotate(rot);
   g.font = `900 ${size}px Arial Black, Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-  g.lineWidth = 22; g.strokeStyle = INK; g.strokeText(txt, 0, 0); g.fillStyle = col; g.fillText(txt, 0, 0); g.restore();
+  const mw = g.measureText(txt).width; if (mw > 440) { size = Math.floor(size * 440 / mw); g.font = `900 ${size}px Arial Black, Arial`; }
+  g.lineWidth = Math.max(12, Math.round(size * 0.22)); g.strokeStyle = INK; g.strokeText(txt, 0, 0); g.fillStyle = col; g.fillText(txt, 0, 0); g.restore();
 };
 export const drawSpeech = (p: Pen, txt: string, size = 54) => {
   const g = p.g; g.fillStyle = "#ffffff"; g.strokeStyle = INK; g.lineWidth = 10;

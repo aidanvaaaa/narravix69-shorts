@@ -486,7 +486,7 @@ export class LWorld {
     } else if (id === 12) { // NEW: Jerry from electronics, tinfoil hat, TVs full of aliens behind him
       const al = t > at("alien") - 0.05;
       person("jerry", JERRY, -7.7, 3.25, al ? "shock" : "stern", { seed: 21, over: JERRY_O, overKey: "j", headTilt: al ? 6 : -4, blink: al ? false : undefined });
-      txt("alien", "ALIEN?!", [-7.5, 1.78, 3.7], 0.38, "#7be05a", 0.12, at("alien"));
+      txt("alien", "ALIEN?!", [-7.5, 1.8, 3.58], 0.3, "#7be05a", 0.12, at("alien"));
     } else if (id === 13) { // WEEK 47, backlit entrance
       const m = manWalk(t, T0 - 1.6, SCENES[13] + 1.0);
       person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, mode: "march", phase: (t * 1.9) % 1, over: MAN_O, overKey: "m" });
