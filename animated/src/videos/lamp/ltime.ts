@@ -1,0 +1,4 @@
+// placeholder
+export const TOTAL_S = 56;
+export const SCENES = [0.0, 1.6, 3.6, 5.6, 7.6, 9.6, 11.6, 13.6, 15.6, 17.6, 19.6, 21.6, 23.6, 25.6, 27.6, 29.6, 31.6, 33.6, 35.6, 37.6, 39.6, 41.6, 43.6, 45.6, 47.6, 49.6, 51.6];
+export const KW = {"forty": 1.0, "monday": 2.45, "counter": 3.9, "work": 5.35, "refund": 6.8, "questions": 8.25, "tuesday": 9.7, "back": 11.15, "pool": 12.6, "kyle": 14.05, "crazy": 15.5, "brenda": 16.95, "love": 18.4, "manager": 19.85, "eye": 21.3, "week": 22.75, "dana": 24.2, "nobody": 25.65, "plugs": 27.1, "nothing": 28.55, "shade": 30.0, "bulb": 31.45, "dead": 32.9, "sir": 34.35, "never": 35.8, "silent": 37.25, "smiles": 38.7, "tag": 40.15, "finally": 41.6, "owner": 43.05, "weeks": 44.5, "check": 45.95, "promoted": 47.4, "duty": 48.85, "lamp2": 50.3, "still": 51.75} as const;
