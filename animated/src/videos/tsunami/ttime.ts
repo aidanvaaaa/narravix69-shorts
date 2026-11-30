@@ -1,0 +1,4 @@
+// Daniel narration word times (Whisper), seconds.
+export const TOTAL_S = 51.4;
+export const SCENES = [0.0, 4.4, 9.0, 12.95, 17.0, 19.5, 21.05, 25.5, 27.65, 32.55, 36.62, 39.02, 40.65, 44.85, 47.15, 49.75];
+export const KW = {"sixty": 4.44, "sirens": 5.46, "drill": 8.34, "fifty": 9.06, "surfer": 9.9, "gone": 12.06, "mile": 14.42, "fish": 15.38, "forty": 17.06, "panics": 18.4, "crash": 19.6, "tv": 22.86, "did": 23.82, "pay": 24.44, "grandma": 25.7, "outrunning": 26.34, "thirty": 27.7, "roofs": 31.12, "twenty": 32.6, "wall": 33.38, "taller": 33.98, "rises": 34.9, "horizon": 35.76, "ten": 36.68, "rooftops": 38.04, "three": 39.08, "two": 39.7, "one": 40.14, "slams": 40.88, "rolls": 42.0, "stops": 43.38, "knee": 44.1, "stares": 45.38, "wades": 47.42, "gone2": 49.14, "took": 50.0, "grandma2": 49.84} as const;
