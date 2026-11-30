@@ -246,5 +246,52 @@ def story_daniel():
     story()
 
 
+def american_story():
+    """STORY_TEXT read by three casual American storytelling voices (synthetic Kokoro starting points, owned by nobody),
+    each with its own Whisper word timings -> out/emotion/story_<voice>.mp3 + story_<voice>_words.json"""
+    import os
+    import wave
+    import json
+    import torch
+    import torchaudio as ta
+    from kokoro import KPipeline
+    from chatterbox.tts import ChatterboxTTS
+    from faster_whisper import WhisperModel
+    OUT.mkdir(parents=True, exist_ok=True)
+    text = os.environ["STORY_TEXT"]
+    vids = os.environ.get("VOICES", "am_puck,am_liam,am_michael").split(",")
+    kp = KPipeline(lang_code="a")
+    for vid in vids:
+        a = np.concatenate([np.asarray(r.audio.detach().cpu().numpy() if hasattr(r.audio, "detach") else r.audio)
+                            for r in kp(REF_TEXT, voice=vid, speed=1.05)])
+        with wave.open(str(OUT / f"ref_{vid}.wav"), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000)
+            w.writeframes((np.clip(a, -1, 1) * 32767).astype(np.int16).tobytes())
+    torch.set_num_threads(4)
+    model = ChatterboxTTS.from_pretrained(device="cpu")
+    sr = model.sr
+    wm = WhisperModel("base.en", device="cpu", compute_type="int8")
+    ref_line = ("Okay so, this guy walks into a store, right? And nobody has any idea what he's about to do. "
+                "Honestly? Nobody saw it coming.")
+    for vid in vids:
+        nat = OUT / f"nat_{vid}.wav"
+        w = model.generate(ref_line, audio_prompt_path=str(OUT / f"ref_{vid}.wav"), exaggeration=0.6, cfg_weight=0.4)
+        ta.save(str(nat), _trim(w, sr), sr)
+        parts, pauses = [], []
+        for c in _chunks(text, 200):
+            parts.append(_trim(model.generate(c, audio_prompt_path=str(nat), exaggeration=0.7, cfg_weight=0.35), sr))
+            pauses.append(0.32 if c.rstrip().endswith("...") else 0.2)
+        full = _join(parts, sr, pauses[:-1])
+        wavp = OUT / f"story_{vid}.wav"
+        ta.save(str(wavp), full, sr)
+        mp3 = OUT / f"story_{vid}.mp3"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wavp), "-af", POLISH, "-b:a", "192k", str(mp3)], check=True)
+        wavp.unlink()
+        segs, _ = wm.transcribe(str(mp3), word_timestamps=True, initial_prompt=text)
+        words = [[x.word.strip(), round(x.start, 3), round(x.end, 3)] for sg in segs for x in sg.words]
+        (OUT / f"story_{vid}_words.json").write_text(json.dumps(words))
+        print("made", vid, len(words), "words", flush=True)
+
+
 if __name__ == "__main__":
-    {"refs": refs, "make": make, "british": british, "story": story, "voices": voices, "story_daniel": story_daniel}[sys.argv[1]]()
+    {"refs": refs, "make": make, "british": british, "story": story, "voices": voices, "story_daniel": story_daniel, "american_story": american_story}[sys.argv[1]]()
