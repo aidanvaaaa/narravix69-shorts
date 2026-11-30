@@ -19,7 +19,7 @@ export const OUTLET: V3 = [-0.75, 0.42, -0.37];
 export const DOOR: V3 = [-2.5, 0, 6];
 export const BREAK: V3 = [43, 0, 0];           // the break room (whiteboard on the back wall, z = -3)
 /** shot 1: outside in the parking lot, marching toward the doors (stays outside the front wall at z = 6) */
-export const lotWalk = (t: number): V3 => lerp3([-1.9, 0, 13.6], [-2.5, 0, 7.4], ease(t, -0.2, 3.3));
+export const lotWalk = (t: number): V3 => lerp3([-2.3, 0, 12.6], [-2.5, 0, 7.4], ease(t, -0.2, 3.3));
 /** the man walking in: from the doors to the counter */
 export const manWalk = (t: number, t0: number, t1: number): V3 => lerp3([-2.5, 0, 7.5], [CUSTOMER[0] - 0.2, 0, CUSTOMER[2] + 0.4], ease(t, t0, t1));
 
@@ -30,7 +30,7 @@ const K = (t: number, c: Cam | ((t: number) => Cam), dur = 0.8, cut = false): Ke
 const S = SCENES;
 const CAMS: Key[][] = [
   // 1 low angle in the parking lot: the man marches to the store with the lamp
-  [K(S[0], (t) => { const m = lotWalk(t); return { pos: [m[0] + 1.3, 0.4, m[2] + 2.4], look: [m[0] - 0.2, 1.4, m[2] - 1.2], fov: 56, roll: -0.08 }; })],
+  [K(S[0], (t) => { const m = lotWalk(t); return { pos: [m[0] - 1.1, 0.4, m[2] + 2.3], look: [m[0] + 0.25, 1.4, m[2] - 1.2], fov: 56, roll: 0.08 }; })],
   // 2 top-down on the counter: the lamp + a spike of receipts
   [K(S[1], { pos: [LAMP_ON[0] + 0.05, 2.35, LAMP_ON[2] + 0.12], look: [LAMP_ON[0], 0.95, LAMP_ON[2]], fov: 46, roll: 0.25 })],
   // 3 inside, facing the doors: he walks in (calendar says MONDAY on the pillar)
