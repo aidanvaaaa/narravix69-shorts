@@ -89,16 +89,16 @@ const CAMS: Key[][] = [
   // 10 the wall of water rises on the horizon (looking down the street to the sea)
   [K(SCENES[9], { pos: [0, 4.5, 118], look: [0, 9, -400], fov: 46 }), K(at("taller"), { pos: [0, 4.0, 100], look: [0, 14, -400], fov: 50 }, 2.4)],
   // 11 everyone makes it to the rooftops: crane up a building
-  [K(SCENES[10], { pos: [-4, 3, 22], look: [16, 8, 40], fov: 56 }), K(SCENES[10] + 0.1, { pos: [-4, 30, 18], look: [17, 22, 38], fov: 54 }, 2.2)],
+  [K(SCENES[10], { pos: [-4, 3, 22], look: [16, 8, 40], fov: 56 }), K(SCENES[10] + 0.1, { pos: [5, 27.5, 21], look: [14, 22.6, 33], fov: 50 }, 2.2)],
   // 12 three - two - one: hard cuts
-  [K(SCENES[11], { pos: [14.5, 23.3, 27.6], look: [15.5, 23.1, 30.5], fov: 40, roll: 0.05 }),
+  [K(SCENES[11], { pos: [14.5, 23.9, 27.4], look: [15.5, 24.3, 30.5], fov: 42, roll: 0.05 }),
    K(at("two") - 0.04, { pos: [16, 24.5, 24], look: [0, 30, -100], fov: 58, roll: -0.04 }, 0, true),
    K(at("one") - 0.04, { pos: [3, 0.7, -60], look: [0, 30, -100], fov: 70, roll: 0.06 }, 0, true)],
   // 13 the wave slams into the beach, rolls up the first street ... then knee deep
   [K(SCENES[12], { pos: [16, 26, 30], look: [0, 2, -70], fov: 56 }), K(at("rolls"), { pos: [14, 22, 34], look: [0, 0, -5], fov: 54 }, 1.4),
    K(at("knee") - 0.06, { pos: [3.2, 0.95, 31], look: [0.5, 0.45, 22], fov: 46 }, 0, true)],
   // 14 the whole city stares down from the roofs
-  [K(SCENES[13], { pos: [0, 4.5, 46], look: [0, 18, 34], fov: 58 })],
+  [K(SCENES[13], { pos: [9, 25.5, 60], look: [-6, 16, 34], fov: 60 }), K(SCENES[13] + 0.1, { pos: [8, 24.8, 56], look: [-6, 16.5, 33], fov: 58 }, 2.2)],
   // 15 the man wades back for his TV ... it's gone
   [K(SCENES[14], { pos: [6.5, 1.5, 54], look: [10, 1.0, 47], fov: 48 }), K(at("gone2") - 0.1, { pos: [8.3, 1.55, 50.2], look: [10, 1.3, 47.5], fov: 42 }, 0.35)],
   // 16 grandma took it

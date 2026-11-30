@@ -28,7 +28,7 @@ export const LIFEGUARD: Outfit = { jacket: "#e2453c", pants: "#e2453c", boots: S
 
 /** flat-screen TV held in front of the body (side card faces screen-right; front card centred) */
 export const drawTV = (p: Pen, side: boolean, up = false) => {
-  const x0 = side ? 330 : 165, y0 = up ? 250 : 470, w = side ? 230 : 270, hh = side ? 150 : 165;
+  const x0 = side ? 330 : up ? 180 : 165, y0 = up ? 8 : 470, w = side ? 230 : up ? 240 : 270, hh = side ? 150 : up ? 140 : 165;
   p.ol = 10;
   p.poly([[x0, y0], [x0 + w, y0], [x0 + w, y0 + hh], [x0, y0 + hh]], "#2a2c33");
   p.poly([[x0 + 12, y0 + 12], [x0 + w - 12, y0 + 12], [x0 + w - 12, y0 + hh - 12], [x0 + 12, y0 + hh - 12]], "#3c5a7a", 0);
