@@ -1,0 +1,44 @@
+name: Post a ready video
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "file in ready/ to post (e.g. pigeon.mp4)"
+        required: true
+      title:
+        description: "title"
+        required: true
+      description:
+        description: "description"
+        default: ""
+      hashtags:
+        description: "hashtags, comma separated (no #)"
+        default: "shorts,animation,funny,story"
+      targets:
+        description: "where to post: youtube,instagram"
+        default: "youtube,instagram"
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet requests google-api-python-client google-auth
+      - name: Post
+        env:
+          VIDEO: ready/${{ inputs.video }}
+          TITLE: ${{ inputs.title }}
+          DESCRIPTION: ${{ inputs.description }}
+          HASHTAGS: ${{ inputs.hashtags }}
+          TARGETS: ${{ inputs.targets }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python -m pipeline.post_ready
