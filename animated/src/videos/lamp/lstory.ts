@@ -18,6 +18,8 @@ export const LAMP_ON: V3 = [-0.4, 0.95, 0.05]; // where the lamp stands on the c
 export const OUTLET: V3 = [-0.75, 0.42, -0.37];
 export const DOOR: V3 = [-2.5, 0, 6];
 export const BREAK: V3 = [43, 0, 0];           // the break room (whiteboard on the back wall, z = -3)
+/** shot 1: outside in the parking lot, marching toward the doors (stays outside the front wall at z = 6) */
+export const lotWalk = (t: number): V3 => lerp3([-1.6, 0, 15.5], [-2.5, 0, 7.4], ease(t, -0.2, 3.3));
 /** the man walking in: from the doors to the counter */
 export const manWalk = (t: number, t0: number, t1: number): V3 => lerp3([-2.5, 0, 7.5], [CUSTOMER[0] - 0.2, 0, CUSTOMER[2] + 0.4], ease(t, t0, t1));
 
@@ -28,7 +30,7 @@ const K = (t: number, c: Cam | ((t: number) => Cam), dur = 0.8, cut = false): Ke
 const S = SCENES;
 const CAMS: Key[][] = [
   // 1 low angle in the parking lot: the man marches to the store with the lamp
-  [K(S[0], (t) => { const m = manWalk(t, -0.5, 4.5); return { pos: [m[0] + 1.2, 0.35, m[2] + 2.6], look: [m[0], 1.45, m[2] - 1], fov: 54, roll: -0.08 }; })],
+  [K(S[0], (t) => { const m = lotWalk(t); return { pos: [m[0] + 1.3, 0.4, m[2] + 2.4], look: [m[0] - 0.2, 1.4, m[2] - 1.2], fov: 56, roll: -0.08 }; })],
   // 2 top-down on the counter: the lamp + a spike of receipts
   [K(S[1], { pos: [LAMP_ON[0] + 0.05, 2.35, LAMP_ON[2] + 0.12], look: [LAMP_ON[0], 0.95, LAMP_ON[2]], fov: 46, roll: 0.25 })],
   // 3 inside, facing the doors: he walks in (calendar says MONDAY on the pillar)
@@ -42,7 +44,7 @@ const CAMS: Key[][] = [
   // 7 Kyle hands the cash over, bored
   [K(S[6], { pos: [-0.2, 1.42, -0.2], look: [0.1, 1.38, -0.95], fov: 42, roll: 0.05 })],
   // 8 Tuesday: high angle over the counter, he buys it back; Kyle's jaw drops
-  [K(S[7], { pos: [1.4, 2.6, 0.9], look: [0.0, 0.95, -0.1], fov: 52, roll: -0.12 })],
+  [K(S[7], { pos: [0.35, 3.0, 2.7], look: [0.05, 0.95, -0.2], fov: 56, roll: -0.1 })],
   // 9 the break room: betting pool on the whiteboard
   [K(S[8], { pos: [BREAK[0] + 0.4, 1.55, BREAK[2] + 2.6], look: [BREAK[0] - 0.1, 1.35, BREAK[2] - 2.6], fov: 74 })],
   // 10 Kyle: "he's crazy"
@@ -58,7 +60,7 @@ const CAMS: Key[][] = [
   // 15 insert: the plug goes into the outlet
   [K(S[14], { pos: [OUTLET[0] + 0.25, 0.5, OUTLET[2] - 0.45], look: [OUTLET[0], 0.42, OUTLET[2]], fov: 38, roll: -0.1 })],
   // 16 nothing: the dark lamp in front, Dana and the man behind
-  [K(S[15], { pos: [-0.95, 1.2, 0.0], look: [LAMP_ON[0] + 0.4, 1.15, LAMP_ON[2]], fov: 46 })],
+  [K(S[15], { pos: [-1.7, 1.55, 1.7], look: [-0.15, 1.2, -0.55], fov: 46 })],
   // 17 top-down into the lamp: shade off, no bulb
   [K(S[16], { pos: [LAMP_ON[0], 2.05, LAMP_ON[2] + 0.05], look: [LAMP_ON[0], 1.2, LAMP_ON[2]], fov: 40, roll: 0.3 })],
   // 18 the stare-down: profile across the counter, dutch tilt
@@ -70,7 +72,7 @@ const CAMS: Key[][] = [
   // 21 the man smiles, close
   [K(S[20], { pos: [0.15, 1.46, 0.35], look: [-0.1, 1.44, 1.55], fov: 38 })],
   // 22 insert: OWNER name tag held up, sparkle
-  [K(S[21], { pos: [0.1, 1.45, -0.15], look: [0.05, 1.55, 1.4], fov: 46, roll: 0.05 })],
+  [K(S[21], { pos: [0.0, 1.25, 0.2], look: [-0.05, 1.12, 1.15], fov: 36, roll: 0.05 })],
   // 23 hero low angle: he was the owner (Kyle + Brenda shocked in front)
   [K(S[22], { pos: [0.55, 0.55, 2.7], look: [-0.05, 1.55, 0.6], fov: 60, roll: -0.06 })],
   // 24 47 weeks: side view of the counter, the same return over and over

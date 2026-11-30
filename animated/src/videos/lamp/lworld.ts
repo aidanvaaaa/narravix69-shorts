@@ -14,7 +14,7 @@ import {
   LAMP_MAN, KYLE, BRENDA, MANAGER, DANA, DANA_BOSS, SHOPPER, glasses, nameTag, curls, ponytail, drawCash, drawHeart, drawText, drawSpeech, drawSweat, drawSparkle,
   signTex, boardTex, calendarTex, posterTex, productTex, floorTex, wallTex, asphaltTex,
 } from "./ltoon";
-import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, CASHIER, CUSTOMER, LAMP_ON, OUTLET, BREAK, manWalk, ease, clamp01, lerp, lerp3 } from "./lstory";
+import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, CASHIER, CUSTOMER, LAMP_ON, OUTLET, BREAK, manWalk, lotWalk, ease, clamp01, lerp, lerp3 } from "./lstory";
 
 const L = { ...LIGHTS.day, fog: "#dfe8f2", fogNear: 60, fogFar: 400 };
 const srgb = (hex: string, out: THREE.Color) => out.set(hex).convertLinearToSRGB();
@@ -291,7 +291,7 @@ export class LWorld {
     const T0 = s.t0;
     this.lamp.visible = true; lampAt(LAMP_ON);
     if (id === 1) { // parking lot: he marches in with the lamp
-      const m = manWalk(t, -0.5, 4.5);
+      const m = lotWalk(t);
       person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, side: true, mode: "march", phase: (t * 1.9) % 1, mirror: true, over: undefined });
       lampAt(carry(m, -1), 0.3);
       txt("x47", "x47", [m[0] - 0.9, 2.35, m[2]], 1.0, "#ffe066", -0.1, at("forty"));
@@ -392,7 +392,7 @@ export class LWorld {
     } else if (id === 25) { // promoted
       person("dana", DANA_BOSS, CASHIER[0], CASHIER[2], "smile", { seed: 14, over: (p) => { ponytail(p, DANA.hair!); nameTag(p, "MANAGER", "#f2c230"); }, overKey: "db" });
       for (let k = 0; k < 18; k++) { const u = ((t - T0) * 0.7 + hh(k, 2)) % 1; fxc.push({ key: "conf" + (k % 5), cw: 64, ch: 64, draw: (p) => { p.g.fillStyle = ["#e2453c", "#f2c230", "#3b7dd8", "#3fae6a", "#e87ab0"][k % 5]; p.g.fillRect(8, 20, 48, 24); }, at: [CASHIER[0] - 0.8 + hh(k, 1) * 1.6, 2.4 - u * 1.8, CASHIER[2] + 0.4 + hh(k, 3) * 0.4], w: 0.06, h: 0.06, rot: t * 3 + k }); }
-      txt("prom", "PROMOTED", [CASHIER[0], 2.05, CASHIER[2] + 0.2], 0.8, "#ffe066", -0.06, at("promoted"));
+      txt("prom", "PROMOTED", [CASHIER[0], 1.86, CASHIER[2] + 0.2], 0.8, "#ffe066", -0.06, at("promoted"));
     } else if (id === 26) { // lamp duty in the parking lot
       this.lamp.visible = false;
       person("kyle", KYLE, 1.4, 10.0, "nervous", { seed: 11, over: KYLE_O, overKey: "k" });
