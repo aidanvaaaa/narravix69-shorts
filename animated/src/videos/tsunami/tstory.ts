@@ -75,10 +75,10 @@ const CAMS: Key[][] = [
   // 3 the surfer and the ocean (behind him), then a hard cut to his face on "gone"
   [K(SCENES[2], { pos: [13, 1.5, -70], look: [6, 1.2, -170], fov: 48 }), K(at("gone") - 0.06, { pos: [7.2, 1.5, -86.5], look: [10, 1.45, -78], fov: 44 }, 0, true)],
   // 4 a mile of exposed seabed from high up, then the flopping fish
-  [K(SCENES[3], { pos: [26, 34, 4], look: [0, 0, -330], fov: 54 }), K(at("fish") - 0.06, (t) => { const u = t - at("fish"); return { pos: [1.3 - u * 0.35, 0.5, -115.8], look: [0.2 - u * 0.25, 0.2, -120.5], fov: 46 }; }, 0, true)],
+  [K(SCENES[3], { pos: [26, 34, 4], look: [0, 0, -330], fov: 54 }), K(at("fish") - 0.06, (t) => { const u = t - at("fish"); return { pos: [0.6 - u * 0.3, 0.55, -117.4], look: [0.1 - u * 0.2, 0.2, -120.6], fov: 50 }; }, 0, true)],
   // 5 the city panics: the crowd runs at the camera
   [K(SCENES[4], { pos: [7.1, 1.55, 33.6], look: [8.55, 1.25, 30], fov: 40 }), K(SCENES[4] + 0.05, { pos: [7.3, 1.5, 33.0], look: [8.55, 1.25, 30], fov: 38 }, 1.3),
-   K(at("panics") - 0.04, { pos: [1.0, 1.5, 46], look: [0.5, 1.5, 10], fov: 56, roll: 0.04 }, 0, true), K(at("panics"), { pos: [1.0, 1.5, 48], look: [0.5, 1.5, 10], fov: 56, roll: -0.03 }, 1.1)],
+   K(at("panics") - 0.04, { pos: [-2.6, 2.7, 51], look: [0, 1.2, 14], fov: 56, roll: 0.04 }, 0, true), K(at("panics"), { pos: [-2.6, 2.6, 52.5], look: [0, 1.2, 14], fov: 56, roll: -0.03 }, 1.1)],
   // 6 cars crash into cars at the corner
   [K(SCENES[5], { pos: [11, 2.6, 33], look: [0, 0.8, 16.5], fov: 46 }), K(at("crash"), { pos: [9.5, 2.2, 30], look: [0.5, 0.8, 16.5], fov: 42, roll: -0.05 }, 0.25)],
   // 7 the TV man sprints out of the electronics store
@@ -99,7 +99,7 @@ const CAMS: Key[][] = [
   [K(SCENES[12], { pos: [16, 26, 30], look: [0, 2, -70], fov: 56 }), K(at("rolls"), { pos: [14, 22, 34], look: [0, 0, -5], fov: 54 }, 1.4),
    K(at("knee") - 0.06, { pos: [3.2, 0.95, 31], look: [0.5, 0.45, 22], fov: 46 }, 0, true)],
   // 14 the whole city stares down from the roofs
-  [K(SCENES[13], { pos: [9, 25.5, 60], look: [-6, 16, 34], fov: 60 }), K(SCENES[13] + 0.1, { pos: [8, 24.8, 56], look: [-6, 16.5, 33], fov: 58 }, 2.2)],
+  [K(SCENES[13], { pos: [3, 24.5, 47], look: [-13, 19.5, 36], fov: 56 }), K(SCENES[13] + 0.1, { pos: [2, 24, 45], look: [-13, 20, 35], fov: 54 }, 2.2)],
   // 15 the man wades back for his TV ... it's gone
   [K(SCENES[14], { pos: [6.5, 1.5, 54], look: [10, 1.0, 47], fov: 48 }), K(at("gone2") - 0.1, { pos: [8.3, 1.55, 50.2], look: [10, 1.3, 47.5], fov: 42 }, 0.35)],
   // 16 grandma took it
