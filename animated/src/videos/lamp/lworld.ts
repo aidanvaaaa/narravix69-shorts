@@ -427,7 +427,7 @@ export class LWorld {
       person("man", LAMP_MAN, 0.15, 0.5, "neutral", { seed: 3, side: true, mirror: true });
     } else if (id === 19) { // Dana: "Sir. This lamp has never worked."
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
-      speech("sir", "Sir. This lamp has never worked.", [CASHIER[0] + 0.08, 1.83, CASHIER[2] + 0.35], 0.55, at("sir") - 0.2);
+      speech("sir", "Sir. This lamp has never worked.", [CASHIER[0] - 0.16, 1.82, CASHIER[2] + 0.4], 0.5, at("sir") - 0.2);
     } else if (id === 20) { // silence
       lampAt(LAMP_ON, 0, 0.35);
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
