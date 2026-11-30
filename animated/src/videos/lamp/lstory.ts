@@ -34,17 +34,17 @@ const CAMS: Key[][] = [
   // 3 inside, facing the doors: he walks in (calendar says MONDAY on the pillar)
   [K(S[2], (t) => { const m = manWalk(t, S[2] - 0.3, S[4] + 0.2); return { pos: [-0.6, 1.3, 1.6], look: [m[0], 1.25, m[2]], fov: 50 }; })],
   // 4 over the cashier's shoulder (Kyle's giant head in front): the lamp lands on the counter
-  [K(S[3], { pos: [0.55, 1.62, -1.55], look: [-0.1, 1.15, 1.2], fov: 50, roll: 0.03 })],
+  [K(S[3], { pos: [0.75, 1.7, -2.0], look: [-0.1, 1.15, 1.2], fov: 50, roll: 0.03 })],
   // 5 close on the man, deadpan: "It doesn't work."
   [K(S[4], { pos: [0.25, 1.48, 0.12], look: [-0.1, 1.44, 1.55], fov: 40, roll: -0.04 })],
   // 6 insert: the register drawer pops open with cash
-  [K(S[5], { pos: [1.35, 1.35, -0.75], look: [1.0, 0.98, -0.1], fov: 40, roll: 0.12 })],
+  [K(S[5], { pos: [1.15, 1.75, -1.0], look: [1.0, 0.9, -0.45], fov: 44, roll: 0.12 })],
   // 7 Kyle hands the cash over, bored
   [K(S[6], { pos: [-0.2, 1.42, -0.2], look: [0.1, 1.38, -0.95], fov: 42, roll: 0.05 })],
   // 8 Tuesday: high angle over the counter, he buys it back; Kyle's jaw drops
   [K(S[7], { pos: [1.4, 2.6, 0.9], look: [0.0, 0.95, -0.1], fov: 52, roll: -0.12 })],
   // 9 the break room: betting pool on the whiteboard
-  [K(S[8], { pos: [BREAK[0] + 0.4, 1.55, BREAK[2] + 2.6], look: [BREAK[0] - 0.1, 1.35, BREAK[2] - 2.6], fov: 54 })],
+  [K(S[8], { pos: [BREAK[0] + 0.4, 1.55, BREAK[2] + 2.6], look: [BREAK[0] - 0.1, 1.35, BREAK[2] - 2.6], fov: 74 })],
   // 10 Kyle: "he's crazy"
   [K(S[9], { pos: [BREAK[0] - 0.95, 1.45, BREAK[2] + 0.75], look: [BREAK[0] - 1.35, 1.45, BREAK[2] - 0.6], fov: 40, roll: 0.06 })],
   // 11 Brenda: hearts
@@ -52,7 +52,7 @@ const CAMS: Key[][] = [
   // 12 the manager peeks from behind a shelf end, sweating
   [K(S[11], { pos: [-2.2, 1.5, -0.4], look: [-3.2, 1.45, -3.05], fov: 40, roll: 0.1 })],
   // 13 WEEK 47: very low angle at the doors, he walks in backlit
-  [K(S[12], (t) => { const m = manWalk(t, S[12] - 0.2, S[13] + 1.5); return { pos: [m[0] - 0.4, 0.3, m[2] - 2.4], look: [m[0], 1.5, m[2]], fov: 58, roll: 0.14 }; })],
+  [K(S[12], (t) => { const m = manWalk(t, S[12] - 1.6, S[13] + 1.0); return { pos: [m[0] + 0.5, 0.35, m[2] - 3.4], look: [m[0], 1.5, m[2]], fov: 58, roll: 0.14 }; })],
   // 14 Dana, close (Kyle and Brenda behind her)
   [K(S[13], { pos: [0.15, 1.47, 0.1], look: [0.1, 1.42, -0.95], fov: 42 }), K(S[13] + 0.1, { pos: [0.14, 1.46, -0.05], look: [0.1, 1.43, -0.95], fov: 40 }, 1.6)],
   // 15 insert: the plug goes into the outlet
@@ -62,17 +62,17 @@ const CAMS: Key[][] = [
   // 17 top-down into the lamp: shade off, no bulb
   [K(S[16], { pos: [LAMP_ON[0], 2.05, LAMP_ON[2] + 0.05], look: [LAMP_ON[0], 1.2, LAMP_ON[2]], fov: 40, roll: 0.3 })],
   // 18 the stare-down: profile across the counter, dutch tilt
-  [K(S[17], { pos: [2.4, 1.45, 0.1], look: [0.05, 1.42, 0.1], fov: 46, roll: 0.16 }), K(S[17] + 0.1, { pos: [2.0, 1.45, 0.1], look: [0.05, 1.42, 0.1], fov: 40, roll: 0.18 }, 1.8)],
+  [K(S[17], { pos: [2.6, 1.45, 0.1], look: [0.05, 1.42, 0.1], fov: 60, roll: 0.16 }), K(S[17] + 0.1, { pos: [2.3, 1.45, 0.1], look: [0.05, 1.42, 0.1], fov: 56, roll: 0.18 }, 1.8)],
   // 19 Dana, extreme close: "Sir. This lamp has never worked."
-  [K(S[18], { pos: [0.1, 1.45, -0.35], look: [0.1, 1.44, -0.95], fov: 36 })],
+  [K(S[18], { pos: [0.1, 1.47, -0.05], look: [0.1, 1.42, -0.95], fov: 42 })],
   // 20 the whole store goes silent: high wide shot
   [K(S[19], { pos: [4.5, 3.6, 4.5], look: [-0.2, 0.9, -0.6], fov: 50 })],
   // 21 the man smiles, close
   [K(S[20], { pos: [0.15, 1.46, 0.35], look: [-0.1, 1.44, 1.55], fov: 38 })],
   // 22 insert: OWNER name tag held up, sparkle
-  [K(S[21], { pos: [0.0, 1.35, 0.2], look: [-0.05, 1.3, 1.4], fov: 34, roll: 0.05 })],
+  [K(S[21], { pos: [0.1, 1.45, -0.15], look: [0.05, 1.55, 1.4], fov: 46, roll: 0.05 })],
   // 23 hero low angle: he was the owner (Kyle + Brenda shocked in front)
-  [K(S[22], { pos: [0.6, 0.55, -1.7], look: [-0.1, 1.6, 1.4], fov: 58, roll: -0.06 })],
+  [K(S[22], { pos: [0.55, 0.55, 2.7], look: [-0.05, 1.55, 0.6], fov: 60, roll: -0.06 })],
   // 24 47 weeks: side view of the counter, the same return over and over
   [K(S[23], { pos: [3.4, 1.4, 0.15], look: [0.0, 1.2, 0.15], fov: 46 })],
   // 25 Dana got promoted (confetti)

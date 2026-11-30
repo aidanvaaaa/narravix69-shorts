@@ -286,7 +286,7 @@ export class LWorld {
     const KYLE_O = (p: Pen) => nameTag(p, "KYLE"), BREN_O = (p: Pen) => { curls(p, BRENDA.hair!); nameTag(p, "BRENDA"); };
     const DANA_O = (p: Pen) => { ponytail(p, DANA.hair!); nameTag(p, "DANA", "#fff6c8"); }, MAN_O = (p: Pen) => glasses(p), MGR_O = (p: Pen) => { glasses(p, 316); nameTag(p, "MGR", "#ffffff", 476); };
     const shoppers = (n: number, expr: Expr = "neutral") => { for (let i = 0; i < n; i++) person("sh" + i, SHOPPER(i), [-4.5, 6.2, -1.6, 4.4, -7.5, 2.6][i], [-4.6, -3.2, 3.4, -0.8, 1.6, -6.4][i], expr, { seed: 60 + i, mirror: i % 2 === 1 }); };
-    const staffBehind = (expr: Expr) => { person("kyle", KYLE, -1.1, -1.55, expr, { seed: 11, over: KYLE_O, overKey: "k" }); person("bren", BRENDA, 1.35, -1.6, expr, { seed: 12, over: BREN_O, overKey: "b", mirror: true }); };
+    const staffBehind = (expr: Expr) => { person("kyle", KYLE, -1.1, -1.55, expr, { seed: 11, over: KYLE_O, overKey: "k" }); person("bren", BRENDA, 1.35, -1.6, expr, { seed: 12, over: BREN_O, overKey: "b" }); };
 
     const T0 = s.t0;
     this.lamp.visible = true; lampAt(LAMP_ON);
@@ -304,7 +304,7 @@ export class LWorld {
       person("kyle", KYLE, CASHIER[0], CASHIER[2], "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
       txt("mon", "MONDAY", [m[0] + 0.8, 2.5, m[2] - 0.3], 1.1, "#ffffff", -0.08, T0);
     } else if (id === 4) { // over Kyle's shoulder: lamp lands on the counter
-      person("kyle", KYLE, CASHIER[0] + 0.3, CASHIER[2] - 0.15, "neutral", { seed: 11, over: KYLE_O, overKey: "k", mirror: true });
+      person("kyle", KYLE, CASHIER[0] + 0.3, CASHIER[2] - 0.15, "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], "neutral", { seed: 3, wave: 0.25, over: MAN_O, overKey: "m" });
       const k = ease(t, at("counter") - 0.5, at("counter")); lampAt(lerp3([LAMP_ON[0] + 0.05, 1.3, LAMP_ON[2] + 0.5], LAMP_ON, k));
       burst([LAMP_ON[0], 1.0, LAMP_ON[2] + 0.1], 0.45, at("counter"));
@@ -328,18 +328,18 @@ export class LWorld {
       const BX = BREAK[0];
       const kEx: Expr = id === 10 ? "smile" : "neutral", bEx: Expr = id === 11 ? "smile_closed" : "neutral";
       person("kyle", KYLE, BX - 1.35, -0.75, kEx, { seed: 11, over: KYLE_O, overKey: "k", wave: id === 10 ? q(0.65 + 0.15 * Math.sin(t * 12), 6) : undefined, headTilt: id === 10 ? 6 : 0 });
-      person("bren", BRENDA, BX + 1.35, -0.75, bEx, { seed: 12, over: BREN_O, overKey: "b", mirror: true, headTilt: id === 11 ? q(8 * Math.sin(t * 2), 1) : 0 });
+      person("bren", BRENDA, BX + 1.35, -0.75, bEx, { seed: 12, over: BREN_O, overKey: "b", headTilt: id === 11 ? q(8 * Math.sin(t * 2), 1) : 0 });
       person("mgr", MANAGER, BX + 0.05, -1.6, "nervous", { seed: 13, over: MGR_O, overKey: "g" });
       if (id === 9) txt("pool", "$$$", [BX - 0.1, 1.15, 0.0], 0.45, "#7fe07f", 0.05, at("pool"));
       if (id === 10) speech("crazy", "He's crazy.", [BX - 1.0, 2.0, -0.6], 0.6, at("crazy") - 0.3);
       if (id === 11) { for (let k = 0; k < 4; k++) { const u = ((t - T0) * 0.8 + k * 0.25) % 1; fxc.push({ key: "heart", cw: 512, ch: 300, draw: drawHeart, at: [BX + 1.2 + 0.25 * Math.sin(k * 2 + t * 2), 1.75 + 0.6 * u, -0.7], w: 0.18, h: 0.105 }); } }
     } else if (id === 12) { // manager peeks
-      person("mgr", MANAGER, -3.05, -3.0, "nervous", { seed: 13, over: MGR_O, overKey: "g", mirror: true, headTilt: -8 });
+      person("mgr", MANAGER, -3.05, -3.0, "nervous", { seed: 13, over: MGR_O, overKey: "g", headTilt: -8 });
       sweat([-2.85, 1.62, -2.9], T0);
       txt("eye", "...", [-2.6, 1.95, -2.9], 0.4, "#ffffff", 0, at("eye") - 0.2);
       shoppers(2);
     } else if (id === 13) { // WEEK 47, backlit entrance
-      const m = manWalk(t, T0 - 0.2, SCENES[13] + 1.5);
+      const m = manWalk(t, T0 - 1.6, SCENES[13] + 1.0);
       person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, mode: "march", phase: (t * 1.9) % 1, over: MAN_O, overKey: "m" });
       lampAt(carry(m, 1), 0.3);
       txt("w47", "WEEK 47", [m[0] + 0.1, 2.35, m[2] + 0.4], 1.1, "#ffe066", 0.08, T0);
@@ -380,7 +380,7 @@ export class LWorld {
     } else if (id === 23) { // hero shot
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], "smile", { seed: 3, over: (p) => { MAN_O(p); nameTag(p, "OWNER", "#f2c230"); }, overKey: "mt" });
       person("kyle", KYLE, -0.55, -1.2, "shock", { seed: 11, over: KYLE_O, overKey: "k", blink: false });
-      person("bren", BRENDA, 0.75, -1.25, "shock", { seed: 12, over: BREN_O, overKey: "b", mirror: true, blink: false });
+      person("bren", BRENDA, 0.75, -1.25, "shock", { seed: 12, over: BREN_O, overKey: "b", blink: false });
       txt("own", "THE OWNER", [CUSTOMER[0] - 0.1, 2.15, CUSTOMER[2]], 1.0, "#ffe066", -0.05, at("owner"));
     } else if (id === 24) { // 47 weeks of returns
       const wk = [1, 9, 17, 25, 33, 41, 46][Math.min(6, Math.floor((t - T0) * 3.2))];
@@ -396,7 +396,7 @@ export class LWorld {
     } else if (id === 26) { // lamp duty in the parking lot
       this.lamp.visible = false;
       person("kyle", KYLE, 1.4, 10.0, "nervous", { seed: 11, over: KYLE_O, overKey: "k" });
-      person("bren", BRENDA, 2.4, 10.2, "nervous", { seed: 12, over: BREN_O, overKey: "b", mirror: true });
+      person("bren", BRENDA, 2.4, 10.2, "nervous", { seed: 12, over: BREN_O, overKey: "b" });
       this.dutyLamps[0].visible = this.dutyLamps[1].visible = true;
       this.dutyLamps[0].position.set(1.4 + right.x * 0.3, 0.52, 10.15); this.dutyLamps[1].position.set(2.4 - right.x * 0.3, 0.52, 10.35);
       txt("duty", "LAMP DUTY", [1.9, 2.2, 10.1], 0.9, "#ffffff", -0.05, at("duty"));
