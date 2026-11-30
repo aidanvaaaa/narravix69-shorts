@@ -41,9 +41,9 @@ const CAMS: Key[][] = [
   // 2 top-down on the counter: the lamp + a spike of receipts
   [K(S[1], { pos: [LAMP_ON[0] + 0.05, 2.35, LAMP_ON[2] + 0.12], look: [LAMP_ON[0], 0.95, LAMP_ON[2]], fov: 46, roll: 0.25 })],
   // 3 tracking his face as he walks in with the lamp (MONDAY)
-  [K(S[2], (t) => { const m = manWalk(t, S[2] - 0.3, S[4] + 0.2); return { pos: [m[0] + 0.45, 1.5, m[2] - 2.3], look: [m[0], 1.3, m[2]], fov: 46, roll: -0.05 }; })],
+  [K(S[2], (t) => { const m = manWalk(t, S[2] - 1.6, S[4] + 0.2); return { pos: [m[0] + 0.45, 1.5, m[2] - 2.3], look: [m[0], 1.3, m[2]], fov: 46, roll: -0.05 }; })],
   // 4 over Kyle's shoulder (his giant head on the right): the man drops the lamp on the counter
-  [K(S[3], { pos: [1.05, 1.6, -2.15], look: [-0.2, 1.15, 0.9], fov: 46, roll: 0.04 })],
+  [K(S[3], { pos: [0.35, 1.62, -2.25], look: [-0.25, 1.15, 0.9], fov: 46, roll: 0.04 })],
   // 5 close on the man, deadpan: "It doesn't work."
   [K(S[4], cu(MAN_X, MAN_Z, Math.PI - 0.2, 1.45, 38, { roll: -0.04 }))],
   // 6 Kyle at the register: the drawer pops open
@@ -71,19 +71,19 @@ const CAMS: Key[][] = [
   // 17 top-down into the lamp: shade off, no bulb
   [K(S[16], { pos: [LAMP_ON[0], 2.05, LAMP_ON[2] + 0.05], look: [LAMP_ON[0], 1.2, LAMP_ON[2]], fov: 40, roll: 0.3 })],
   // 18 the stare-down: tight profiles across the counter, dutch tilt
-  [K(S[17], { pos: [2.45, 1.5, 0.04], look: [0.15, 1.45, 0.04], fov: 50, roll: 0.16 }), K(S[17] + 0.1, { pos: [2.2, 1.5, 0.04], look: [0.15, 1.45, 0.04], fov: 48, roll: 0.18 }, 1.8)],
+  [K(S[17], { pos: [-2.9, 1.5, 0.04], look: [0.1, 1.45, 0.04], fov: 44, roll: -0.16 }), K(S[17] + 0.1, { pos: [-2.6, 1.5, 0.04], look: [0.1, 1.45, 0.04], fov: 42, roll: -0.18 }, 1.8)],
   // 19 Dana, close: "Sir. This lamp has never worked."
-  [K(S[18], cu(CASHIER[0], CASHIER[2], -0.15, 1.5, 38))],
+  [K(S[18], cu(CASHIER[0], CASHIER[2], -0.15, 1.75, 40, { ly: 0.08 }))],
   // 20 the whole store goes silent: high wide shot
   [K(S[19], { pos: [4.5, 3.6, 4.5], look: [-0.2, 0.9, -0.6], fov: 50 })],
   // 21 the man smiles, close
-  [K(S[20], cu(MAN_X, MAN_Z, Math.PI + 0.2, 1.5, 38))],
+  [K(S[20], cu(MAN_X, MAN_Z, Math.PI - 0.3, 1.5, 38, { roll: 0.04 }))],
   // 22 insert: OWNER name tag held up, sparkle
   [K(S[21], { pos: [-0.12, 1.5, -0.2], look: [-0.3, 1.6, 1.15], fov: 52, roll: 0.06 })],
   // 23 hero low angle: he was the owner (Kyle + Brenda shocked in front)
   [K(S[22], { pos: [0.55, 0.55, 2.7], look: [-0.05, 1.55, 0.6], fov: 60, roll: -0.06 })],
   // 24 47 weeks: over Kyle's shoulder, the same lamp slides back and forth
-  [K(S[23], { pos: [0.95, 1.6, -2.1], look: [-0.15, 1.2, 0.9], fov: 46 })],
+  [K(S[23], { pos: [0.35, 1.62, -2.25], look: [-0.2, 1.2, 0.9], fov: 46 })],
   // 25 Dana got promoted (confetti)
   [K(S[24], { pos: [0.1, 1.5, 0.9], look: [0.1, 1.35, -0.95], fov: 46, roll: 0.05 })],
   // 26 Kyle & Brenda on lamp duty in the parking lot

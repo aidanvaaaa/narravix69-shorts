@@ -359,13 +359,13 @@ export class LWorld {
     } else if (id === 2) { // top-down: lamp + receipts
       txt("47", "47 TIMES", [LAMP_ON[0] + 0.05, 1.45, LAMP_ON[2] + 0.2], 0.5, "#ffe066", 0.2);
     } else if (id === 3) { // he walks in, MONDAY
-      const m = manWalk(t, T0 - 0.3, SCENES[4] + 0.2), walking = t < SCENES[4] + 0.2;
+      const m = manWalk(t, T0 - 1.6, SCENES[4] + 0.2), walking = t < SCENES[4] + 0.2;
       person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, side: walking, mode: walking ? "march" : "stand", phase: (t * 1.9) % 1, over: walking ? undefined : MAN_O, overKey: "m" });
       lampAt(carry(m, 1), 0.3); shoppers(4);
       person("kyle", KYLE, CASHIER[0], CASHIER[2], "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
       txt("mon", "MONDAY", [m[0] + 0.35, 2.0, m[2] - 0.4], 0.9, "#ffffff", -0.08, T0);
     } else if (id === 4) { // over Kyle's shoulder: lamp lands on the counter
-      person("kyle", KYLE, 0.75, -1.25, "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
+      person("kyle", KYLE, 0.5, -1.3, "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], "neutral", { seed: 3, wave: 0.25, over: MAN_O, overKey: "m" });
       const k = ease(t, at("counter") - 0.5, at("counter")); lampAt(lerp3([LAMP_ON[0] + 0.05, 1.3, LAMP_ON[2] + 0.5], LAMP_ON, k));
       burst([LAMP_ON[0], 1.0, LAMP_ON[2] + 0.1], 0.45, at("counter"));
@@ -420,11 +420,11 @@ export class LWorld {
     } else if (id === 17) { // shade off, no bulb
       lampAt(LAMP_ON, 0, 0.35 * ease(t, at("shade") - 0.4, at("shade")));
       txt("q", "?!", [LAMP_ON[0] + 0.12, 1.75, LAMP_ON[2] - 0.05], 0.22, "#ffe066", 0, at("bulb"));
-      txt("nob", "NO BULB", [LAMP_ON[0], 1.62, LAMP_ON[2] - 0.08], 0.3, "#ff6a5a", 0.15, at("bulb") + 0.1);
+      txt("nob", "NO BULB", [LAMP_ON[0] - 0.05, 1.62, LAMP_ON[2] + 0.04], 0.22, "#ff6a5a", 0.15, at("bulb") + 0.1);
     } else if (id === 18) { // stare-down profile
       lampAt(LAMP_ON, 0, 0.35);
-      person("dana", DANA, 0.15, -0.42, "stern", { seed: 14, side: true, over: undefined, mirror: true });
-      person("man", LAMP_MAN, 0.15, 0.5, "neutral", { seed: 3, side: true });
+      person("dana", DANA, 0.15, -0.42, "stern", { seed: 14, side: true, over: undefined });
+      person("man", LAMP_MAN, 0.15, 0.5, "neutral", { seed: 3, side: true, mirror: true });
     } else if (id === 19) { // Dana: "Sir. This lamp has never worked."
       person("dana", DANA, CASHIER[0], CASHIER[2], "neutral", { seed: 14, over: DANA_O, overKey: "d" });
       speech("sir", "Sir. This lamp has never worked.", [CASHIER[0] + 0.35, 1.8, CASHIER[2] + 0.25], 0.6, at("sir") - 0.2);
@@ -449,7 +449,7 @@ export class LWorld {
       const wk = [1, 9, 17, 25, 33, 41, 46][Math.min(6, Math.floor((t - T0) * 3.2))];
       const off = ((t - T0) * 3.2) % 1;
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], wk % 2 ? "neutral" : "smile", { seed: 3, over: MAN_O, overKey: "m", wave: off < 0.5 ? 0.3 : undefined });
-      person("kyle", KYLE, 0.65, -1.2, wk > 30 ? "stern" : "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
+      person("kyle", KYLE, 0.5, -1.3, wk > 30 ? "stern" : "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
       lampAt([LAMP_ON[0] + 0.3 * Math.sin(off * Math.PI), 0.95, LAMP_ON[2]]);
       txt("wk" + wk, "WEEK " + wk, [0.2, 2.0, 0.15], 0.7, "#ffffff", 0.05);
     } else if (id === 25) { // promoted
@@ -467,7 +467,7 @@ export class LWorld {
       this.lamp.visible = false;
       const BX = BREAK[0];
       txt("click2", "*click*", [BX + 0.3, 1.14, 0.8], 0.2, "#ffffff", 0.05, at("still") - 0.3);
-      txt("still", "STILL NO BULB", [BX + 0.43, 1.38, 0.62], 0.26, "#ffe066", -0.05, at("still") + 0.3);
+      txt("still", "STILL NO BULB", [BX + 0.36, 1.38, 0.62], 0.23, "#ffe066", -0.05, at("still") + 0.3);
     }
     if (id === 18 || id === 20) this.lamp.visible = true;
 
