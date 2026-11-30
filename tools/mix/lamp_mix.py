@@ -233,7 +233,7 @@ def music():
     for a, b in ((KW["nothing"], KW["nothing"] + 0.9), (SCENES[17], KW["sir"] + 0.3), (KW["silent"], KW["smiles"]), (KW["finally"], KW["owner"] + 0.6)):
         g *= 1 - 0.85 * np.clip(np.minimum((x - a) / 0.15, (b - x) / 0.3), 0, 1)
     g *= np.clip((TOTAL + 0.6 - x) / 1.2, 0, 1)
-    return out * g * 0.16
+    return out * g * 0.2
 
 
 MUS = music()
@@ -289,7 +289,7 @@ for i, (w, a, b) in enumerate(merged):
 ass.append(f"Dialogue: 0,{ts(0)},{ts(TOTAL + 0.5)},M,,0,0,0,,narravix69")
 open("/tmp/caps.ass", "w").write("\n".join(ass) + "\n")
 
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", "/tmp/mix.wav", "-vf", "ass=/tmp/caps.ass",
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", "/tmp/mix.wav", "-vf", "eq=contrast=1.05:saturation=1.08:gamma=0.98,colorbalance=rm=0.025:bm=-0.02:rh=0.015,vignette=angle=PI/6.5,noise=alls=3:allf=t,ass=/tmp/caps.ass",
                 "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4], check=True)
 print("wrote", out_mp4)
