@@ -75,9 +75,10 @@ const CAMS: Key[][] = [
   // 3 the surfer and the ocean (behind him), then a hard cut to his face on "gone"
   [K(SCENES[2], { pos: [13, 1.5, -70], look: [6, 1.2, -170], fov: 48 }), K(at("gone") - 0.06, { pos: [7.2, 1.5, -86.5], look: [10, 1.45, -78], fov: 44 }, 0, true)],
   // 4 a mile of exposed seabed from high up, then the flopping fish
-  [K(SCENES[3], { pos: [26, 34, 4], look: [0, 0, -330], fov: 54 }), K(at("fish") - 0.06, { pos: [1.1, 0.55, -115.5], look: [0, 0.15, -120], fov: 44 }, 0, true)],
+  [K(SCENES[3], { pos: [26, 34, 4], look: [0, 0, -330], fov: 54 }), K(at("fish") - 0.06, (t) => { const u = t - at("fish"); return { pos: [1.3 - u * 0.35, 0.5, -115.8], look: [0.2 - u * 0.25, 0.2, -120.5], fov: 46 }; }, 0, true)],
   // 5 the city panics: the crowd runs at the camera
-  [K(SCENES[4], { pos: [1.2, 1.7, 46], look: [0, 1.6, 0], fov: 54 }), K(at("panics"), { pos: [1.0, 1.5, 50], look: [0, 1.5, 10], fov: 56, roll: 0.04 }, 0.4)],
+  [K(SCENES[4], { pos: [7.1, 1.55, 33.6], look: [8.55, 1.25, 30], fov: 40 }), K(SCENES[4] + 0.05, { pos: [7.3, 1.5, 33.0], look: [8.55, 1.25, 30], fov: 38 }, 1.3),
+   K(at("panics") - 0.04, { pos: [1.0, 1.5, 46], look: [0.5, 1.5, 10], fov: 56, roll: 0.04 }, 0, true), K(at("panics"), { pos: [1.0, 1.5, 48], look: [0.5, 1.5, 10], fov: 56, roll: -0.03 }, 1.1)],
   // 6 cars crash into cars at the corner
   [K(SCENES[5], { pos: [11, 2.6, 33], look: [0, 0.8, 16.5], fov: 46 }), K(at("crash"), { pos: [9.5, 2.2, 30], look: [0.5, 0.8, 16.5], fov: 42, roll: -0.05 }, 0.25)],
   // 7 the TV man sprints out of the electronics store

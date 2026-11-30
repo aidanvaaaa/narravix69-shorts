@@ -9,7 +9,7 @@ import { TONE, CHAR } from "../bridge/shade";
 import { LIGHTS, LOOK } from "../bridge/lights";
 import { NOINK } from "../bridge/ink";
 import { facadeTex, storeTex, smashedTex, asphaltTex, sidewalkTex, sandTex, waterTex, streakTex, frondTex, carParts, CAR_COLS, palm, streetLamp, umbrella } from "./tdetail";
-import { crowdOutfit, TV_MAN, GRANDMA, SURFER, LIFEGUARD, drawTV, drawBox, drawBoard, drawFish, drawShout, drawSpeech, shopSign, warnSign } from "./ttoon";
+import { crowdOutfit, TV_MAN, GRANDMA, SURFER, LIFEGUARD, drawTV, drawBox, drawBoard, drawFish, drawShout, drawSpeech, shopSign, warnSign, drawFishGasp, drawShell, drawCrab, drawWeed, drawOtter, drawOctopus, BIG_GUY, drawChips, MUM, drawBelly } from "./ttoon";
 import {
   FPS, KW, V3, at, shotAt, camAt, shakeAt, worldT, shoreZ, waveZ, waveH, floodFront, floodY, crashA, crashB, crashC, tvMan, granZ, RUN_V, SCENES,
   ease, smooth, clamp01, lerp, lerp3,
@@ -282,6 +282,9 @@ export class TWorld {
     const floaters = () => { // rubber duck, beach ball, flip-flops bobbing in the flood
       const yy = fy + 0.04 + 0.03 * Math.sin(te * 3);
       fxc.push({ key: "duck", cw: 256, ch: 256, draw: (p) => { p.ol = 8; p.ell(128, 160, 70, 50, "#f2c230"); p.ell(170, 100, 40, 38, "#f2c230"); p.poly([[200, 100], [240, 110], [200, 120]], "#f08a2c", 6); p.dot(178, 92, 7); p.ol = 12; }, at: [1.2, yy + 0.12, 25.5], w: 0.35, h: 0.35 });
+      const fph = q((te * 0.5) % 1, 6);
+      fxc.push({ key: "otF" + fph, cw: 400, ch: 400, draw: (p) => drawOtter(p, true, fph), at: [3.4, yy + 0.15, 26.4], w: 0.8, h: 0.8 });
+      for (let k = 0; k < 3; k++) fxc.push({ key: "weedF", cw: 400, ch: 400, draw: (p) => drawWeed(p, 1), at: [-4 + k * 3.1, yy + 0.03, 24 + k * 1.7], w: 1.0, h: 0.8, flat: true, rot: k });
       fxc.push({ key: "ball", cw: 256, ch: 256, draw: (p) => { p.ol = 8; p.ell(128, 128, 110, 110, "#ffffff"); p.poly([[128, 18], [70, 128], [128, 238]], "#e2453c", 0); p.poly([[128, 18], [186, 128], [128, 238]], "#3b7dd8", 0); p.ol = 12; }, at: [-2.5, yy + 0.2, 27.2], w: 0.45, h: 0.45 });
     };
 
@@ -304,12 +307,42 @@ export class TWorld {
       person("surf", SURFER, 10, -78, shock ? "shock" : "neutral", { seed: 91, prop: (p) => drawBoard(p), propKey: "board", blink: shock ? false : undefined });
       for (let i = 0; i < 4; i++) person("b" + i, crowdOutfit(i + 30), -6 + i * 7, -50 - i * 3, shock ? "shock" : "neutral", { seed: 80 + i });
     } else if (id === 4) { // a mile of seabed; then fish flopping
-      if (t < at("fish")) for (let i = 0; i < 12; i++) person("b" + i, crowdOutfit(i + 30), -14 + i * 2.6, -74 + hh(i, 3) * 3, i % 2 ? "shock" : "nervous", { seed: 80 + i, wave: i % 3 === 0 ? 1 : undefined });
-      else for (let i = 0; i < 5; i++) {
-        const ph = Math.sin(te * 9 + i * 1.7), hop = Math.max(0, Math.sin(te * 6 + i)) * 0.18;
-        fxc.push({ key: "fish" + i + "_" + q(ph, 4), cw: 400, ch: 200, draw: (p) => drawFish(p, q(ph, 4), ["#8fb4c8", "#c8b48f", "#a8c88f", "#c88fa8", "#8fc8b8"][i]), at: [-0.9 + i * 0.45, 0.12 + hop, -120 - hh(i, 2) * 1.2], w: 0.42, h: 0.21, rot: ph * 0.3 });
+      const FC = ["#8fb4c8", "#c8b48f", "#a8c88f", "#c88fa8", "#8fc8b8", "#e0a060", "#b0a0d8"];
+      if (t < at("fish")) {
+        for (let i = 0; i < 12; i++) person("b" + i, crowdOutfit(i + 30), -14 + i * 2.6, -74 + hh(i, 3) * 3, i % 2 ? "shock" : "nervous", { seed: 80 + i, wave: i % 3 === 0 ? 1 : undefined });
+        // the exposed seabed is littered with sea life: weed beds, shells, starfish, flopping fish, otters
+        for (let k = 0; k < 90; k++) {
+          const x = (hh(k, 31) - 0.5) * 120, z = -92 - hh(k, 32) * 200, kind = k % 5, sz = 1.4 + hh(k, 33) * 2.2;
+          if (kind === 0 || kind === 1) fxc.push({ key: "weed" + (k % 4), cw: 400, ch: 400, draw: (p) => drawWeed(p, k % 4), at: [x, sz * 0.45, z], w: sz * 1.3, h: sz });
+          else if (kind === 2) fxc.push({ key: "shell" + (k % 3), cw: 400, ch: 400, draw: (p) => drawShell(p, k % 3), at: [x, 0.4, z], w: 1.0, h: 1.0 });
+          else { const ph = q(Math.sin(te * 8 + k), 4); fxc.push({ key: "fishW" + (k % 7) + "_" + ph, cw: 400, ch: 200, draw: (p) => drawFish(p, ph, FC[k % 7]), at: [x, 0.35 + Math.max(0, Math.sin(te * 6 + k)) * 0.5, z], w: 1.4, h: 0.7, rot: ph * 0.3 }); }
+        }
+        for (let k = 0; k < 3; k++) fxc.push({ key: "otter", cw: 400, ch: 400, draw: (p) => drawOtter(p), at: [-20 + k * 16, 1.2, -96 - k * 4], w: 2.4, h: 2.4 });
+      } else {
+        // close on the sand: gasping fish, a crab, shells, an octopus and one very confused otter
+        for (let i = 0; i < 7; i++) {
+          const ph = q(Math.sin(te * 9 + i * 1.7), 4), hop = Math.max(0, Math.sin(te * 6 + i)) * 0.18, open = Math.sin(te * 7 + i * 2.1) > 0;
+          fxc.push({ key: "fishG" + i + "_" + ph + (open ? "o" : "c"), cw: 400, ch: 200, draw: (p) => drawFishGasp(p, ph, open, FC[i]), at: [-1.2 + i * 0.4, 0.12 + hop, -119.6 - hh(i, 2) * 1.6], w: 0.42, h: 0.21, rot: ph * 0.3 });
+        }
+        for (const [x, z, k] of [[-1.5, -118.9, 0], [0.75, -118.5, 1], [1.55, -120.6, 2], [-0.35, -118.3, 3], [-2.2, -121.2, 4], [2.2, -122.4, 5]] as const)
+          fxc.push({ key: "shell" + (k % 3) + "c", cw: 400, ch: 400, draw: (p) => drawShell(p, k), at: [x, 0.09, z], w: 0.18, h: 0.18 });
+        const cph = q((te * 3) % 1, 6); fxc.push({ key: "crab" + cph, cw: 400, ch: 400, draw: (p) => drawCrab(p, cph), at: [0.4 - (te - at("fish")) * 0.35, 0.11, -118.9], w: 0.24, h: 0.24 });
+        const oph = q((te * 1.2) % 1, 6); fxc.push({ key: "octo" + oph, cw: 400, ch: 400, draw: (p) => drawOctopus(p, oph), at: [-1.9, 0.23, -121.6], w: 0.46, h: 0.46 });
+        fxc.push({ key: "otter", cw: 400, ch: 400, draw: (p) => drawOtter(p), at: [1.75, 0.36, -122.1], w: 0.72, h: 0.72 });
+        if (te > at("fish") + 0.5) fxc.push({ key: "otq", cw: 512, ch: 256, draw: (p) => drawShout(p, "?!", "#ffe066", 0), at: [1.75, 0.85, -122.1], w: 0.4, h: 0.2 });
+        for (const [x, z, k] of [[-2.6, -123.4, 0], [2.9, -124, 1], [-0.7, -123, 2], [0.9, -124.5, 3]] as const)
+          fxc.push({ key: "weed" + k, cw: 400, ch: 400, draw: (p) => drawWeed(p, k), at: [x, 0.32, z], w: 0.8, h: 0.66 });
       }
     } else if (id === 5) { // the city panics
+      if (t < at("panics")) { // one guy is unbothered
+        const munch = q(Math.max(0, Math.sin(te * 5)), 4);
+        person("big", BIG_GUY, 8.5, 30, "neutral", { seed: 99, prop: (p) => drawChips(p, munch), propKey: "chips" + munch, blink: (te % 1.3) < 0.25 });
+        if (te > SCENES[4] + 0.35) fxc.push({ key: "ehh", cw: 512, ch: 256, draw: (p) => drawSpeech(p, "ehh..."), at: [9.15, 2.35, 30], w: 1.1, h: 0.55 });
+      } else {
+        const zm = 40.5 + (t - at("panics")) * 3.4;
+        person("mum", MUM, 1.7, zm, "shock", { seed: 97, mode: "march", phase: (t * 2.6) % 1, prop: (p) => drawBelly(p), propKey: "belly", blink: false });
+        fxc.push({ key: "mumS", cw: 512, ch: 256, draw: (p) => drawShout(p, "AAAAH!", "#ff8ab8", -0.1), at: [1.6, 2.35 + 0.05 * Math.sin(te * 20), zm], w: 1.3, h: 0.65 });
+      }
       for (let i = 0; i < 40; i++) {
         const x0 = -9 + hh(i, 1) * 18, z0 = 4 + hh(i, 2) * 30;
         if (t < at("panics")) person("p" + i, crowdOutfit(i), x0, z0, i % 4 ? "neutral" : "nervous", { seed: 40 + i, mode: i % 6 === 0 ? "stroll" : "stand", phase: (t * 0.8 + hh(i, 4)) % 1 });
@@ -351,6 +384,11 @@ export class TWorld {
         if (i % 4 === 0) shout(i, x, 4.1, z, 1.7);
       }
       for (let i = 14; i < 22; i++) runner(i, crowdOutfit(i), (hh(i, 1) - 0.5) * 2, 150 + hh(i, 2) * 40 + (t - SCENES[8]) * 2.6, 0, 1, "shock");
+      for (const [j, k] of [[9, 0], [10, 1], [11, 2]] as const) { // kids stuck inside the cars, banging on the windows
+        const z = 102 + j * 6.4 + 0.4, bang = q(0.5 + 0.5 * Math.sin(te * 9 + k * 2), 4), o: Outfit = { ...crowdOutfit(70 + k), build: "kid", hat: "hair" };
+        person("kid" + k, o, 3.6, z, "shock", { seed: 70 + k, y: 0.15, wave: bang, blink: false });
+        if (((te + k * 0.4) % 1.2) < 0.7) fxc.push({ key: "help", cw: 512, ch: 256, draw: (p) => drawShout(p, "HELP!", "#ffffff", 0.06), at: [3.6, 2.15, z], w: 1.0, h: 0.5 });
+      }
       if (Math.sin(te * 10) > 0.6) fxc.push({ key: "honk", cw: 512, ch: 256, draw: (p) => drawShout(p, "HONK!", "#ffffff", 0.08), at: [-3.6, 2.6, 168], w: 1.6, h: 0.8 });
     } else if (id === 10) { // the wall of water
       for (let i = 0; i < 22; i++) person("w" + i, crowdOutfit(i), -7 + hh(i, 1) * 14, 62 + hh(i, 2) * 34, te > at("rises") ? "shock" : "nervous", { seed: 40 + i, blink: false });

@@ -84,3 +84,86 @@ export const warnSign = () => ctex("ts_warn", 512, 384, (g) => {
   g.fillStyle = "#1d5fb3"; g.beginPath(); g.arc(240, 255, 26, 0, 7); g.fill();
   g.fillStyle = "#ffffff"; g.font = "900 40px Arial Black, Arial"; g.fillText("RUN →", 400, 300);
 });
+
+// ---------- sea life stranded on land (all 400 x 400 unless noted) ----------
+/** fish on its side, flopping (bend -1..1) and gasping (mouth open/closed), 400 x 200 */
+export const drawFishGasp = (p: Pen, bend: number, open: boolean, col = "#8fb4c8") => {
+  drawFish(p, bend, col);
+  p.ol = 6;
+  if (open) { p.ell(322, 104, 14, 16, "#3a1a22"); p.ell(345, 70, 9, 9, "rgba(200,230,255,0.85)", 3); p.ell(362, 44, 6, 6, "rgba(200,230,255,0.7)", 3); }
+  else p.stroke([[310, 104], [326, 100]], 5);
+  p.ell(286, 70, 6, 10, "#bfe6ff", 3); // sweat drop
+  p.ol = 12;
+};
+export const drawShell = (p: Pen, kind: number) => {
+  p.ol = 9;
+  const cols = ["#f2d4c4", "#f4e6c8", "#e8b9a8", "#f7efe2", "#d9c2e8"], c = cols[kind % cols.length];
+  if (kind % 3 === 0) { // scallop
+    p.poly([[200, 320], [70, 170], [110, 110], [200, 80], [290, 110], [330, 170]], c);
+    for (let i = -3; i <= 3; i++) p.stroke([[200, 312], [200 + i * 38, 100 + Math.abs(i) * 12]], 5, mix(c, INK, 0.35));
+    p.poly([[170, 320], [230, 320], [215, 350], [185, 350]], c);
+  } else if (kind % 3 === 1) { // conch spiral
+    p.ell(200, 220, 120, 90, c, undefined, 0, 360, -23); p.poly([[290, 170], [360, 120], [320, 200]], c);
+    p.arc(190, 225, 70, 50, 0, 300, 6, mix(c, INK, 0.4)); p.arc(185, 228, 34, 24, 0, 300, 6, mix(c, INK, 0.4));
+  } else { // starfish
+    const pts: [number, number][] = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r2 = k % 2 ? 60 : 160; pts.push([200 + Math.cos(a) * r2, 210 + Math.sin(a) * r2]); }
+    p.poly(pts, "#f08a2c"); for (let k = 0; k < 14; k++) p.dot(200 + Math.cos(k) * (40 + k * 6), 210 + Math.sin(k) * (40 + k * 6), 6, "#ffd09a");
+  }
+  p.ol = 12;
+};
+export const drawCrab = (p: Pen, ph: number) => {
+  p.ol = 9; const c = "#e2453c", lift = Math.sin(ph * Math.PI * 2) * 18;
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) p.stroke([[200 + s * 70, 250 + k * 18], [200 + s * (130 + k * 14), 300 + k * 18 + (k % 2 ? lift : -lift) * 0.4]], 10, c);
+  p.ell(200, 240, 110, 70, c);
+  for (const s of [-1, 1]) { p.stroke([[200 + s * 90, 220], [200 + s * 130, 150 - lift * s]], 12, c); p.ell(200 + s * 140, 125 - lift * s, 38, 30, c); p.poly([[200 + s * 150, 110 - lift * s], [200 + s * 185, 85 - lift * s], [200 + s * 170, 125 - lift * s]], "#ffffff", 0); }
+  for (const s of [-1, 1]) { p.stroke([[200 + s * 28, 200], [200 + s * 32, 160]], 6); p.ell(200 + s * 32, 150, 16, 16, "#ffffff", 5); p.dot(200 + s * 32, 152, 7); }
+  p.arc(200, 255, 30, 16, 200, 340, 6);
+  p.ol = 12;
+};
+export const drawWeed = (p: Pen, k: number) => {
+  p.ol = 7; const cols = ["#3f7a3a", "#5a8a2e", "#2e6a52", "#6a7a2a"];
+  for (let s = 0; s < 5; s++) { const c = cols[(k + s) % 4], x0 = 120 + s * 40; const pts: [number, number][] = [];
+    for (let j = 0; j <= 8; j++) pts.push([x0 + Math.sin(j * 0.9 + s + k) * 30, 390 - j * (36 + s * 4)]);
+    for (let j = 8; j >= 0; j--) pts.push([pts[j][0] + 22, pts[j][1] + 8]);
+    p.poly(pts, c); }
+  p.ol = 12;
+};
+/** a sea otter standing on its hind legs, holding a shell; `float` = on its back in the water */
+export const drawOtter = (p: Pen, float = false, ph = 0) => {
+  const g = p.g; p.ol = 10; const c = "#7a5236", lt = "#c9a27a";
+  if (float) { g.save(); g.translate(200, 230); g.rotate(-Math.PI / 2 + Math.sin(ph * 6.28) * 0.08); g.translate(-200, -230); }
+  p.ell(200, 270, 95, 120, c); p.ell(200, 290, 62, 85, lt, 0);
+  p.ell(200, 135, 78, 66, c); p.ell(200, 150, 52, 38, lt, 0);
+  for (const s of [-1, 1]) { p.ell(200 + s * 62, 88, 16, 14, c); p.dot(200 + s * 26, 125, 9); p.ell(200 + s * 22, 121, 4, 4, "#ffffff", 0); }
+  p.ell(200, 150, 14, 10, "#2a1a14"); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) p.stroke([[200 + s * 22, 158 + k * 6], [200 + s * 62, 150 + k * 12]], 3);
+  p.arc(200, 168, 14, 8, 20, 160, 4);
+  for (const s of [-1, 1]) p.ell(200 + s * 40, 225, 22, 18, c);
+  p.poly([[180, 215], [200, 190], [222, 215], [200, 235]], "#f2d4c4", 6);
+  for (const s of [-1, 1]) p.ell(200 + s * 45, 385, 30, 16, c);
+  if (float) g.restore();
+  p.ol = 12;
+};
+export const drawOctopus = (p: Pen, ph: number) => {
+  p.ol = 9; const c = "#c0607a";
+  for (let k = 0; k < 6; k++) { const x0 = 110 + k * 36, w = Math.sin(ph * 6.28 + k) * 30; p.stroke([[x0, 240], [x0 - 20 + w, 310], [x0 + 10 - w, 370]], 22, c); }
+  p.ell(200, 170, 100, 95, c);
+  for (const s of [-1, 1]) { p.ell(200 + s * 36, 180, 22, 24, "#ffffff", 6); p.dot(200 + s * 34, 186, 10); }
+  p.ell(200, 228, 14, 12, "#5a1a2a");
+  p.ol = 12;
+};
+/** the big greasy guy: stained tank, crumbs, a bag of chips held at the belly (front card overlay, 600 x 1000) */
+export const BIG_GUY: Outfit = { jacket: "#efe9dc", pants: "#4a5a7a", boots: "#3a3a3a", hat: "hair", hair: "#3a2a20", skin: "#f0c4a0", build: "stout", moustache: "#3a2a20", buttons: undefined };
+export const drawChips = (p: Pen, munch: number) => {
+  p.ol = 7;
+  for (const [x, y, rx, ry] of [[250, 520, 26, 18], [340, 590, 20, 15], [290, 660, 30, 20], [365, 500, 14, 10]] as const) p.ell(x, y, rx, ry, "rgba(214,170,70,0.55)", 0);
+  for (let k = 0; k < 9; k++) p.dot(230 + ((k * 53) % 150), 540 + ((k * 37) % 140), 6, "#e8b84a");
+  p.poly([[225, 560], [375, 560], [365, 700], [235, 700]], "#e2453c", 10);
+  p.poly([[225, 560], [375, 560], [370, 575], [230, 575]], "#c0353a", 0);
+  p.ell(300, 630, 46, 34, "#f2c230", 0); g2(p, "CHIPS", 300, 632);
+  p.ell(300, 552, 60, 14, "#f2c230", 6); p.ell(285 + munch * 30, 520 - munch * 60, 18, 12, "#f2c230", 6);
+  p.ol = 12;
+};
+const g2 = (p: Pen, t: string, x: number, y: number) => { const g = p.g; g.fillStyle = "#c0353a"; g.font = "900 26px Arial Black, Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, x, y); };
+/** pregnant mum: round belly over the dress (front card overlay) */
+export const MUM: Outfit = { jacket: "#e87ab0", pants: "#e87ab0", boots: "#f4f1ea", hat: "hair", hair: "#5a3a22", skin: "#e8bf9c", dress: "#e87ab0", buttons: undefined };
+export const drawBelly = (p: Pen) => { p.ol = 10; p.ell(312, 640, 128, 112, "#e87ab0"); p.arc(340, 610, 70, 60, 300, 360, 7, "#f6b3d2"); p.ol = 12; };
