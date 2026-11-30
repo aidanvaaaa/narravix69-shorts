@@ -43,7 +43,7 @@ const CAMS: Key[][] = [
    K(at("single") - 0.25, { pos: [0.22, 1.5, -0.85], look: [-0.25, 1.48, 0.6], fov: 42, roll: 0.03 }, 0.4)],
   // 2 morning routine: three-quarter view of the walk to the window
   [K(SCENES[1], { pos: [1.85, 1.45, 0.95], look: [-0.1, 1.15, -1.0], fov: 46 }), K(5.2, { pos: [1.88, 1.5, 0.2], look: [0.8, 1.4, -2.2], fov: 44 }, 1.0),
-   K(6.15, { pos: [1.84, 1.52, -1.25], look: [0.78, 1.58, -2.45], fov: 42 }, 0.75), K(at("leaves") + 0.2, { pos: [1.78, 1.55, -1.5], look: [0.72, 1.6, -2.5], fov: 38 }, 1.2)],
+   K(6.15, { pos: [1.9, 1.6, -0.55], look: [0.8, 1.45, -2.45], fov: 46 }, 0.75), K(at("leaves") + 0.2, { pos: [1.86, 1.62, -0.75], look: [0.75, 1.5, -2.5], fov: 42 }, 1.2)],
   // 3 the first pigeon: close on the window from inside
   [K(SCENES[2], { pos: [0.35, 1.5, -1.05], look: [0.65, 1.72, -2.65], fov: 32 })],
   // 4 two, then a hard cut to the wide cell full of pigeons on "forty"
@@ -58,7 +58,7 @@ const CAMS: Key[][] = [
   // 8 night: strings to every bird, slow orbit
   [K(SCENES[7], { pos: [1.6, 1.45, 2.35], look: [-0.35, 0.8, -0.25], fov: 42 }), K(21.6, { pos: [-1.0, 1.75, 2.45], look: [-0.3, 0.85, -0.3], fov: 42 }, 2.4)],
   // 9 thirty days later: the warden marches down the corridor (camera pans with him)
-  [K(SCENES[8], { pos: [1.15, 2.2, 4.4], look: [1.95, 3.5, 7.19], fov: 46 }), K(KW.warden - 0.75, (t) => { const x = wardenX(t); return { pos: [x + 0.4, 1.5, 6.6], look: [x + 0.15, 1.3, 4.0], fov: 40 }; }, 0.9)],
+  [K(SCENES[8], { pos: [0.9, 1.8, 3.15], look: [1.3, 3.15, 5.0], fov: 48 }), K(KW.warden - 0.75, (t) => { const x = wardenX(t); return { pos: [x + 0.4, 1.5, 6.6], look: [x + 0.15, 1.3, 4.0], fov: 40 }; }, 0.9)],
   // 10 finds it empty: through the bars at the warden, punch in on "empty"
   [K(SCENES[9], { pos: [0.75, 1.55, 0.55], look: [1.1, 1.6, 3.2], fov: 38 }), K(at("empty") - 0.08, { pos: [0.8, 1.2, 0.75], look: [1.3, 2.45, 4.6], fov: 54, roll: -0.03 }, 0.45)],
   // 11 the bed is made, the blanket is gone
