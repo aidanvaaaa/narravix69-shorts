@@ -36,7 +36,7 @@ for w in SCENE_WORDS[1:]:
 
 KW_ORDER = [("forty", "forty"), ("monday", "monday"), ("counter", "counter"), ("work", "work"), ("refund", "refund"),
             ("questions", "questions"), ("tuesday", "tuesday"), ("back", "back"), ("pool", "pool"), ("kyle", "kyle"),
-            ("crazy", "crazy"), ("brenda", "brenda"), ("love", "love"), ("manager", "manager"), ("eye", "eye"),
+            ("crazy", "crazy"), ("brenda", "brenda"), ("love", "love"), ("manager", "manager"), ("eye", "eye"), ("jerry", "jerry"), ("alien", "alien"),
             ("week", "week"), ("dana", "dana"), ("nobody", "nobody"), ("plugs", "plugs"), ("nothing", "nothing"),
             ("shade", "shade"), ("bulb", "bulb"), ("dead", "dead"), ("sir", "sir"), ("never", "never"),
             ("silent", "silent"), ("smiles", "smiles"), ("tag", "tag"), ("finally", "finally"), ("owner", "owner"),
@@ -57,6 +57,7 @@ def wstart(word, after):
     return next(a for (n, a, b) in W if n == k and a > after)
 scenes[26] = round(wstart("and", kw["duty"]) - 0.04, 3)
 scenes[1] = round(wstart("times", 0) - 0.04, 3)
+scenes[21] = round(max(scenes[21], scenes[20] + 0.85), 3)  # give "the man smiles" a beat
 scenes[14] = round(kw["plugs"] - 0.34, 3)
 scenes[15] = round(kw["nothing"] - 0.2, 3)
 assert all(b > a for a, b in zip(scenes, scenes[1:])), scenes

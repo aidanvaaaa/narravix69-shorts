@@ -6,7 +6,7 @@ import numpy as np
 
 src, wj, out_wav, out_words = sys.argv[1:5]
 SR = 48000
-TEMPO = 1.05
+TEMPO = 1.02
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "1", "-ar", str(SR), "/tmp/v_in.wav"], check=True)
 with wave.open("/tmp/v_in.wav") as w:
     A = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
@@ -23,9 +23,9 @@ def target(w, nxt):
     if nxt.startswith('"...'):
         return 0.24
     if lw.endswith((".", "?", "!")):
-        return 0.2
+        return 0.25
     if lw.endswith(","):
-        return 0.1
+        return 0.13
     return None  # inside a phrase: leave it alone
 
 
@@ -53,7 +53,7 @@ for rs, re_ in runs:
         continue
     tg = target(words[k][0], words[k + 1][0])
     if tg is None:
-        tg = 0.08
+        tg = 0.1
     L = re_ - rs
     if L > tg + 0.03:
         cs = rs + tg * 0.5

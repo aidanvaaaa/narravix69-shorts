@@ -180,6 +180,13 @@ add(coins(), KW["pool"] - 0.05, 0.7)                 # betting pool
 add(boing(), KW["crazy"] - 0.05, 0.45)               # Kyle: crazy
 add(sparkle(), KW["love"] - 0.1, 0.5)                # Brenda: hearts
 add(gulp(), KW["eye"] - 0.1, 0.8)                    # manager sweats
+if "jerry" in KW:
+    add(whoosh(0.3), KW["jerry"] - 0.15, 0.6)                # cut to Jerry
+    def theremin(n=1.3):
+        x = t(n); f = 520 + 260 * np.sin(2 * np.pi * 0.9 * x) + 18 * np.sin(2 * np.pi * 6.5 * x)
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, x / 0.08) * np.minimum(1, (n - x) / 0.3) * 0.32
+    add(theremin(), KW["alien"] - 0.05, 0.8)                 # spooky sci-fi wobble
+    add(boing(180, 640, 0.4), KW["alien"] - 0.02, 0.35)
 add(chime(), SCENES[12] + 0.02, 0.5)                 # week 47 walk-in
 add(hit(), KW["week"] - 0.02, 0.6)
 add(click(0.05, 1800), KW["plugs"] - 0.03, 1.0)      # plug in
@@ -257,7 +264,7 @@ with wave.open("/tmp/mix.wav", "wb") as w:
 # ---------- captions (ASS): one big word at a time, lower centre, key words in yellow with a pop ----------
 words = json.load(open(words_json))
 KEY = {"lamp", "fortyseven", "monday", "refund", "tuesday", "back", "crazy", "love", "nothing", "bulb", "never", "silent",
-       "finally", "owner", "promoted", "duty", "still", "dana", "kyle", "brenda", "manager", "pool", "check", "times", "worked"}
+       "finally", "owner", "promoted", "duty", "still", "dana", "kyle", "brenda", "jerry", "alien", "manager", "pool", "check", "times", "worked"}
 
 
 def ts(s):
