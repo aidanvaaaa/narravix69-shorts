@@ -1,0 +1,4 @@
+// am_puck narration timings (Whisper-aligned), built by build_gtime.py
+export const TOTAL_S = 66.3;
+export const SCENES = [0.0, 3.55, 10.47, 17.17, 21.65, 28.41, 31.85, 34.61, 39.21, 43.99, 45.27, 53.69, 60.39, 61.83];
+export const KW = {"germs": 1.46, "worked": 2.92, "stress": 6.28, "spicy": 8.32, "acid": 9.64, "noticed": 10.72, "hundred": 12.18, "corkscrew": 15.22, "laughed": 17.78, "germs2": 18.54, "nothing": 20.14, "grow": 22.6, "nothing2": 23.42, "two": 26.54, "slow": 28.18, "pigs": 29.76, "fine": 31.02, "opinion": 33.1, "mixed": 36.36, "drank": 38.22, "throwing": 40.3, "breath": 42.46, "terrible": 43.04, "lost": 44.68, "splinter": 46.54, "bandage": 47.34, "pull": 49.84, "germ3": 53.24, "antibiotics": 54.74, "healed": 55.72, "pills": 59.98, "stopped": 60.86, "nobel": 63.4, "drinking": 64.34};
