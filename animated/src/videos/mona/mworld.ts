@@ -292,7 +292,7 @@ export class MWorld {
       if (t > at("caught") - 0.5) { person("pA", POLICE(0), lerp(PIAZZA[0] - 2.6, vx - 0.7, rush), -1.75, "stern", { seed: 30, side: rush < 1, mode: rush < 1 ? "march" : "stand", phase: (t * 2.4) % 1, over: kepiBadge, overKey: "k", pose: rush >= 1 ? { r: [1.0, 0.0] } : undefined });
         person("pB", POLICE(1), lerp(PIAZZA[0] + 2.7, vx + 0.55 + home * 1.5, rush), -2.25, "stern", { seed: 31, side: rush < 1 || home > 0, mode: rush < 1 || home > 0 ? "march" : "stand", mirror: true, phase: (t * 2.4) % 1, over: kepiBadge, overKey: "k" }); }
       // the painting: in Vincenzo's hands... taken by the second policeman... off home
-      const hold = (x: number, z: number): V3 => { const d = this.v.set(cam.position.x - x, 0, cam.position.z - z).normalize(); return [x + d.x * 0.18, 1.18, z + d.z * 0.18]; };
+      const hold = (x: number, z: number): V3 => { const d = this.v.set(cam.position.x - x, 0, cam.position.z - z).normalize(); return [x + d.x * 0.2 + 0.34, 0.86, z + d.z * 0.2]; }; // held at his side, below the face
       const pV = hold(vx, vz), pB = hold(vx + 0.55 + home * 1.5, -2.25), kk = ease(t, at("caught") + 0.1, at("caught") + 0.5);
       const pp = cg ? [lerp(pV[0], pB[0], kk), lerp(pV[1], pB[1], kk), lerp(pV[2], pB[2], kk)] as V3 : pV;
       this.heldMona.position.set(...pp); this.heldMona.lookAt(cam.position.x, pp[1], cam.position.z); this.heldMona.rotateZ(cg ? Math.sin(t * 9) * 0.05 : 0);
