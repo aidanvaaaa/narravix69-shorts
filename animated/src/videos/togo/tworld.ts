@@ -103,9 +103,9 @@ export class TWorld {
     { this.crack = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: crackTex(), transparent: true, depthWrite: false })); this.crack.rotation.x = -Math.PI / 2; this.crack.renderOrder = 3; this.crack.visible = false; R.add(this.crack); }
     // ---- the shore: black water under a sheet of ice slabs that will crack apart ----
     { const [X] = SHORE; const water = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), lam("tw_water", () => ({ color: "#1c2a36" }))); water.rotation.x = -Math.PI / 2; water.position.set(X, 0.005, -17); R.add(water);
-      const iceM = lam("tw_ice", () => ({ color: "#f2f7fc" }));
+      const iceMs = ["#e4eef8", "#d6e6f4", "#eef4fa", "#cfe0f0"].map((c, k) => lam("tw_ice" + k, () => ({ color: c })));
       for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) { const x = X - 14 + i * 3.5, z = -4.2 - j * 3.5, w = 3.5, d = 3.5;
-        const g = new THREE.BoxGeometry(w * 1.002, 0.16, d * 1.002); const m = new THREE.Mesh(g, iceM); m.position.set(x, 0.06, z); m.receiveShadow = true; R.add(m);
+        const g = new THREE.BoxGeometry(w * 1.002, 0.16, d * 1.002); const m = new THREE.Mesh(g, iceMs[(i * 3 + j * 5) % 4]); m.castShadow = true; m.position.set(x, 0.06, z); m.receiveShadow = true; R.add(m);
         const cx = x - X, cz = z + 9; const n = Math.hypot(cx, cz) || 1; this.slabs.push({ m, x, z, dx: cx / n, dz: cz / n - 0.6, r: (hh(i, j) - 0.5) * 0.5 }); } }
     // ---- Central Park: Balto's statue (granite pedestal + plaque) ----
     { const [X] = PARK; box(surf(A, "marble_tiles", 0, "#9a9aa0", { nor: 0.8 }), X - 0.6, 0, -2.3, X + 0.6, 1.0, -1.7, 0.6); box(surf(A, "marble_tiles", 0, "#86868c", { nor: 0.8 }), X - 0.7, 0, -2.4, X + 0.7, 0.15, -1.6, 0.6);
@@ -267,10 +267,10 @@ export class TWorld {
       team(13, { frost: 0.4, run: !stopped, moodLead: stopped ? "happy" : "brave", seppExpr: stopped ? "laugh" : "stern", seppPose: stopped ? { l: [1.75, -0.8], r: [1.75, -0.8] } : undefined });
     } else if (id === 14) { // the ice they crossed cracks apart and drifts out to sea
       const cr = clamp01((t - at("cracked")) / 2.6), dr = cr * cr;
-      for (const sl of this.slabs) { sl.m.position.set(sl.x + sl.dx * dr * 2.2, 0.06 - dr * 0.05 * (1 + sl.r), sl.z + sl.dz * dr * 3.2 - dr * 2.0); sl.m.rotation.set(sl.r * dr * 0.15, sl.r * dr * 1.2, -sl.r * dr * 0.1); }
+      for (const sl of this.slabs) { sl.m.position.set(sl.x + sl.dx * dr * 4.5, 0.06 - dr * 0.06 * (1 + sl.r) + Math.sin(t * 2 + sl.r * 9) * 0.02 * dr, sl.z + sl.dz * dr * 5.5 - dr * 4.0); sl.m.rotation.set(sl.r * dr * 0.25 + Math.sin(t * 1.7 + sl.r * 7) * 0.03 * dr, sl.r * dr * 1.8, -sl.r * dr * 0.18); }
       const sh2 = t > at("cracked") - 0.1;
-      person("sepp", SEPPALA, SHORE[0] - 0.45, 0.45, sh2 ? "shock" : "relief", { seed: 1, over: (pp) => furHood(pp, 0.3), overKey: "fh", pose: sh2 ? HORROR : { l: [1.3, 0.9, true], r: [1.3, 0.9, true] }, hop: hop(at("cracked"), 0.08) });
-      dog("togo", TOGO_COAT, SHORE[0] + 0.45, 0.35, { mood: sh2 ? "alert" : "happy", old: true, frost: 0.3, faceLeft: true });
+      person("sepp", SEPPALA, SHORE[0] - 0.22, 0.45, sh2 ? "shock" : "relief", { seed: 1, over: (pp) => furHood(pp, 0.3), overKey: "fh", pose: sh2 ? HORROR : { l: [1.3, 0.9, true], r: [1.3, 0.9, true] }, hop: hop(at("cracked"), 0.08) });
+      dog("togo", TOGO_COAT, SHORE[0] + 0.5, 0.3, { mood: sh2 ? "alert" : "happy", old: true, frost: 0.3, faceLeft: true });
     } else if (id === 15) { // 260 miles: the long run at sunrise
       team(15, { moodLead: "happy", old: true, seppExpr: "grin" });
     } else if (id === 17) { // the statue in Central Park... went to Balto

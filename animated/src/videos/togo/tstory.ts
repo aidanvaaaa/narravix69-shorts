@@ -102,7 +102,7 @@ const CAMS: Key[][] = [
   // 13 they made it to shore (charging at us)
   glide(12, cam(SHORE, [0.2, 0.6, 1.2], [0.3, 0.7, -6], 50, 0.03), cam(SHORE, [0.25, 0.6, 1.0], [0.3, 0.7, -4], 48, 0.04)),
   // 14 hours later: the ice they crossed cracks apart and drifts out to sea (over their shoulders)
-  glide(13, cam(SHORE, [0.7, 1.15, 2.4], [0.0, 0.55, -4], 52), cam(SHORE, [0.55, 1.3, 2.2], [0.0, 0.45, -5], 52, 0.02)),
+  glide(13, cam(SHORE, [0.55, 1.2, 2.5], [-0.15, 0.5, -4], 54), cam(SHORE, [0.45, 1.35, 2.3], [-0.15, 0.4, -5], 54, 0.02)),
   // 15 260 miles: the long run at sunrise (tracking)
   [K(S[14], ride(15, 2.4, -0.6, 0.9, 46, 0.6, 0.6, 0.02)), K(S[14] + 0.02, ride(15, 2.0, 0.4, 0.8, 44, 0.6, 0.6, 0.03), 1.4)],
   // 16 the medicine reached Nome... the outbreak was stopped
