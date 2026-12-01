@@ -6,6 +6,7 @@ import { TsunamiShort, TSUNAMI_FRAMES } from "./videos/tsunami/Tsunami";
 import { LampShort, LAMP_FRAMES } from "./videos/lamp/Lamp";
 import { GermsShort, GERMS_FRAMES } from "./videos/germs/Germs";
 import { MonaShort, MONA_FRAMES } from "./videos/mona/Mona";
+import { EiffelShort, EIFFEL_FRAMES } from "./videos/eiffel/Eiffel";
 import { TestCube } from "./Test";
 
 export const Root: React.FC = () => (
@@ -14,6 +15,7 @@ export const Root: React.FC = () => (
     <Composition id="PigeonShort" component={PigeonShort} durationInFrames={PIGEON_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TsunamiShort" component={TsunamiShort} durationInFrames={TSUNAMI_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="LampShort" component={LampShort} durationInFrames={LAMP_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="EiffelShort" component={EiffelShort} durationInFrames={EIFFEL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MonaShort" component={MonaShort} durationInFrames={MONA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="GermsShort" component={GermsShort} durationInFrames={GERMS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TestCube" component={TestCube} durationInFrames={60} fps={30} width={1080} height={1920} />
