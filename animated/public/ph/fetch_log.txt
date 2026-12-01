@@ -177,3 +177,27 @@ backdrop jpg hayloft 52472732
 backdrop hdr hayloft
 backdrop jpg music_hall_01 6227489
 backdrop hdr music_hall_01
+hdri museum_of_history
+hdri museum_of_ethnography
+hdri church_museum
+hdri evening_museum_courtyard
+hdri sculpture_exhibition
+hdri little_paris_eiffel_tower
+hdri pretville_street
+hdri cobblestone_parish_road
+hdri hamburg_hbf
+hdri dresden_station_night
+hdri art_studio
+hdri artist_workshop
+hdri pine_attic
+hdri old_room
+hdri small_empty_room_3
+hdri hotel_room
+hdri quattro_canti
+hdri piazza_bologni
+hdri creepy_bathroom
+hdri st_fagans_interior
+hdri lythwood_room
+hdri industrial_wooden_attic
+hdri palermo_square
+hdri leadenhall_market
