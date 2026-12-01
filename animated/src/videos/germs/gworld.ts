@@ -238,7 +238,7 @@ export class GWorld {
     cam.fov = c.fov; cam.near = 0.03; cam.far = 1200; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const focus = V(...c.look);
     const outside = false, night = false, hall = id === 14;
-    const sunDir = V(-0.62, 0.42, 0.66).normalize(); // warm, low, late-afternoon sun
+    const sunDir = (id === 9 ? V(0.15, 0.45, 1) : V(-0.62, 0.42, 0.66)).normalize(); // kitchen: sun pours in through the open front // warm, low, late-afternoon sun
     this.hemi.intensity = hall ? 0.35 : 0.5; this.hemi.color.set("#ffe7c8"); this.hemi.groundColor.set("#7f78c8"); this.sun.color.set("#ffc890"); this.sun.intensity = hall ? 1.0 : 2.5;
     const RR = outside ? 25 : 8; this.sun.position.copy(focus).addScaledVector(sunDir, 40); this.sun.target.position.copy(focus);
     const scam = this.sun.shadow.camera; scam.left = -RR; scam.right = RR; scam.top = RR; scam.bottom = -RR; scam.near = 1; scam.far = 120; scam.updateProjectionMatrix();
