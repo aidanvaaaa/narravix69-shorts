@@ -28,7 +28,7 @@ export const BD_SPLIT: Record<number, [number, string, number, string?]> = { 9: 
 
 export const SHOT_BD: Record<number, [string, number, string?]> = {
   1: ["snow_field", 0.5, "#c8d4e6"], 2: ["childrens_hospital", 0.62], 3: ["snow_field", 0.5], 4: ["snowy_forest_path_01", 0.5], 5: ["snowy_forest_path_01", 0.75], 6: ["snowy_forest_path_01", 0.3],
-  7: ["lythwood_room", 0.25], 8: ["winter_evening", 0.75], 9: ["snowy_forest_path_01", 0.2], 10: ["snow_field", 0.5, "#b8c4d8"], 11: ["winter_lake_01", 0.5, "#d8e0ec"], 12: ["winter_lake_01", 0.5, "#c8d2e2"],
+  7: ["lythwood_room", 0.17], 8: ["winter_evening", 0.75], 9: ["snowy_forest_path_01", 0.2], 10: ["snow_field", 0.5, "#b8c4d8"], 11: ["winter_lake_01", 0.5, "#d8e0ec"], 12: ["winter_lake_01", 0.5, "#c8d2e2"],
   13: ["winter_river", 0.45], 14: ["winter_river", 0.95], 15: ["snowy_hillside", 0.5], 16: ["childrens_hospital", 0.62], 17: ["snowy_park_01", 0.5], 18: ["winter_evening", 0.2], 19: ["snowy_hillside", 0.5],
 };
 export const BD_CFG: Record<string, { h: number; r: number }> = {
@@ -86,7 +86,7 @@ const CAMS: Key[][] = [
   // 6 Togo was small
   glide(5, cam(TRAIL, [0.2, 0.55, 0.9], [0.0, 0.55, -1.6], 50, -0.03), cam(TRAIL, [0.15, 0.5, 0.6], [0.0, 0.55, -1.6], 48, -0.02)),
   // 7 a wild puppy... given away
-  glide(6, cam(ROOM, [0.4, 1.1, 0.8], [0, 0.9, -1.6], 52), cam(ROOM, [0.25, 1.1, 0.4], [0, 0.9, -1.6], 50, 0.03)),
+  glide(6, cam(ROOM, [0.15, 1.05, 1.25], [0, 0.85, -1.6], 56), cam(ROOM, [0.1, 1.0, 1.0], [0, 0.85, -1.6], 54, 0.03)),
   // 8 people laughed: "That dog? Pulling a sled?"
   glide(7, cam(TOWN, [0.3, 1.2, 0.9], [0, 1.35, -1.9], 50), cam(TOWN, [0.2, 1.25, 0.5], [0, 1.4, -1.9], 46, 0.03)),
   // 9 through a glass window... and miles back home
