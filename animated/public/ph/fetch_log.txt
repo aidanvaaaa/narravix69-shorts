@@ -245,3 +245,19 @@ backdrop jpg old_hall 6031060
 backdrop hdr old_hall
 backdrop jpg mirrored_hall 55710476
 backdrop hdr mirrored_hall
+hdri bank_vault
+hdri newman_lobby
+hdri cinema_lobby
+hdri blinds
+hdri tv_studio
+hdri unfinished_office
+hdri newman_cafeteria
+hdri suburban_parking_area
+hdri urban_street_01
+hdri wooden_motel
+hdri driving_school
+hdri school_hall
+hdri small_empty_room_2
+hdri small_empty_room_4
+hdri brown_photostudio_02
+hdri modern_evening_street
