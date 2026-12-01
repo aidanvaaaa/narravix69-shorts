@@ -242,9 +242,9 @@ export class MWorld {
       person("vin", VINCENZO, x, -1.9, "whistle", { seed: 1, side: true, mode: "march", phase: (t * 1.3) % 1, mirror: true, over: undefined });
       person("gd", GUARD(0), STREET[0] - 0.85, -2.7, "smile", { seed: 20, over: kepiBadge, overKey: "k", pose: t > at("door") - 0.3 ? { r: [1.5, -0.75] } : HIPS, headTilt: Math.sin(t * 6) * 4 });
     } else if (id === 9) { // nobody noticed: bare hooks, guards strolling past
-      person("g1", GUARD(1), walkX(G[0] - 2.4, G[0] + 1.0, T0, at("day")), -1.7, "whistle", { seed: 21, side: true, mode: "march", phase: (t * 1.0) % 1, over: kepiBadge, overKey: "k" });
-      if (t > at("day") - 0.3) person("g2", GUARD(2), walkX(G[0] + 2.3, G[0] + 0.8, at("day") - 0.3, at("guards")), -2.0, t > at("picture") ? "grin" : "neutral", { seed: 22, over: kepiBadge, overKey: "k", pose: t > at("picture") - 0.25 ? CAMERA : undefined });
-      if (t > at("guards")) person("g1b", GUARD(1), G[0] + 1.0, -1.7, "grin", { seed: 21, over: kepiBadge, overKey: "k", headTilt: Math.sin(t * 8) * 6, pose: HIPS });
+      if (t <= at("guards")) person("g1", GUARD(1), walkX(G[0] - 2.2, G[0] + 0.55, T0, at("day")), -2.3, "whistle", { seed: 21, side: true, mode: "march", phase: (t * 1.0) % 1, over: kepiBadge, overKey: "k" });
+      if (t > at("day") - 0.3) person("g2", GUARD(2), walkX(G[0] - 2.0, G[0] - 0.5, at("day") - 0.3, at("guards")), -2.15, t > at("picture") ? "grin" : "neutral", { seed: 22, over: kepiBadge, overKey: "k", pose: t > at("picture") - 0.25 ? CAMERA : undefined });
+      if (t > at("guards")) person("g1b", GUARD(1), G[0] + 0.55, -2.3, "grin", { seed: 21, over: kepiBadge, overKey: "k", headTilt: Math.sin(t * 8) * 6, pose: HIPS });
     } else if (id === 10) { // Paris goes crazy: running crowd, a newsboy shouting
       for (let k = 0; k < 7; k++) { const dir = k % 2 ? -1 : 1, sp = 1.6 + hh(k, 3) * 0.8, x0 = -3.8 * dir + (hh(k, 4) - 0.5) * 2, z = -2.2 - k * 0.45;
         person("run" + (k % 4), CITIZEN(k + 3), STREET[0] + x0 + dir * sp * (t - T0), z, "shock", { seed: 80 + (k % 4), side: true, mode: "march", phase: (t * 2.2 + k * 0.3) % 1, mirror: dir < 0, overKey: "" }); }
