@@ -35,10 +35,10 @@ export const GermsShort: React.FC = () => {
   const flash = Math.max(0, ...[KW.drank, KW.nobel].map((k) => 1 - Math.abs(t - k) * 9)) * 0.55;
   return (
     <AbsoluteFill style={{ background: "#1a1a20" }}>
-      <ThreeCanvas width={1080} height={1920} shadows camera={{ fov: 50, near: 0.03, far: 1200 }}
+      {A && <ThreeCanvas width={1080} height={1920} shadows camera={{ fov: 50, near: 0.03, far: 1200 }}
         gl={{ preserveDrawingBuffer: true, antialias: true, stencil: false, powerPreference: "high-performance" }}>
-        {A && <Inner A={A} />}
-      </ThreeCanvas>
+        <Inner A={A} />
+      </ThreeCanvas>}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
     </AbsoluteFill>
   );
