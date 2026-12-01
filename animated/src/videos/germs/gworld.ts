@@ -35,7 +35,7 @@ export class GWorld {
   private sun: THREE.DirectionalLight; private hemi: THREE.HemisphereLight; private fill: THREE.PointLight;
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog(L.fog, L.fogNear, L.fogFar);
-  private pigs: THREE.Group[] = []; private dish!: THREE.Mesh; private glowDish!: THREE.Mesh; private board!: THREE.Mesh; private spot!: THREE.SpotLight; private beam!: THREE.Mesh;
+  private pigs: THREE.Group[] = []; private dish!: THREE.Mesh; private glowDish!: THREE.Mesh; private board!: THREE.Mesh; private spot!: THREE.SpotLight; private beam!: THREE.Mesh; private flashes: THREE.Mesh[] = [];
   private v = new THREE.Vector3();
 
   constructor() {
@@ -171,15 +171,34 @@ export class GWorld {
 
     // ================= the prize stage: x 74..86, z -4..7 (a dark hall) =================
     { const X = STAGE[0];
-      box(lam("gm_hallFloor", () => ({ color: "#3a2f45" })), X - 8, -0.02, -4, X + 8, 0, 8);
+      box(lam("gm_hallFloor", () => ({ color: "#3a2f45" })), X - 9, -0.02, -4, X + 9, 0, 12);
       box(lam("gm_stage", () => ({ color: "#8a5a3a" })), X - 5, 0, -4, X + 5, 0.6, 0.4); box(lam("gm_stageEdge", () => ({ color: "#f2c230" })), X - 5, 0.55, 0.38, X + 5, 0.6, 0.44);
       const curt = lam("gm_curtM", () => ({ map: curtainTex(), side: THREE.DoubleSide }));
       box(curt, X - 6, 0, -4.2, X + 6, 6, -4.0, 1.4); box(curt, X - 6, 3.6, -3.9, X + 6, 4.4, -3.7, 1.4);
       for (const s of [-1, 1]) box(curt, X + s * 4.6 - 0.7, 0, -3.9, X + s * 4.6 + 0.7, 6, -3.0, 1.4);
       plane("gm_prizeB", prizeBannerTex(), 4.4, 1.1, X, 3.05, -3.95);
       box(lam("gm_podium", () => ({ color: "#1f2230" })), X + 1.2, 0.6, -2.2, X + 1.9, 1.75, -1.7); box(lam("gm_podTop", () => ({ color: "#f2c230" })), X + 1.15, 1.75, -2.25, X + 1.95, 1.8, -1.65);
-      // audience chairs (the audience cards sit on them)
-      for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) { const x = X - 3.3 + k * 1.1, z = 2.2 + row * 1.5; box(lam("gm_seat", () => ({ color: "#8a2230" })), x - 0.3, 0.4, z - 0.25, x + 0.3, 0.48, z + 0.25); box(lam("gm_seat", () => ({ color: "#8a2230" })), x - 0.3, 0.48, z + 0.2, x + 0.3, 1.1, z + 0.28); }
+      // a packed, tiered theatre: rows of audience silhouettes (seen from behind) all facing the stage
+      const sil = ["#2a1f3d", "#33264a", "#241a35", "#3a2b52"];
+      for (let row = 0; row < 9; row++) { const z = 2.0 + row * 1.0, y0 = row * 0.16; box(lam("gm_tier", () => ({ color: "#2b2238" })), X - 8.5, 0, z - 0.5, X + 8.5, y0 + 0.02, z + 0.5);
+        for (let k = 0; k < 15; k++) { const x = X - 7.0 + k * 1.0 + (row % 2) * 0.5 + (r() - 0.5) * 0.15; if (row === 0 && k === 4) continue;
+          const m = lam("gm_sil" + ((row + k) % 4), () => ({ color: sil[(row + k) % 4] }));
+          b.add(new THREE.SphereGeometry(0.34, 14, 10).scale(1, 0.62, 0.7).translate(x, y0 + 0.95, z + 0.05), m);       // shoulders
+          b.add(new THREE.SphereGeometry(0.17 + r() * 0.03, 14, 10).translate(x + (r() - 0.5) * 0.04, y0 + 1.33, z), m);  // head
+          if (r() < 0.25) b.add(new THREE.SphereGeometry(0.2, 12, 8).scale(1, 0.55, 1).translate(x, y0 + 1.45, z), lam("gm_hair" + (k % 3), () => ({ color: ["#3a2418", "#1c1c22", "#5a3a2a"][k % 3] }))); } }
+      // the microphone stand at centre stage
+      b.add(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 16).translate(X, 0.62, STAGE[2] + 0.45), dark);
+      b.add(new THREE.CylinderGeometry(0.016, 0.016, 1.35, 8).translate(X, 1.28, STAGE[2] + 0.45), metal);
+      b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 8).rotateX(-0.9).translate(X, 2.03, STAGE[2] + 0.33), metal);
+      b.add(new THREE.CylinderGeometry(0.035, 0.03, 0.13, 12).rotateX(-0.9).translate(X, 2.13, STAGE[2] + 0.2), dark);
+      b.add(new THREE.SphereGeometry(0.042, 12, 8).translate(X, 2.18, STAGE[2] + 0.15), lam("gm_micHead", () => ({ color: "#5a5f6a" })));
+      // marquee bulbs along the stage edge + gold proscenium
+      for (let k = 0; k < 24; k++) { const bl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: "#fff3c2" })); bl.position.set(X - 4.8 + k * 0.42, 0.62, 0.46); bl.layers.set(NOINK); R.add(bl); }
+      for (const sx of [-1, 1]) box(lam("gm_gold", () => ({ color: "#d9a520" })), X + sx * 6.2 - 0.25, 0, -4.0, X + sx * 6.2 + 0.25, 6.2, -3.6);
+      box(lam("gm_gold", () => ({ color: "#d9a520" })), X - 6.4, 5.6, -4.0, X + 6.4, 6.2, -3.6);
+      // camera flashes popping in the crowd
+      for (let k = 0; k < 16; k++) { const fl = new THREE.Mesh(new THREE.CircleGeometry(0.12, 12), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+        const row = k % 8; fl.position.set(X - 6.5 + ((k * 5) % 14), row * 0.16 + 1.55, 2.0 + row * 1.0 - 0.1); fl.layers.set(NOINK); fl.visible = false; R.add(fl); this.flashes.push(fl); }
       this.spot = new THREE.SpotLight("#fff1d0", 0, 18, 0.38, 0.5, 1.2); this.spot.position.set(X, 7.5, 3.0); this.spot.target.position.set(X, 0.6, -1.5); R.add(this.spot, this.spot.target);
       this.beam = new THREE.Mesh(new THREE.ConeGeometry(1.25, 6.8, 32, 1, true), new THREE.MeshBasicMaterial({ color: "#fff3d6", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
       this.beam.position.set(X, 4.0, 0.7); this.beam.rotation.x = 0.66; this.beam.layers.set(NOINK); R.add(this.beam);
@@ -265,7 +284,9 @@ export class GWorld {
     this.dish.visible = false; this.glowDish.visible = id >= 5;
     (this.glowDish.material as THREE.MeshBasicMaterial).color.set(id === 5 && t < at("slow") ? "#cfe9f2" : "#b8f06a");
     (this.board.material as THREE.MeshBasicMaterial).map = boardStateTex(id >= 11 ? (t >= at("germ3") || id > 11 ? 2 : 1) : 0);
-    this.spot.intensity = id === 14 ? 9 : 0; this.beam.visible = id === 14;
+    let nFlash = 0;
+    this.flashes.forEach((fl, k) => { const on = id === 14 && hh(f * 7 + k * 13, k) > 0.9; fl.visible = on; if (on) { nFlash++; fl.quaternion.copy(cam.quaternion); fl.scale.setScalar(1 + hh(f, k) * 0.8); } });
+    this.spot.intensity = id === 14 ? 10 + nFlash * 2.5 : 0; this.beam.visible = id === 14;
     // ---- acting helpers ----
     type Pz = { l?: [number, number, boolean?]; r?: [number, number, boolean?] };
     const mixP = (a: [number, number, boolean?], b: [number, number, boolean?], k: number): [number, number, boolean?] => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), k < 0.5 ? a[2] : b[2]];
@@ -389,9 +410,7 @@ export class GWorld {
       person("barry", BARRY, STAGE[0], STAGE[2], "grin", { seed: 1, y: STAGE[1] + hop(at("drinking") - 0.1, 0.14), over: (p) => { stetho(p); medal(p); }, overKey: "med",
         pose: big ? HANDS_UP : { r: [1.6, -0.65 + 0.06 * osc(4)] } });
       person("pres", PRESENTER, STAGE[0] + 1.6, STAGE[2] - 0.2, "grin", { seed: 7, y: STAGE[1], pose: clap(7) });
-      for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) { const x = STAGE[0] - 3.3 + k * 1.1, z = 2.2 + row * 1.5; if (row === 0 && k === 2) continue;
-        person("au" + row + k, SHOPPER(row * 7 + k), x, z, "grin", { seed: 70 + row * 7 + k, mode: "sit", y: 0.05, pose: big && (row + k) % 3 === 0 ? HANDS_UP : clap(row * 3 + k, 12 + (k % 3)) } as PO); }
-      person("boss", BOSS, STAGE[0] - 3.3 + 2 * 1.1, 2.2, "nervous", { seed: 2, mode: "sit", y: 0.05, over: BOSS_O, overKey: "x", pose: clap(2, 4) } as PO);
+      person("boss", BOSS, STAGE[0] - 3.0, 2.0, "nervous", { seed: 2, mode: "sit", y: 0.05, over: BOSS_O, overKey: "x", pose: clap(2, 4) } as PO);
       burst([STAGE[0], 2.6, STAGE[2] + 0.3], 1.3, at("drinking"));
       txt("nobel", "NOBEL PRIZE", "#f2c230", -0.05, at("nobel"));
     }
