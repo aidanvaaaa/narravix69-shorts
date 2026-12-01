@@ -6,8 +6,9 @@ import numpy as np
 
 from . import config, voice
 
-LINE = ("{name}. The Moon just broke. You have about two years to live. "
-        "At first, the sky looks beautiful. Then the pieces start falling.")
+LINE = ("He dropped a dead man into the sea, and it fooled Hitler. "
+        "You see, it's 1943, and the Allies are about to invade Sicily. "
+        "The first time they pitch the plan, the answer is no. A dead man fooling Hitler? Ridiculous.")
 VOICES = [  # (kokoro voice id, label)
     ("am_michael", "Michael, the current voice"),
     ("am_onyx", "Onyx"),
@@ -36,7 +37,7 @@ def main():
         lang = vid[0]
         pipe = pipes.setdefault(lang, KPipeline(lang_code=lang))
         chunks = []
-        for res in pipe(LINE.format(name=label.split(",")[0]), voice=vid, speed=config.VOICE_SPEED):
+        for res in pipe(LINE, voice=vid, speed=config.VOICE_SPEED):
             a = res.audio.detach().cpu().numpy() if hasattr(res.audio, "detach") else np.asarray(res.audio)
             chunks.append(a)
         wav = out / f"{i:02d}_{vid}.wav"
