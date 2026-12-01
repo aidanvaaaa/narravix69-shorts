@@ -75,7 +75,7 @@ const CAMS: Key[][] = [
   // 14 Professor David Dunning reads about him... what if some people are too clueless to know they're clueless?
   glide(13, cam(HALL, [0.35, 1.25, 0.7], [0, 1.45, -1.7], 48), cam(HALL, [0.2, 1.3, 0.3], [0, 1.5, -1.7], 44, 0.03)),
   // 15 the study: one of the most famous ideas in psychology
-  glide(14, cam(HALL, [1.6, 1.5, 1.6], [-0.2, 1.4, -2.2], 56, -0.02), cam(HALL, [1.2, 1.45, 1.1], [-0.2, 1.45, -2.2], 54, 0.02)),
+  glide(14, cam(HALL, [1.4, 1.95, 1.7], [-0.2, 1.35, -2.3], 56, -0.02), cam(HALL, [1.1, 1.9, 1.3], [-0.2, 1.4, -2.3], 54, 0.02)),
   // 16 so the police were right to laugh
   glide(15, cam(COPS, [-0.4, 1.2, 0.8], [0.1, 1.3, -2.0], 50), cam(COPS, [-0.25, 1.22, 0.4], [0.1, 1.32, -2.0], 48, -0.03)),
   // 17 lemon juice didn't make him invisible... it made him famous (flashes) -> the security camera's view (= frame 0)

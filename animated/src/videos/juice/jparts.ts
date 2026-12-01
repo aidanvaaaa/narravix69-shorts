@@ -11,10 +11,11 @@ export const ANCHOR: Outfit = { jacket: "#2f3a5a", pants: "#2f3a5a", boots: "#11
 export const TELLER: Outfit = { jacket: "#6a2e46", pants: "#6a2e46", dress: "#6a2e46", boots: "#2b2219", hat: "hair", hair: "#5a3a22", skin: "#e8bf9c", build: "adult" };
 
 /** lemon juice all over his face: a glossy yellow sheen with drips */
-export const juiceFace = (p: Pen) => { const g = p.g; g.save(); g.beginPath(); g.arc(300, 309, 112, 0, 7); g.clip();
-  g.fillStyle = "rgba(255,230,60,0.28)"; g.fillRect(180, 190, 240, 240);
-  g.fillStyle = "rgba(255,255,255,0.5)"; g.beginPath(); g.ellipse(250, 250, 30, 14, -0.5, 0, 7); g.fill(); g.beginPath(); g.ellipse(355, 262, 14, 8, -0.4, 0, 7); g.fill();
-  g.fillStyle = "rgba(255,225,40,0.75)"; for (const [x, y, l] of [[232, 360, 34], [300, 392, 28], [362, 352, 40]] as [number, number, number][]) { g.beginPath(); g.ellipse(x, y, 7, l / 2, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x, y + l / 2, 8, 0, 7); g.fill(); }
+export const juiceFace = (p: Pen) => { const g = p.g; g.save();
+  // wet shine on the cheeks + forehead, a few yellow drips running down (no tint over the hair)
+  g.fillStyle = "rgba(255,255,255,0.75)"; for (const [x, y, rx, ry, a] of [[238, 318, 16, 8, -0.4], [366, 322, 13, 7, 0.4], [300, 262, 18, 6, 0]] as [number, number, number, number, number][]) { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, 7); g.fill(); }
+  g.fillStyle = "#ffd83a"; g.strokeStyle = "rgba(28,28,34,0.6)"; g.lineWidth = 3;
+  for (const [x, y, l] of [[226, 342, 26], [374, 346, 30], [318, 392, 20]] as [number, number, number][]) { g.beginPath(); g.moveTo(x - 5, y); g.lineTo(x + 5, y); g.lineTo(x + 5, y + l); g.arc(x, y + l, 7, 0, Math.PI); g.closePath(); g.fill(); g.stroke(); }
   g.restore(); };
 /** a lemon in the hand (l or r) */
 export const lemon = (p: Pen, hand: "l" | "r" = "r", squeeze = 0) => { const g = p.g, [x, y] = HANDS[hand]; g.save(); g.translate(x, y - 40); g.scale(1 + squeeze * 0.15, 1 - squeeze * 0.3);

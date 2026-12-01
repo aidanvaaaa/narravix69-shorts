@@ -227,7 +227,7 @@ export class JWorld {
     } else if (id === 15) { // the study: one of the most famous ideas in psychology (applause)
       const clap = t > at("famous") - 0.2;
       person("dun", DUNNING, HALL[0] + 0.15, -2.35, clap ? "laugh" : "smile", { seed: 42, over: glasses, overKey: "g", pose: { r: [2.2, -0.2], l: [1.3, 0.9, true] }, hop: hop(at("effect"), 0.06) });
-      for (let k = 0; k < 6; k++) { const x = HALL[0] - 1.4 + k * 0.62 + (k % 2) * 0.1, z = -0.4 + (k % 2) * 0.55;
+      for (let k = 0; k < 6; k++) { const x = HALL[0] - 1.5 + k * 0.6 + (k % 2) * 0.1, z = -1.25 + (k % 2) * 0.35;
         person("st" + k, TOURIST(k + 2), x, z, "laugh", { seed: 90 + k, back: true, pose: clap ? { l: [0.35 + 0.25 * osc(14, k), 0.4, true], r: [0.35 + 0.25 * osc(14, k), 0.4, true] } : undefined, headTilt: 0 }); }
     }
 
