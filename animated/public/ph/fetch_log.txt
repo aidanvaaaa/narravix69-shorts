@@ -235,3 +235,13 @@ hdri freight_station
 hdri vintage_measuring_lab
 hdri old_hall
 hdri marry_hall
+backdrop jpg ballroom 5086299
+backdrop hdr ballroom
+backdrop jpg entrance_hall 4284028
+backdrop hdr entrance_hall
+backdrop jpg little_paris_under_tower 51810592
+backdrop hdr little_paris_under_tower
+backdrop jpg old_hall 6031060
+backdrop hdr old_hall
+backdrop jpg mirrored_hall 55710476
+backdrop hdr mirrored_hall
