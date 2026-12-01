@@ -218,7 +218,7 @@ export class EWorld {
       if (t > at("cash")) sparkle([x + 0.45, 0.7, -1.75], 0.3, at("cash"));
     } else if (id === 16) { // so embarrassed he never told the police
       const pol = t > at("never2") - 0.2;
-      person("poi", POISSON, TOWER[0], -1.8, pol ? "whistle" : "pained", { seed: 2, over: (p) => { blush(p); clipboard(p); }, overKey: "bc", pose: pol ? { l: [0.5, 0.55, true], r: [0.3, 0.75, true] } : HORROR, headTilt: pol ? Math.sin(t * 3) * 6 : -6 });
+      person("poi", POISSON, TOWER[0], -1.8, pol ? "whistle" : "pained", { seed: 2, over: (p) => { blush(p); if (pol) clipboard(p); }, overKey: pol ? "bc" : "b", pose: pol ? { l: [0.5, 0.55, true], r: [0.3, 0.75, true] } : HORROR, headTilt: pol ? Math.sin(t * 3) * 6 : -6 });
       if (pol) person("cop", COP(0), lerp(TOWER[0] - 2.2, TOWER[0] + 2.4, clamp01((t - at("never2") + 0.2) / 2.2)), -3.0, "neutral", { seed: 30, side: true, mode: "march", phase: (t * 1.1) % 1 });
       sweat([TOWER[0] + 0.22, 1.72, -1.7], T0 + 0.3);
     } else if (id === 17) { // months later: back in Paris, sold it again

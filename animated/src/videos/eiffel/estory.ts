@@ -57,7 +57,7 @@ const CAMS: Key[][] = [
   glide2(4, cam(SUITE, [3.5, 1.25, -0.6], [2.4, 1.0, -2.6], 48), cam(SUITE, [3.3, 1.2, -1.0], [2.4, 1.0, -2.6], 46, 0.03), KW.rented - 0.1,
     cam(SUITE, [0.6, 1.0, 1.6], [0, 1.6, -2.0], 62, -0.03), cam(SUITE, [0.3, 1.05, 1.0], [0, 1.6, -2.0], 60, 0.02)),
   // 6 six scrap dealers to a secret meeting (around the table)
-  glide(5, cam(SUITE, [1.8, 1.6, 1.4], [0, 1.0, -1.6], 58), cam(SUITE, [1.3, 1.55, 0.9], [0, 1.0, -1.6], 56, 0.02)),
+  glide(5, cam(SUITE, [2.3, 1.65, 1.8], [0.25, 1.0, -1.6], 58), cam(SUITE, [1.9, 1.6, 1.4], [0.25, 1.0, -1.6], 56, 0.02)),
   // 7 "The government is selling the Eiffel Tower..." (Lustig, lip-synced) / "...you can't tell anyone" (dealers gasp)
   glide2(6, cam(SUITE, [0.3, 1.3, -0.6], [-0.05, 1.5, -2.55], 44, 0.03), cam(SUITE, [0.2, 1.32, -0.9], [-0.05, 1.5, -2.55], 42, 0.04), KW.tell - 0.1,
     cam(SUITE, [-0.2, 1.45, -2.2], [0, 1.2, 0.0], 56, -0.02), cam(SUITE, [-0.2, 1.42, -1.9], [0, 1.2, 0.0], 54, -0.03)),
@@ -85,7 +85,7 @@ const CAMS: Key[][] = [
   // 18 this time the buyer went straight to the police
   glide(17, cam(POLICE, [0.6, 1.25, 0.8], [0, 1.35, -1.8], 50), cam(POLICE, [0.4, 1.25, 0.4], [0, 1.38, -1.8], 48, 0.03)),
   // 19 ...but Lustig was already gone (empty suite)
-  glide(18, cam(SUITE, [0.4, 1.3, 1.2], [0, 1.2, -1.8], 56), cam(SUITE, [0.2, 1.28, 0.7], [0, 1.2, -1.8], 52, 0.03)),
+  glide(18, cam(SUITE, [0.3, 1.4, 2.3], [0, 1.1, -1.8], 58), cam(SUITE, [0.2, 1.38, 1.8], [0, 1.1, -1.8], 56, 0.03)),
   // 20 his wife was right the whole time
   glide(19, cam(HOME, [0.35, 1.25, 0.5], [-0.25, 1.45, -1.6], 46, -0.03), cam(HOME, [0.2, 1.3, 0.15], [-0.25, 1.48, -1.6], 42, -0.04)),
   // 21 "Poisson" means fish... and he took the bait (hooked and yanked up the tower = frame 0)
