@@ -25,6 +25,7 @@ type PO = { seed: number; mode?: "stand" | "march" | "stroll" | "sit"; side?: bo
   over?: (p: Pen) => void; overKey?: string; pose?: Pz; hop?: number; lean?: number; back?: boolean };
 
 const FLASH = (p: Pen) => { const g = p.g, gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, "rgba(255,255,250,0.9)"); gr.addColorStop(1, "rgba(255,255,240,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); };
+const SOFT_SHADOW = () => ctex("mona_softsh", 128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 20, 64, 64, 64); gr.addColorStop(0, "rgba(20,12,8,0.7)"); gr.addColorStop(0.6, "rgba(20,12,8,0.45)"); gr.addColorStop(1, "rgba(20,12,8,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
 const cubistTex = () => ctex("mona_cubist", 384, 512, (g, r) => { g.fillStyle = "#c9b48a"; g.fillRect(0, 0, 384, 512);
   for (let k = 0; k < 28; k++) { g.fillStyle = ["#6a5a3a", "#3a4a5a", "#a08a5a", "#2a2a2a", "#c9a66a", "#5a6a7a"][k % 6]; g.globalAlpha = 0.85; g.beginPath(); const x = r() * 384, y = r() * 512; g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 200, y + r() * 120); g.lineTo(x + (r() - 0.5) * 160, y - r() * 140); g.closePath(); g.fill(); }
   g.globalAlpha = 1; g.strokeStyle = "#1c1c22"; g.lineWidth = 4; for (let k = 0; k < 14; k++) { g.beginPath(); g.moveTo(r() * 384, r() * 512); g.lineTo(r() * 384, r() * 512); g.stroke(); } });
@@ -52,12 +53,13 @@ export class MWorld {
     const b = new Batch();
     const box = (m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
     const P = (n: Parameters<typeof prop>[1], x: number, y: number, z: number, o: Parameters<typeof prop>[5] = {}) => { const g = prop(A, n, x, y, z, o); R.add(g); return g; };
-    const gold = lam("mn_gold", () => ({ color: "#c99a2e" })), goldD = lam("mn_goldD", () => ({ color: "#8a6418" })), metal = lam("mn_metal", () => ({ color: "#8a8e96" }));
+    const gold = surf(A, "dark_paneled_wood", 0, "#ffd36a", { nor: 1.4 }), goldD = surf(A, "dark_paneled_wood", 0, "#c8902a", { nor: 1.4 }), metal = lam("mn_metal", () => ({ color: "#8a8e96" }));
     const leather = surf(A, "velour_velvet", 0, "#7a4a2a", { nor: 0.5 }), wood = surf(A, "dark_paneled_wood", 0, "#c9a07a");
     /** a framed painting (canvas + gilded frame), facing +z, centred at x,y on a wall at z */
     const framed = (parent: THREE.Object3D, tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, fw = 0.09) => {
       const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
       const c = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lam("mn_canvas" + tex.uuid, () => ({ map: tex }))); c.position.z = 0.035; g.add(c);
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(w + fw * 2 + 0.22, h + fw * 2 + 0.22), new THREE.MeshBasicMaterial({ map: SOFT_SHADOW(), transparent: true, depthWrite: false, opacity: 0.55 })); sh.position.set(0.05, -0.06, -0.01); g.add(sh);
       const fb = (x0: number, y0: number, x1: number, y1: number) => { const m = new THREE.Mesh(boxGeo(V(x0, y0, 0), V(x1, y1, 0.07)), gold); m.castShadow = true; g.add(m);
         const m2 = new THREE.Mesh(boxGeo(V(x0 + (x1 - x0) * 0.25, y0 + (y1 - y0) * 0.25, 0.07), V(x1 - (x1 - x0) * 0.25, y1 - (y1 - y0) * 0.25, 0.085)), goldD); g.add(m2); };
       fb(-w / 2 - fw, -h / 2 - fw, w / 2 + fw, -h / 2); fb(-w / 2 - fw, h / 2, w / 2 + fw, h / 2 + fw); fb(-w / 2 - fw, -h / 2, -w / 2, h / 2); fb(w / 2, -h / 2, w / 2 + fw, h / 2);
@@ -72,15 +74,13 @@ export class MWorld {
 
     // ================= the Salon Carré (photo: old_room) =================
     { const [X, , Z] = GAL;
-      const dt = damaskTex().clone(); dt.needsUpdate = true; dt.wrapS = dt.wrapT = THREE.RepeatWrapping; dt.repeat.set(12, 5);
-      const wall = new THREE.Mesh(new THREE.PlaneGeometry(12, 5), lam("mn_damask", () => ({ map: dt }))); wall.position.set(X, 2.5, WALL_Z); wall.receiveShadow = true; R.add(wall);
-      box(wood, X - 6, 0, WALL_Z, X + 6, 0.95, WALL_Z + 0.06, 0.9); box(gold, X - 6, 0.95, WALL_Z, X + 6, 1.0, WALL_Z + 0.08); box(gold, X - 6, 4.2, WALL_Z, X + 6, 4.3, WALL_Z + 0.1);
-      box(lam("mn_skirt", () => ({ color: "#2a1a12" })), X - 6, 0, WALL_Z, X + 6, 0.12, WALL_Z + 0.09);
+      void damaskTex; void wood;
       // salon-style hang around her (big canvases, gilded frames)
       const hang: [number, number, number, number, number][] = [[-1.55, 1.75, 1.3, 1.0, 0], [-1.55, 3.1, 1.1, 0.8, 1], [1.6, 1.8, 1.2, 1.4, 2], [1.6, 3.2, 1.3, 0.8, 3], [-3.3, 2.2, 1.6, 2.2, 4], [3.4, 2.3, 1.7, 2.0, 5], [0, 3.05, 1.5, 0.9, 6], [-4.9, 1.9, 0.9, 1.2, 7], [4.95, 1.9, 0.9, 1.2, 8]];
       for (const [x, y, w, h, k] of hang) framed(R, artTex(k), w, h, X + x, y, WALL_Z + 0.02);
       this.mona = monaGroup(R, true); this.mona.position.set(...MONA);
       this.hooks = new THREE.Group(); R.add(this.hooks);
+      { const ghost = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 1.08), new THREE.MeshBasicMaterial({ color: "#fff4e0", transparent: true, opacity: 0.22, depthWrite: false })); ghost.position.set(MONA[0], MONA[1], WALL_Z + 0.015); this.hooks.add(ghost); }
       for (const [hx, hy] of [[-0.3, 0.55], [0.3, 0.55], [-0.3, -0.55], [0.3, -0.55]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), lam("mn_hook", () => ({ color: "#2b2b30" }))); m.position.set(MONA[0] + hx, MONA[1] + hy, WALL_Z + 0.04); this.hooks.add(m); }
       // museum bench (velvet top)
       box(wood, X - 2.3, 0, Z - 1.25, X - 1.1, 0.42, Z - 0.85, 0.6); box(surf(A, "velour_velvet", 0, "#a03040", { nor: 0.6 }), X - 2.32, 0.42, Z - 1.27, X - 1.08, 0.5, Z - 0.83, 0.6);
@@ -210,7 +210,7 @@ export class MWorld {
     if (id === 1) { // HOOK: the painting nobody cared about; visitors stroll right past (one yawns)
       const ph = (t * 1.1) % 1;
       person("v0", CITIZEN(0), walkX(G[0] - 2.4, G[0] + 1.9, 0, 3.0), -1.55, "neutral", { seed: 70, side: true, mode: "march", phase: ph, overKey: "" });
-      person("v1", CITIZEN(1), walkX(G[0] + 2.2, G[0] - 1.2, 0.2, 3.0), -0.85, "stern", { seed: 71, side: true, mode: "march", phase: (ph + 0.5) % 1, mirror: true });
+      person("v1", CITIZEN(1), walkX(G[0] + 2.2, G[0] - 1.2, 0.2, 3.0), -1.15, "stern", { seed: 71, side: true, mode: "march", phase: (ph + 0.5) % 1, mirror: true });
       person("v2", CITIZEN(4), G[0] - 1.25, -2.05, t > 1.3 && t < 2.4 ? "relief_open" : "dazed", { seed: 72, pose: t > 1.3 && t < 2.4 ? { r: [0.3, -0.55, true] } : HIPS, headTilt: -8 });
     } else if (id === 2) { // the street: the handyman strolls at us whistling, lump under his smock
       const z = lerp(-3.4, -1.55, clamp01((t - T0) / (KW.shirt - T0 + 0.4)));
@@ -227,10 +227,10 @@ export class MWorld {
         pose: t > at("glass") - 0.1 ? { r: [-0.2, 0.0], l: [0.4, 0.7, true] } : t > at("there") - 0.1 ? { r: [2.2, 0.2], l: [0.4, 0.7, true] } : { r: mixP([1.2, -0.4], [1.1, -0.1], osc(14)), l: [0.4, 0.7, true] }, headTilt: kb && t < at("there") ? 8 : undefined, hop: hop(at("better"), 0.05) });
       sparkle([MONA[0] + 0.32, MONA[1] + 0.42, MONA[2] + 0.22], 0.3, at("glass")); sparkle([MONA[0] - 0.3, MONA[1] - 0.3, MONA[2] + 0.22], 0.22, at("glass") + 0.25);
     } else if (id === 5) { // Sunday night: wedged in the supply closet among the brooms
-      person("vin", VINCENZO, CLOSET[0] + 0.02, -1.6, t > at("closet") ? "nervous" : "stern", { seed: 1, over: VIN_O, overKey: "b", pose: { l: [0.2, 0.62, true], r: [0.3, -0.55, true] }, look: Math.sin(t * 2.2) > 0 ? 1 : -1, headTilt: Math.sin(t * 2.2) * 6 });
+      person("vin", VINCENZO, CLOSET[0] + 0.02, -1.6, t > at("closet") ? "nervous" : "stern", { seed: 1, pose: { l: [0.2, 0.62, true], r: [0.3, -0.55, true] }, look: Math.sin(t * 2.2) > 0 ? 1 : -1, headTilt: Math.sin(t * 2.2) * 6 });
       sweat([CLOSET[0] + 0.24, 1.72, -1.5], T0 + 0.6);
     } else if (id === 6) { // Monday: museum closed; he tiptoes out
-      const x = walkX(G[0] - 2.9, G[0] - 0.9, T0, T0 + 1.7);
+      const x = walkX(G[0] - 1.9, G[0] - 0.1, T0, T0 + 1.7);
       person("vin", VINCENZO, x, -1.75, "smile", { seed: 1, side: true, mode: "march", phase: (t * 0.9) % 1, lean: 0.1, y: Math.abs(Math.sin(t * 5.6)) * 0.03 });
     } else if (id === 7) { // smock on... lifts her off the wall
       const lift = ease(t, at("lifted"), at("lifted") + 0.6);
@@ -243,7 +243,7 @@ export class MWorld {
       person("gd", GUARD(0), STREET[0] - 0.85, -2.7, "smile", { seed: 20, over: kepiBadge, overKey: "k", pose: t > at("door") - 0.3 ? { r: [1.5, -0.75] } : HIPS, headTilt: Math.sin(t * 6) * 4 });
     } else if (id === 9) { // nobody noticed: bare hooks, guards strolling past
       person("g1", GUARD(1), walkX(G[0] - 2.4, G[0] + 1.0, T0, at("day")), -1.7, "whistle", { seed: 21, side: true, mode: "march", phase: (t * 1.0) % 1, over: kepiBadge, overKey: "k" });
-      if (t > at("day") - 0.3) person("g2", GUARD(2), walkX(G[0] + 2.6, G[0] + 0.9, at("day") - 0.3, at("guards")), -1.35, t > at("picture") ? "grin" : "neutral", { seed: 22, over: kepiBadge, overKey: "k", pose: t > at("picture") - 0.25 ? CAMERA : undefined });
+      if (t > at("day") - 0.3) person("g2", GUARD(2), walkX(G[0] + 2.3, G[0] + 0.8, at("day") - 0.3, at("guards")), -2.0, t > at("picture") ? "grin" : "neutral", { seed: 22, over: kepiBadge, overKey: "k", pose: t > at("picture") - 0.25 ? CAMERA : undefined });
       if (t > at("guards")) person("g1b", GUARD(1), G[0] + 1.0, -1.7, "grin", { seed: 21, over: kepiBadge, overKey: "k", headTilt: Math.sin(t * 8) * 6, pose: HIPS });
     } else if (id === 10) { // Paris goes crazy: running crowd, a newsboy shouting
       for (let k = 0; k < 7; k++) { const dir = k % 2 ? -1 : 1, sp = 1.6 + hh(k, 3) * 0.8, x0 = -3.8 * dir + (hh(k, 4) - 0.5) * 2, z = -2.2 - k * 0.45;
@@ -260,7 +260,7 @@ export class MWorld {
       person("pic", PICASSO, STUDIO[0] + 0.3, -1.95, pic ? "nervous" : "stern", { seed: 40, over: (p) => { stripes(p); if (!pic) brush(p); }, overKey: pic ? "s" : "sb", pose: pic ? SHRUG : { r: mixP([1.7, -0.3], [1.9, -0.45], osc(9)), l: [0.4, 0.7, true] }, hop: hop(at("picasso"), 0.06), headTilt: pic ? 10 : undefined });
       person("cop", POLICE(2), STUDIO[0] - 0.75, -1.7, "stern", { seed: 32, over: (p) => { kepiBadge(p); notepad(p); }, overKey: "pn", pose: { l: [0.7, 0.3], r: t > at("questioned") - 0.2 ? [2.2, 0.15] : [0.6, 0.5, true] }, lean: 0.05 });
     } else if (id === 13) { // the director loses his job: carries his box out
-      const x = walkX(G[0] - 0.6, G[0] + 1.1, T0, T0 + 1.5);
+      const x = walkX(G[0] - 1.3, G[0] + 0.1, T0, T0 + 1.5);
       person("dir", DIRECTOR, x, -1.9, t > at("job") ? "pained" : "nervous", { seed: 2, over: boxOfStuff, overKey: "box", pose: { l: [0.65, 0.78, true], r: [0.65, 0.78, true] }, y: Math.abs(Math.sin(t * 6)) * 0.02, headTilt: -10 });
       person("gx", GUARD(3), G[0] - 1.7, -2.4, "stern", { seed: 23, over: kepiBadge, overKey: "k", pose: { r: [2.3, 0.15], l: [1.3, 0.9, true] } });
     } else if (id === 14) { // the trunk: she's been inside for two years
@@ -279,7 +279,7 @@ export class MWorld {
       person("y2", CITIZEN(9), walkX(G[0] + 2.4, G[0] - 2.4, T0, T0 + 3.1), -1.25, "neutral", { seed: 76, side: true, mode: "march", phase: (t * 1.1) % 1, mirror: true });
     } else if (id === 17) { // the reopening: thousands staring at the empty wall (we are the wall)
       const lt = light2D(false);
-      for (let row = 0; row < 6; row++) for (let k = 0; k < 7; k++) { const x = G[0] - 2.4 + k * 0.8 + (row % 2) * 0.4 + (hh(row * 9 + k) - 0.5) * 0.2, z = -1.25 + row * 0.75;
+      for (let row = 0; row < 6; row++) for (let k = 0; k < 7; k++) { const x = G[0] - 2.4 + k * 0.8 + (row % 2) * 0.4 + (hh(row * 9 + k) - 0.5) * 0.2, z = -0.75 + row * 0.75;
         const vv = (row * 7 + k) % 12, o = CITIZEN(vv), ex: Expr = row < 2 ? (vv % 3 === 0 ? "shock" : "nervous") : (["shock", "dazed", "nervous"] as Expr[])[vv % 3];
         const ht = q((hh(vv, 2) - 0.5) * 16, 1);
         cards.push({ key: `crowd${vv}|${ex}|${ht}|${lt.toFixed(2)}`, draw: (pp: Pen) => bodyFront(pp, o, { phase: 0, expr: ex, mode: "stand", blink: false, light: lt, seed: 100 + vv, headTilt: ht, facing: 0, pose: vv % 4 === 1 ? HORROR : vv % 4 === 2 ? { l: [0.25, 0.95, true], r: [0.3, 0.98, true] } : undefined }), at: [x, hop(at("thousands") + row * 0.07, 0.04), z], roll: 0 }); }
@@ -302,7 +302,7 @@ export class MWorld {
       if (wr) sweat([G[0] - 0.73, 1.72, -2.35], at("wrong"));
     } else if (id === 20) { // today: a sea of phones and flashes in front of her
       const lt = light2D(false);
-      for (let row = 0; row < 5; row++) for (let k = 0; k < 7; k++) { const x = G[0] - 2.5 + k * 0.82 + (row % 2) * 0.41 + (hh(row * 5 + k, 9) - 0.5) * 0.25, z = -1.0 + row * 0.72;
+      for (let row = 0; row < 4; row++) for (let k = 0; k < 7; k++) { const x = G[0] - 2.5 + k * 0.82 + (row % 2) * 0.41 + (hh(row * 5 + k, 9) - 0.5) * 0.25, z = -1.1 + row * 0.62;
         if (Math.abs(x - G[0]) < 0.5 && row < 3) continue;
         const vv = (row * 7 + k) % 12, o = TOURIST(vv), up = vv % 3 !== 2;
         cards.push({ key: `tour${vv}|${up ? 1 : 0}|${lt.toFixed(2)}`, draw: (pp: Pen) => { bodyFront(pp, o, { phase: 0, expr: "neutral", mode: "stand", blink: false, light: lt, seed: 120 + vv, headTilt: 0, facing: 0, pose: up ? { r: [1.2, -0.9], l: [0.3, 0.7, true] } : undefined }); backOfHead(pp, o); if (up) camPhone(pp); }, at: [x, 0, z], roll: 0 });

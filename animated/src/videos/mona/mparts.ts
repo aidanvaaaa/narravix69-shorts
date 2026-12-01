@@ -28,10 +28,14 @@ export const TOURIST = (i: number): Outfit => {
 // ---------------- overlays on the 600 x 1000 character cards (head centre 300,309; chest ~430..560) ----------------
 /** the painting hidden under Vincenzo's smock: a boxy bulge with a gold corner peeking out */
 export const bulge = (p: Pen) => {
-  const g = p.g; g.save(); g.lineJoin = "round"; g.strokeStyle = INK; g.lineWidth = 7; g.fillStyle = "#f1ede2";
-  g.beginPath(); g.moveTo(222, 452); g.lineTo(380, 446); g.lineTo(386, 640); g.lineTo(218, 646); g.closePath(); g.fill(); g.stroke();
-  g.strokeStyle = "rgba(0,0,0,0.18)"; g.lineWidth = 5; for (const y of [500, 560]) { g.beginPath(); g.moveTo(232, y); g.lineTo(372, y - 4); g.stroke(); }
-  g.fillStyle = "#d9a520"; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(360, 628); g.lineTo(398, 626); g.lineTo(400, 664); g.lineTo(362, 662); g.closePath(); g.fill(); g.stroke();
+  const g = p.g; g.save(); g.lineJoin = "round";
+  // a stiff rectangle pushing the smock out: soft shaded cloth, stretch wrinkles from the corners, gilt corner peeking
+  const gr = g.createLinearGradient(230, 460, 380, 620); gr.addColorStop(0, "#fbf8ef"); gr.addColorStop(1, "#d8d2c2");
+  g.fillStyle = gr; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(236, 470); g.quadraticCurveTo(300, 458, 366, 466); g.quadraticCurveTo(376, 545, 370, 618); g.quadraticCurveTo(300, 630, 232, 622); g.quadraticCurveTo(226, 545, 236, 470); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(60,50,40,0.35)"; g.lineWidth = 4; g.lineCap = "round";
+  for (const [x0, y0, x1, y1] of [[236, 470, 268, 500], [366, 466, 336, 498], [232, 622, 262, 596], [370, 618, 340, 592], [300, 462, 300, 485]]) { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  g.fillStyle = "#d9a520"; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.moveTo(340, 612); g.lineTo(374, 610); g.lineTo(376, 642); g.lineTo(342, 644); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#8a6418"; g.fillRect(348, 620, 20, 6);
   g.restore();
 };
 export const kepiBadge = (p: Pen) => { const g = p.g; g.save(); g.fillStyle = "#e0c060"; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.arc(300, 214, 13, 0, 7); g.fill(); g.stroke(); g.restore(); };

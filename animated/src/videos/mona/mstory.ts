@@ -89,7 +89,7 @@ const CAMS: Key[][] = [
   // 19 the director said she could never be stolen... he was wrong (dead-still close-up)
   [K(S[18], cam(GAL, [-0.3, 1.36, -1.05], [-0.95, 1.5, -2.45], 40), 0, true), K(S[18] + 0.02, cam(GAL, [-0.42, 1.38, -1.3], [-0.95, 1.5, -2.45], 38), end(18) - S[18])],
   // 20 today: a sea of phones and flashes; push in over the heads to her face (= frame 0, the loop)
-  [K(S[19], cam(GAL, [0.4, 2.05, 3.4], [0, 1.6, WALL_Z], 54)), K(S[19] + 0.02, MONA_CLOSE, end(19) - S[19] - 0.1)],
+  [K(S[19], cam(GAL, [0.4, 2.45, 3.0], [0, 1.6, WALL_Z], 54)), K(S[19] + 0.02, MONA_CLOSE, end(19) - S[19] - 0.1)],
 ];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), keys = CAMS[Math.min(s.id, CAMS.length) - 1];
