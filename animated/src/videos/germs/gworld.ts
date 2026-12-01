@@ -276,7 +276,7 @@ export class GWorld {
     const recoil = (t0: number, a = 0.12) => { const u = (t - t0) / 0.6; if (u < 0) return 0; return u > 1 ? a * 0.35 : a * Math.sin(u * Math.PI * 0.5) * (1 - 0.65 * Math.max(0, u - 0.5) * 2); };
     const osc = (sp: number, ph = 0) => (Math.sin(t * sp + ph) + 1) / 2;
     const clap = (seed: number, sp = 13): Pz => { const c = osc(sp, seed); return { l: [0.2 + 0.45 * c, 0.42, true], r: [0.2 + 0.45 * c, 0.42, true] }; };
-    const HANDS_UP: Pz = { l: [1.05, -0.95], r: [1.05, -0.95] };
+    const HANDS_UP: Pz = { l: [1.75, -0.8], r: [1.75, -0.8] };
     const HORROR: Pz = { l: [0.35, -0.55, true], r: [0.35, -0.55, true] };
     const CLUTCH: Pz = { l: [0.25, 0.95, true], r: [0.25, 1.0, true] };
     const talking = (k: number) => QUOTES.some(([a, b]) => t >= a && t <= b) && MOUTH[Math.min(MOUTH.length - 1, f)] === "1";
@@ -286,7 +286,7 @@ export class GWorld {
       const k = ease(t, at("germs") - 0.55, at("germs") + 0.05);
       const w = t > at("worked");
       person("barry", BARRY, BARRY_LAB[0], BARRY_LAB[2], w ? "grin" : "stern", { seed: 1, over: (p) => { BARRY_O(p); cup(p, 0); }, overKey: "c",
-        pose: { r: mixP([0.55, 0.62, true], [0.45, -0.22, true], k), l: w ? mixP([0.6, 0.9], [1.0, -0.9], ease(t, at("worked") - 0.1, at("worked") + 0.15)) : undefined }, hop: hop(at("worked"), 0.1), headTilt: k > 0.5 && !w ? -6 : undefined });
+        pose: { r: mixP([0.55, 0.62, true], [0.45, -0.22, true], k), l: w ? mixP([0.6, 0.9], [1.7, -0.75], ease(t, at("worked") - 0.1, at("worked") + 0.15)) : undefined }, hop: hop(at("worked"), 0.1), headTilt: k > 0.5 && !w ? -6 : undefined });
       const sh1 = t > at("germs");
       person("tech", TECH, 8.0, -3.1, sh1 ? "shock" : "neutral", { seed: 5, blink: sh1 ? false : undefined, pose: sh1 ? HORROR : { l: [0.4, 0.7, true], r: [0.4, 0.7, true] }, hop: hop(at("germs") + 0.05, 0.1), lean: recoil(at("germs"), 0.1) });
       txt("germs", "GERMS?!", "#9ad04a", -0.06, at("germs"));
@@ -310,7 +310,7 @@ export class GWorld {
     } else if (id === 3) { // the microscope: lean in... 100 patients... the corkscrew germ
       const shock = t > at("corkscrew");
       person("barry", BARRY, 3.3, -3.25, shock ? "shock" : "stern", { seed: 1, over: BARRY_O, overKey: "b", blink: shock ? false : undefined,
-        pose: shock ? { l: [1.0, -0.4], r: [1.0, -0.4] } : t > at("hundred") ? { l: [0.7, 0.75, true], r: [1.15, -0.55 + 0.05 * osc(18)] } : { l: [0.75, 0.7, true], r: [0.75, 0.7, true] },
+        pose: shock ? { l: [1.6, -0.4], r: [1.6, -0.4] } : t > at("hundred") ? { l: [0.7, 0.75, true], r: [1.15, -0.55 + 0.05 * osc(18)] } : { l: [0.75, 0.7, true], r: [0.75, 0.7, true] },
         headTilt: shock ? 0 : -10, lean: shock ? -recoil(at("corkscrew"), 0.1) : -0.04, hop: hop(at("corkscrew"), 0.1) });
       txt("hund", "100 PATIENTS", "#ffffff", -0.05, at("hundred"));
       const ph = q((t * 0.5) % 1, 24); card("scope" + ph, (p) => drawScope(p, ph), at("corkscrew") - 0.1, 1e9, 0.5, -0.1, 0.36);
@@ -326,7 +326,7 @@ export class GWorld {
       person("tech", TECH, 7.6, -3.45, "stern", { seed: 5, pose: { r: t < at("two") + 0.05 ? mixP([0.5, 0.6, true], [1.1, -0.55], throwK) : mixP([1.1, -0.55], [0.9, 0.35], after), l: [0.4, 0.7, true] } });
       const sl = t > at("slow");
       person("barry", BARRY, 6.0, -2.7, sl ? "grin" : t > at("nothing2") ? "nervous" : "stern", { seed: 1, over: BARRY_O, overKey: "b",
-        pose: sl ? { l: [2.3, 0.35], r: [0.9, -0.85] } : t > at("nothing2") && t < at("two") ? { l: [1.5, 0.05], r: [1.5, 0.05] } : undefined, hop: hop(at("slow"), 0.1), headTilt: t > at("nothing2") && t < at("two") ? 10 : undefined });
+        pose: sl ? { l: [2.3, 0.35], r: [1.6, -0.7] } : t > at("nothing2") && t < at("two") ? { l: [1.5, 0.05], r: [1.5, 0.05] } : undefined, hop: hop(at("slow"), 0.1), headTilt: t > at("nothing2") && t < at("two") ? 10 : undefined });
       { const u = clamp01((t - at("two") + 0.05) / 0.6); if (u > 0 && u < 1) { this.dish.visible = true; this.dish.position.set(lerp(7.3, 7.0, u), 1.45 + Math.sin(u * Math.PI) * 0.45 - u * 0.95, lerp(-3.4, -3.25, u)); this.dish.rotation.set(u * 9, 0, u * 5); } }
       if (sl) sparkle([6.3, 1.15, -4.1], 0.35, at("slow"));
       txt("noth", "NOTHING.", "#ffffff", 0.05, at("nothing2")); txt("2d", "2 DAYS", "#ff6a5a", -0.06, at("two")); txt("slow", "...JUST SLOW", "#b8f06a", 0.04, at("slow"));
@@ -371,7 +371,7 @@ export class GWorld {
     } else if (id === 11) { // "You see": Barry at the whiteboard, pointing, then the "aha"
       const aha = t > at("germ3") - 0.1;
       person("barry", BARRY, BOARD[0] - 1.25, -4.1, "grin", { seed: 1, over: BARRY_O, overKey: "b",
-        pose: aha ? { r: [0.85, -1.05], l: [-2.2, -0.35] } : { l: [-2.3, -0.3 + 0.08 * osc(6)], r: mixP([0.9, 0.2], [1.2, -0.1], osc(5)) }, hop: hop(at("germ3") - 0.1, 0.08) });
+        pose: aha ? { r: [1.5, -0.85], l: [2.3, -0.3] } : { l: [2.4, -0.25 + 0.08 * osc(6)], r: mixP([0.9, 0.2], [1.3, -0.1], osc(5)) }, hop: hop(at("germ3") - 0.1, 0.08) });
       card("spl" + (t > at("pull") ? 2 : t > at("bandage") ? 1 : 0), (p) => drawSplinter(p, t > at("pull") ? 2 : t > at("bandage") ? 1 : 0), at("splinter"), at("germ3") - 0.1, 0.52, 0.3, 0.2);
       card("stom", drawStomach, at("germ3") - 0.1, 1e9, 0.52, 0.3, 0.2);
     } else if (id === 12) { // healed: patients pop up cheering one after another; Barry rattles the pill bottle
@@ -388,7 +388,7 @@ export class GWorld {
     } else if (id === 14) { // the prize: medal up, applause, the boss claps... reluctantly
       const big = t > at("drinking") - 0.1;
       person("barry", BARRY, STAGE[0], STAGE[2], "grin", { seed: 1, y: STAGE[1] + hop(at("drinking") - 0.1, 0.14), over: (p) => { stetho(p); medal(p); }, overKey: "med",
-        pose: big ? HANDS_UP : { r: [1.0, -0.75 + 0.06 * osc(4)] } });
+        pose: big ? HANDS_UP : { r: [1.6, -0.65 + 0.06 * osc(4)] } });
       person("pres", PRESENTER, STAGE[0] + 1.6, STAGE[2] - 0.2, "grin", { seed: 7, y: STAGE[1], pose: clap(7) });
       for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) { const x = STAGE[0] - 3.3 + k * 1.1, z = 2.2 + row * 1.5; if (row === 0 && k === 2) continue;
         person("au" + row + k, SHOPPER(row * 7 + k), x, z, "grin", { seed: 70 + row * 7 + k, mode: "sit", y: 0.05, pose: big && (row + k) % 3 === 0 ? HANDS_UP : clap(row * 3 + k, 12 + (k % 3)) } as PO); }

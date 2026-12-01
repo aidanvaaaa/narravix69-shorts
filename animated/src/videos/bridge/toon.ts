@@ -548,7 +548,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     for (const side of [-1, 1]) {
       const pp = side < 0 ? opts.pose.l : opts.pose.r; if (!pp) continue;
       const S = sh(side), idx = side < 0 ? 0 : 1;
-      const a = { pts: ik(S, [tcx + side * pp[0] * T.a, S[1] + pp[1] * HH], side), front: !!pp[2] };
+      const a = { pts: ik(S, [tcx + side * pp[0] * T.a, S[1] + pp[1] * HH], side), front: !!pp[2] || pp[1] < 0.15 }; // raised arms would hide behind the big head
       if (arms.length > idx) arms[idx] = a; else arms.push(a);
     }
   }
