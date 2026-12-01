@@ -113,7 +113,7 @@ export class JWorld {
     // ---- the real room for this shot, oriented so the chosen part of the photo sits behind the action ----
     { const [bn, u0, tint] = SHOT_BD[id]; const c0 = camAt(s.a), ang = Math.atan2(c0.look[2] - c0.pos[2], c0.look[0] - c0.pos[0]);
       for (const [n, m] of Object.entries(this.bds)) { m.visible = n === bn; if (!m.visible) continue;
-        m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang; (m.material as THREE.MeshBasicMaterial).color.set(tint ?? "#ffffff"); }
+        m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang; (m.material as THREE.MeshBasicMaterial).color.set(tint ?? "#ffffff").multiplyScalar(n === "blinds" ? 1.4 : 1); }
       this.catcher.position.set(c0.pos[0], 0.003, c0.pos[2]); }
     // ---- light: warm key from the windows, soft cool shade (night closet = dim and blue) ----
     const night = false;
@@ -200,10 +200,10 @@ export class JWorld {
       sparkle([KITCHEN[0] + 0.45, 2.0, -1.6], 0.32, at("proof"));
     } else if (id === 8) { // into the bank: eyes burning... squinting... smiling at every camera
       const stop = at("squinting"), u = clamp01((t - T0) / (stop - T0)), walking = u < 1, sm = t > at("smiled2") - 0.1;
-      person("wh", WHEELER, lerp(BANK[0] + 1.6, BANK[0] - 0.15, u), -1.8, sm ? "grin" : walking ? "pained" : "smile_closed", { seed: 1, side: walking, mode: walking ? "march" : "stand", mirror: true, phase: (t * 1.1) % 1, over: JF, overKey: "jf",
+      person("wh", WHEELER, lerp(BANK[0] + 0.95, BANK[0] - 0.15, u), -1.8, sm ? "grin" : walking ? "pained" : "smile_closed", { seed: 1, side: walking, mode: walking ? "march" : "stand", mirror: true, phase: (t * 1.1) % 1, over: JF, overKey: "jf",
         pose: sm ? { r: mixP([1.55, -0.75], [1.4, -0.8], osc(10)), l: [1.3, 0.9, true] } : walking ? undefined : { r: [0.35, -0.5, true], l: [1.3, 0.9, true] }, headTilt: sm ? lookUp : 0 });
       person("tl", TELLER, BANK[0] + 0.7, -3.25, sm ? "shock" : "neutral", { seed: 40, pose: sm ? HORROR : undefined });
-      if (!sm && t > at("burning") - 0.2) sweat([BANK[0] + 0.1 + lerp(1.75, 0, u), 1.6, -1.7], at("burning"));
+      if (!sm && t > at("burning") - 0.2) sweat([BANK[0] + 0.1 + lerp(1.1, 0, u), 1.6, -1.7], at("burning"));
     } else if (id === 9) { // a second bank: same smile
       person("wh", WHEELER, VAULT[0], -1.8, "grin", { seed: 1, over: (p) => { JF(p); moneyBag(p); }, overKey: "jm", pose: { r: [1.55, -0.75], l: [0.6, 0.45] }, headTilt: lookUp, hop: hop(at("smile"), 0.06) });
       sparkle([VAULT[0] + 0.35, 1.95, -1.7], 0.3, at("smile"));
