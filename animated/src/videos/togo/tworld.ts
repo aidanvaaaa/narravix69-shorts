@@ -155,7 +155,7 @@ export class TWorld {
       if (id === 12) { const cuts = [KW.screamed - 0.18, KW.pulling - 0.45]; for (const c2 of cuts) { if (t >= c2) sa = c2; else { sb = Math.min(sb, c2); break; } } }
       const c0 = camAt(Math.round(((sa + sb) / 2) * FPS)), ang = Math.atan2(c0.look[2] - c0.pos[2], c0.look[0] - c0.pos[0]);
       for (const [n, m] of Object.entries(this.bds)) { m.visible = n === bn; if (!m.visible) continue;
-        m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang; (m.material as THREE.MeshBasicMaterial).color.set(tint ?? "#ffffff").multiplyScalar(n === "blinds" ? 1.4 : 1); }
+        m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang; (m.material as THREE.MeshBasicMaterial).color.set(tint ?? "#ffffff").multiplyScalar(n === "blinds" ? 1.4 : n === "fireplace" ? 1.9 : 1); }
       this.catcher.position.set(c0.pos[0], 0.003, c0.pos[2]); }
     // ---- light: warm key from the windows, soft cool shade (night closet = dim and blue) ----
     const night = false; const [snowAmt, fogAmt] = STORM[id] ?? [0, 0];
