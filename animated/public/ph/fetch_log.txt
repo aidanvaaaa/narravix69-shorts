@@ -161,3 +161,19 @@ model book_encyclopedia_set_01
 model wicker_basket_01
 model planter_box_01
 model lightbulb_01
+backdrop jpg hospital_room_2 35536584
+backdrop hdr hospital_room_2
+backdrop jpg childrens_hospital 3494900
+backdrop hdr childrens_hospital
+backdrop jpg hospital_room 1490560
+backdrop hdr hospital_room
+backdrop jpg surgery 1425544
+backdrop hdr surgery
+backdrop jpg kiara_interior 5369155
+backdrop hdr kiara_interior
+backdrop jpg pretville_cinema 43911313
+backdrop hdr pretville_cinema
+backdrop jpg hayloft 52472732
+backdrop hdr hayloft
+backdrop jpg music_hall_01 6227489
+backdrop hdr music_hall_01
