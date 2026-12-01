@@ -26,9 +26,9 @@ for w, back in SC[1:]:
 # key words (in order)
 KO = [("germs", "germs"), ("worked", "worked"), ("stress", "stress"), ("spicy", "spicy"), ("acid", "acid"), ("noticed", "noticed"),
       ("hundred", "hundred"), ("corkscrew", "corkscrew"), ("laughed", "laughed"), ("germs2", "germs"), ("nothing", "nothing"), ("grow", "grow"),
-      ("nothing2", "nothing"), ("two", "two"), ("slow", "slow"), ("pigs", "pigs"), ("fine", "fine"), ("opinion", "opinion"), ("mixed", "mixed"),
+      ("nothing2", "nothing"), ("turns", "turns"), ("two", "two"), ("slow", "slow"), ("pigs", "pigs"), ("fine", "fine"), ("opinion", "opinion"), ("mixed", "mixed"),
       ("drank", "drank"), ("throwing", "throwing"), ("breath", "breath"), ("terrible", "terrible"), ("lost", "lost"), ("splinter", "splinter"),
-      ("bandage", "bandage"), ("pull", "pull"), ("germ3", "germ"), ("antibiotics", "antibiotics"), ("healed", "healed"), ("pills", "pills"),
+      ("bandage", "bandage"), ("pull", "pull"), ("germ3", "germ"), ("antibiotics", "antibiotics"), ("healed", "healed"), ("soon", "soon"), ("pills", "pills"),
       ("stopped", "stopped"), ("nobel", "nobel"), ("drinking", "drinking")]
 c = Cur(); kw = {}
 for k, w in KO:

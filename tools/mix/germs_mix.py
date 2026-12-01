@@ -272,23 +272,26 @@ for w, a, b in words:
         merged.append([w, a, b])
 ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "", "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-       "Style: W,Montserrat ExtraBold,132,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,1,0,0,0,100,100,2,0,1,9,5,2,60,60,430,1",
+       "Style: W,Montserrat ExtraBold,112,&H00FFFFFF,&H00FFFFFF,&H00141414,&H90000000,1,0,0,0,100,100,1,0,1,8,3,2,70,70,520,1",
        "Style: M,Montserrat ExtraBold,30,&H70FFFFFF,&H70FFFFFF,&H70000000,&H00000000,1,0,0,0,100,100,1,0,1,2,0,3,40,40,40,1",
        "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
-for i, (w, a, b) in enumerate(merged):
-    end = merged[i + 1][1] if i + 1 < len(merged) else b + 0.5
-    end = min(end, a + 1.2)
-    word = re.sub(r'^[".…]+|[".,!?…]+$', "", w).strip().upper()
-    if not word:
-        continue
-    key = re.sub(r"[^a-z]", "", w.lower()) in KEY
-    col = r"\c&H33E0FF&" if key else ""
-    pop = r"{\fscx118\fscy118\t(0,90,\fscx100\fscy100)" + col + "}" if key else r"{\fscx108\fscy108\t(0,70,\fscx100\fscy100)}"
-    ass.append(f"Dialogue: 0,{ts(a - 0.04)},{ts(end - 0.04)},W,,0,0,0,,{pop}{word}")
+# Ricks-style captions: 1-2 words at a time, plain bold white, thick dark outline (break chunks at punctuation)
+chunks, cur = [], []
+for w, a, b in merged:
+    cur.append((w, a, b))
+    if len(cur) == 2 or re.search(r'[.,!?…"]$', w) or len(re.sub(r"[^A-Za-z]", "", w)) > 9:
+        chunks.append(cur); cur = []
+if cur: chunks.append(cur)
+for i, ch in enumerate(chunks):
+    a = ch[0][1]; end = chunks[i + 1][0][1] if i + 1 < len(chunks) else ch[-1][2] + 0.5
+    end = min(end, ch[-1][2] + 0.45)
+    text = " ".join(re.sub(r'^[".…]+|[".,!?…]+$', "", w).strip().upper() for w, _, _ in ch).strip()
+    if not text: continue
+    ass.append(f"Dialogue: 0,{ts(a - 0.04)},{ts(end - 0.04)},W,,0,0,0,,{{\\fscx104\\fscy104\\t(0,60,\\fscx100\\fscy100)}}{text}")
 ass.append(f"Dialogue: 0,{ts(0)},{ts(TOTAL + 0.5)},M,,0,0,0,,narravix69")
 open("/tmp/caps.ass", "w").write("\n".join(ass) + "\n")
 
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", "/tmp/mix.wav", "-vf", "eq=contrast=1.05:saturation=1.08:gamma=0.98,colorbalance=rm=0.025:bm=-0.02:rh=0.015,vignette=angle=PI/6.5,noise=alls=3:allf=t,ass=/tmp/caps.ass",
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", "/tmp/mix.wav", "-vf", "eq=contrast=1.08:saturation=1.2:gamma=0.97,colorbalance=rm=0.025:bm=-0.02:rh=0.015,vignette=angle=PI/6.5,noise=alls=3:allf=t,ass=/tmp/caps.ass",
                 "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4], check=True)
 print("wrote", out_mp4)

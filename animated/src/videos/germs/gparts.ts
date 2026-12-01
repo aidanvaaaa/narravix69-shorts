@@ -156,3 +156,13 @@ export const woodFloorTex = () => ctex("gm_woodfloor", 1024, 1024, (g, r) => {
     g.fillStyle = "#6b3f1e"; g.fillRect(x, row * 128, 4, 128); x += w; } g.fillStyle = "#6b3f1e"; g.fillRect(0, row * 128, 1024, 4); }
   for (let k = 0; k < 4; k++) { const gr = g.createRadialGradient(r() * 1024, r() * 1024, 0, r() * 1024, r() * 1024, 200); gr.addColorStop(0, "rgba(255,240,210,0.22)"); gr.addColorStop(1, "rgba(255,240,210,0)"); g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024); }
 });
+
+/** clean two-tone hospital wall for a 3.4 m tall wall: deep wainscot below a bright trim line, bold colour above */
+export const twoToneTex = (key: string, upper: string, lower: string, trim: string) => ctex("gm_tt" + key, 512, 512, (g, r) => {
+  const H = 512, low = Math.round(H * (1 - 1.1 / 3.4));
+  const gu = g.createLinearGradient(0, 0, 0, low); gu.addColorStop(0, upper); gu.addColorStop(1, upper); g.fillStyle = gu; g.fillRect(0, 0, 512, low);
+  g.fillStyle = "rgba(255,255,255,0.06)"; g.fillRect(0, 0, 512, low * 0.25);
+  g.fillStyle = lower; g.fillRect(0, low, 512, H - low);
+  for (let x = 0; x < 512; x += 128) { g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(x, low + 10, 4, H - low - 10); g.fillStyle = "rgba(255,255,255,0.08)"; g.fillRect(x + 4, low + 10, 3, H - low - 10); }
+  g.fillStyle = trim; g.fillRect(0, low - 9, 512, 16); g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(0, low + 7, 512, 4);
+});
