@@ -83,7 +83,7 @@ export const drawSplinter = (p: Pen, stage: number) => {
   g.save(); g.translate(256, 330); g.rotate(-0.5); g.fillStyle = "#8a5a2a"; g.lineWidth = 5; g.fillRect(-70, -9, 140, 18); g.strokeRect(-70, -9, 140, 18); g.restore();
   g.fillStyle = "rgba(226,69,60,0.35)"; g.beginPath(); g.arc(256, 330, 50, 0, 7); g.fill();
   if (stage >= 1) { g.save(); g.translate(256, 330); g.rotate(0.15); g.fillStyle = "#e9c7a0"; g.lineWidth = 6; g.beginPath(); g.roundRect(-110, -38, 220, 76, 20); g.fill(); g.stroke(); g.fillStyle = "#d7b08a"; g.fillRect(-40, -30, 80, 60); g.restore(); }
-  if (stage >= 2) { g.fillStyle = "#e2453c"; g.font = "900 54px Arial Black, Arial"; g.textAlign = "center"; g.fillText("STILL", 256, 92); g.fillText("THERE!", 256, 470); }
+  if (stage >= 2) { g.strokeStyle = "#e2453c"; g.lineWidth = 12; g.beginPath(); g.arc(256, 330, 120, 0, 7); g.stroke(); }
   g.restore();
 };
 /** the payoff diagram: a stomach with a corkscrew germ labelled as the splinter */
@@ -91,7 +91,7 @@ export const drawStomach = (p: Pen) => {
   const g = p.g; g.save(); g.fillStyle = "#fffaf0"; g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.roundRect(16, 16, 480, 480, 40); g.fill(); g.stroke();
   g.fillStyle = "#f29aa8"; g.lineWidth = 9; g.beginPath(); g.moveTo(180, 110); g.bezierCurveTo(120, 220, 140, 420, 300, 420); g.bezierCurveTo(430, 420, 440, 300, 360, 260); g.bezierCurveTo(300, 230, 260, 200, 250, 110); g.closePath(); g.fill(); g.stroke();
   g.strokeStyle = "#e2453c"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); for (let s = 0; s <= 24; s++) { const x = 220 + s * 5, y = 320 + Math.sin(s * 0.8) * 12; s ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
-  g.fillStyle = INK; g.font = "900 46px Arial Black, Arial"; g.textAlign = "center"; g.fillText("GERM =", 256, 476); g.fillStyle = "#c8322e"; g.fillText("SPLINTER", 256, 76);
+
   g.restore();
 };
 export const drawStink = (p: Pen, ph: number) => {

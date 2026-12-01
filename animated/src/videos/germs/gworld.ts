@@ -234,12 +234,13 @@ export class GWorld {
     };
     // pop-up words / bubbles / illustration cards are locked to the screen (upper part), always fully visible
     let hudN = 0;
-    const txt = (key: string, s2: string, col = "#ffffff", rot = -0.06, t0 = -1) => {
+    // Ricks style: no pop-up words or speech bubbles on screen - only the 1-2 word captions (added in the mix)
+    const txt = (_k: string, _s: string, _c = "", _r = 0, _t0 = -1) => {}; const _txtOld = (key: string, s2: string, col = "#ffffff", rot = -0.06, t0 = -1) => {
       const u = t0 < 0 ? 1 : clamp01((t - t0) * 6); if (u <= 0) return;
       const fw = Math.min(0.9, Math.max(0.34, 0.26 + 0.062 * s2.length)) * (0.7 + 0.3 * u);
       fxc.push({ key: "tx" + key, cw: 512, ch: 256, draw: (pp) => drawText(pp, s2, col, rot, s2.length > 7 ? 70 : 100), at: [0, 0, 0], w: 1, h: 1, hud: { sx: 0, sy: 0.62 - 0.26 * hudN++, fw } });
     };
-    const speech = (key: string, s2: string, t0 = -1) => {
+    const speech = (_k: string, _s: string, _t0 = -1) => {}; const _speechOld = (key: string, s2: string, t0 = -1) => {
       if (t0 >= 0 && t < t0) return; const ml = Math.max(...s2.split("\n").map((l) => l.length));
       fxc.push({ key: "sp" + key, cw: 512, ch: 256, draw: (pp) => drawSpeech(pp, s2, ml > 14 ? 40 : 54), at: [0, 0, 0], w: 1, h: 1, hud: { sx: 0.04, sy: 0.58 - 0.3 * hudN++, fw: 0.86 } });
     };
@@ -382,7 +383,7 @@ export class GWorld {
       const fall = ease(t, at("stopped"), at("stopped") + 1.0);
       person("boss", BOSS, BOSS_LAB[0], BOSS_LAB[2], fall > 0.3 ? "nervous" : "stern", { seed: 2, over: BOSS_O, overKey: "x", pose: { l: mixP([0.45, 0.6, true], [0.7, 1.15, true], fall) }, headTilt: -4 * fall, lean: 0.02 * fall });
       if (t > at("stopped") + 0.3) sweat([BOSS_LAB[0] + 0.22, 1.72, BOSS_LAB[2] + 0.12], at("stopped"));
-      card("cricket", drawCricket, at("stopped") + 0.35, 1e9, 0.5, 0.55);
+      
     } else if (id === 14) { // the prize: medal up, applause, the boss claps... reluctantly
       const big = t > at("drinking") - 0.1;
       person("barry", BARRY, STAGE[0], STAGE[2], "grin", { seed: 1, y: STAGE[1] + hop(at("drinking") - 0.1, 0.14), over: (p) => { stetho(p); medal(p); }, overKey: "med",
