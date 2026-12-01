@@ -27,8 +27,8 @@ const BD_CFG: Record<string, { h: number; r: number; tint?: string }> = {
 };
 /** per shot: which photographed room, and which part of it sits behind the action */
 const SHOT_BD: Record<number, [string, number]> = {
-  1: ["hospital_room", 0.86], 2: ["hospital_room_2", 0.9], 3: ["hospital_room", 0.55], 4: ["hospital_room", 0.47], 5: ["hospital_room", 0.9], 6: ["hayloft", 0.82], 7: ["hayloft", 0.38],
-  8: ["hospital_room", 0.86], 9: ["kiara_interior", 0.9], 10: ["hospital_room_2", 0.92], 11: ["hospital_room", 0.5], 12: ["hospital_room_2", 0.88], 13: ["hospital_room", 0.47], 14: ["music_hall_01", 0.0],
+  1: ["hospital_room", 0.2], 2: ["hospital_room_2", 0.9], 3: ["hospital_room", 0.3], 4: ["hospital_room", 0.47], 5: ["hospital_room", 0.9], 6: ["hayloft", 0.82], 7: ["hayloft", 0.38],
+  8: ["hospital_room", 0.2], 9: ["kiara_interior", 0.9], 10: ["hospital_room_2", 0.92], 11: ["hospital_room", 0.5], 12: ["hospital_room_2", 0.88], 13: ["hospital_room", 0.47], 14: ["music_hall_01", 0.0],
 };
 type Card = { key: string; draw: (p: Pen) => void; at: V3; scale?: number; mirror?: boolean; roll?: number };
 type FxCard = { key: string; cw: number; ch: number; draw: (p: Pen) => void; at: V3; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean;
