@@ -75,7 +75,7 @@ export class GWorld {
     const wallW = lam("gm_wallW", () => ({ map: wallTex("#f4efe4", "#7fbfb0") })), wallL = lam("gm_wallL", () => ({ map: wallTex("#eef3f6", "#8fa9d6") }));
     box(wallW, -12, 0, -5.1, -0.6, 3.4, -4.95, 2); box(wallL, -0.6, 0, -5.1, 14, 3.4, -4.95, 2);
     box(wallW, -12.15, 0, -5, -12, 3.4, 5, 2); box(wallL, 14, 0, -5, 14.15, 3.4, 5, 2);
-    box(lam("gm_ceil", () => ({ color: "#f6f3ec" })), -12, 3.4, -5, 14, 3.5, 5);
+    { const cm = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), lam("gm_ceilP", () => ({ color: "#f6f3ec", side: THREE.DoubleSide }))); cm.rotation.x = Math.PI / 2; cm.position.set(1, 3.4, 0); R.add(cm); }
     for (let x = -10; x <= 12; x += 3.2) for (const z of [-2.8, 1.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ color: "#fffbef" })); m.rotation.x = Math.PI / 2; m.position.set(x, 3.39, z); m.layers.set(NOINK); R.add(m); }
     box(lam("gm_skirt", () => ({ color: "#5f9e8f" })), -12, 0, -4.97, 14, 0.14, -4.93);
     // windows along the back wall: warm late-afternoon light outside
@@ -99,7 +99,7 @@ export class GWorld {
       b.add(new THREE.CylinderGeometry(0.012, 0.012, 1.8, 6).translate(x - 0.72, 0.9, -4.2), metal); b.add(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 12).translate(x - 0.72, 0.02, -4.2), metal);
       box(lam("gm_iv", () => ({ color: "#d6ecf7" })), x - 0.82, 1.55, -4.24, x - 0.62, 1.8, -4.16);
       // curtain between beds (pastel, folded)
-      if (i < 3) { const cx = x + 1.25; for (let k = 0; k < 6; k++) box(lam("gm_curt", () => ({ color: "#bfe0da" })), cx - 0.03 + (k % 2) * 0.04, 0.35, -4.85 + k * 0.32, cx + 0.02 + (k % 2) * 0.04, 2.6, -4.55 + k * 0.32); }
+      if (i < 3) { const cx = x + 1.25; for (let k = 0; k < 2; k++) box(lam("gm_curt", () => ({ color: "#bfe0da" })), cx - 0.03 + (k % 2) * 0.04, 0.35, -4.85 + k * 0.32, cx + 0.02 + (k % 2) * 0.04, 2.6, -4.55 + k * 0.32); }
     });
     b.add(new THREE.CylinderGeometry(0.015, 0.015, 11, 6).rotateZ(Math.PI / 2).translate(-6.6, 2.62, -2.9), metal);
     plane("gm_stressP", stressPosterTex(), 0.75, 1.0, -11.0, 1.95, -4.92); plane("gm_stressP2", stressPosterTex(), 0.6, 0.8, -1.6, 1.9, -4.92);
@@ -152,7 +152,7 @@ export class GWorld {
       box(lam("gm_kfloorM", () => ({ map: kitchenFloorTex() })), X - 4, -0.02, -3, X + 4, 0, 3, 1.2);
       const kw = lam("gm_kwall", () => ({ map: wallTex("#fff1d6", "#e2a14a") }));
       box(kw, X - 4, 0, -3.15, X + 4, 3.0, -3, 2); box(kw, X - 4.15, 0, -3, X - 4, 3.0, 3, 2); box(kw, X + 4, 0, -3, X + 4.15, 3.0, 3, 2);
-      box(lam("gm_kceil", () => ({ color: "#fbf6ec" })), X - 4, 3.0, -3, X + 4, 3.1, 3);
+      { const cm = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), lam("gm_kceilP", () => ({ color: "#fbf6ec", side: THREE.DoubleSide }))); cm.rotation.x = Math.PI / 2; cm.position.set(X, 3.0, 0); R.add(cm); }
       const kcab = lam("gm_kcab", () => ({ color: "#7fb3d5" }));
       box(kcab, X - 3.9, 0, -3, X + 1.0, 0.9, -2.4); box(lam("gm_ktop", () => ({ color: "#f2efe6" })), X - 3.95, 0.9, -3.02, X + 1.05, 0.96, -2.35);
       box(kcab, X - 3.9, 1.6, -3, X + 1.0, 2.4, -2.65);
@@ -240,9 +240,9 @@ export class GWorld {
       fxc.push({ key: "sp" + key, cw: 512, ch: 256, draw: (pp) => drawSpeech(pp, s2, ml > 14 ? 40 : 54), at: [0, 0, 0], w: 1, h: 1, hud: { sx: 0.04, sy: 0.58 - 0.3 * hudN++, fw: 0.86 } });
     };
     /** a big screen-locked illustration (512x512), centred a bit above the middle */
-    const card = (key: string, draw: (p: Pen) => void, t0: number, t1 = 1e9, fw = 0.72, sy = 0.12) => {
+    const card = (key: string, draw: (p: Pen) => void, t0: number, t1 = 1e9, fw = 0.72, sy = 0.12, sx = 0) => {
       if (t < t0 || t > t1) return; const u = clamp01((t - t0) * 5);
-      fxc.push({ key: "cd" + key, cw: 512, ch: 512, draw, at: [0, 0, 0], w: 1, h: 1, rot: 0, hud: { sx: 0, sy, fw: fw * (0.6 + 0.4 * u) } });
+      fxc.push({ key: "cd" + key, cw: 512, ch: 512, draw, at: [0, 0, 0], w: 1, h: 1, rot: 0, hud: { sx, sy, fw: fw * (0.6 + 0.4 * u) } });
     };
     const sparkle = (p: V3, size: number, t0: number) => { const u = (t - t0) * 2; if (u < 0 || u > 1.4) return; fxc.push({ key: "spk", cw: 128, ch: 128, draw: drawSparkle, at: p, w: size * (0.5 + 0.5 * Math.min(1, u * 3)), h: size * (0.5 + 0.5 * Math.min(1, u * 3)), rot: u * 2 }); };
     const burst = (p: V3, size: number, t0: number) => { const u = (t - t0) / 0.4; if (u > 0 && u < 1) fxc.push({ key: "burst" + q(u, 12), cw: 512, ch: 512, draw: (pp) => fxBurst(pp, u), at: p, w: size * (0.6 + u), h: size * (0.6 + u) }); };
@@ -271,22 +271,22 @@ export class GWorld {
       txt("worked", "IT WORKED.", "#ffffff", 0.05, at("worked"));
     } else if (id === 2) { // the ward: stress, spicy food, acid
       patients((i) => (i === 1 && t > at("spicy") ? "shock" : i === 2 && t > at("acid") ? "nervous" : "nervous"), (i) => (i === 1 ? { over: (p: Pen) => chili(p), overKey: "chili" } : {}));
-      person("doc1", DOC(0), -8.9, -1.6, "neutral", { seed: 40, over: DOC_O, overKey: "d", headTilt: Math.sin(t * 5) * 6 });
-      person("doc2", DOC(1), -4.0, -1.4, "neutral", { seed: 41, over: DOC_O, overKey: "d", headTilt: Math.sin(t * 5 + 1) * 6 });
+      person("doc1", DOC(0), -11.2, -1.0, "neutral", { seed: 40, over: DOC_O, overKey: "d", headTilt: Math.sin(t * 5) * 6 });
+      person("doc2", DOC(1), -1.7, -1.9, "neutral", { seed: 41, over: DOC_O, overKey: "d", headTilt: Math.sin(t * 5 + 1) * 6 });
       sweat([BED_X[0] + 0.25, 1.75, BED_Z + 0.1], T0); sweat([BED_X[3] + 0.25, 1.75, BED_Z + 0.1], T0 + 0.3);
       puff([BED_X[1] + 0.1, 1.85, BED_Z + 0.2], 0.5, at("spicy") + 0.1, "#ff8a5a");
       txt("stress", "STRESS", "#ffffff", -0.06, at("stress")); txt("spicy", "SPICY FOOD", "#ff7a4a", 0.04, at("spicy")); txt("acid", "ACID", "#9ad04a", -0.04, at("acid"));
     } else if (id === 3) { // Barry at the microscope; 100 patients; the corkscrew germ
       person("barry", BARRY, 3.3, -3.25, t > at("corkscrew") ? "shock" : "stern", { seed: 1, over: BARRY_O, overKey: "b", headTilt: -8, blink: t > at("corkscrew") ? false : undefined });
       txt("hund", "100 PATIENTS", "#ffffff", -0.05, at("hundred"));
-      const ph = q((t * 0.5) % 1, 24); card("scope" + ph, (p) => drawScope(p, ph), at("corkscrew") - 0.1, 1e9, 0.66, -0.05);
+      const ph = q((t * 0.5) % 1, 24); card("scope" + ph, (p) => drawScope(p, ph), at("corkscrew") - 0.1, 1e9, 0.5, -0.1, 0.36);
     } else if (id === 4) { // the mocker laughs
       person("boss", BOSS, BOSS_LAB[0], BOSS_LAB[2], "laugh", { seed: 2, over: BOSS_O, overKey: "x", headTilt: Math.sin(t * 14) * 5 });
       person("barry", BARRY, 3.4, -3.2, "neutral", { seed: 1, over: BARRY_O, overKey: "b" });
       speech("boss1", "\"Germs? In stomach acid?\nNothing can live in there.\"", at("germs2") - 0.15);
     } else if (id === 5) { // dishes: tossed after 2 days; his germ was just slow
-      person("tech", TECH, 6.5, -3.2, "neutral", { seed: 5, wave: t > at("two") - 0.3 && t < at("two") + 0.4 ? 0.6 : undefined });
-      person("barry", BARRY, 5.2, -3.0, t > at("slow") ? "grin" : "nervous", { seed: 1, over: BARRY_O, overKey: "b" });
+      person("tech", TECH, 7.6, -3.45, "neutral", { seed: 5, wave: t > at("two") - 0.3 && t < at("two") + 0.4 ? 0.6 : undefined });
+      person("barry", BARRY, 6.0, -2.7, t > at("slow") ? "grin" : "nervous", { seed: 1, over: BARRY_O, overKey: "b" });
       { const u = clamp01((t - at("two") + 0.1) / 0.6); if (u > 0 && u < 1) { this.dish.visible = true; this.dish.position.set(lerp(6.4, 7.0, u), 1.2 + Math.sin(u * Math.PI) * 0.5 - u * 0.6, lerp(-3.6, -3.25, u)); this.dish.rotation.set(u * 9, 0, u * 5); } }
       if (t > at("slow")) sparkle([6.3, 1.15, -4.1], 0.35, at("slow"));
       txt("noth", "NOTHING.", "#ffffff", 0.05, at("nothing2")); txt("2d", "2 DAYS", "#ff6a5a", -0.06, at("two")); txt("slow", "...JUST SLOW", "#b8f06a", 0.04, at("slow"));
