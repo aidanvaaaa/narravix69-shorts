@@ -59,9 +59,9 @@ const CAMS: Key[][] = [
   // 10 high wide in the ward: everyone stares and whispers
   glide(9, { pos: [-0.6, 3.05, 3.2], look: [-3.0, 0.9, -1.0], fov: 58 }, { pos: [-1.8, 3.0, 2.9], look: [-3.0, 0.9, -1.2], fov: 58 }),
   // 11 "You see": Barry at the whiteboard explaining the splinter (diagram pops on screen)
-  glide(10, { pos: [1.6, 1.1, 0.3], look: [0.0, 1.45, -4.6], fov: 54 }, { pos: [0.6, 1.15, -0.9], look: [0.0, 1.5, -4.7], fov: 52 }),
+  glide(10, { pos: [1.4, 1.05, 0.6], look: [-0.4, 1.15, -4.6], fov: 58 }, { pos: [0.7, 1.1, -0.2], look: [-0.4, 1.2, -4.7], fov: 56 }),
   // 12 healed: glide back down the ward, patients sitting up happy
-  glide(11, { pos: [-3.6, 1.25, -0.6], look: [-3.6, 0.95, BED_Z], fov: 56 }, { pos: [-10.2, 1.25, -0.6], look: [-9.6, 0.95, BED_Z], fov: 56 }),
+  glide(11, { pos: [-2.9, 1.4, -0.3], look: [-2.9, 1.25, BED_Z], fov: 56 }, { pos: [-10.4, 1.4, -0.3], look: [-10.4, 1.25, BED_Z], fov: 56 }),
   // 13 the boss stopped laughing: hard cut, dead still close-up (just a tiny creep)
   [K(S[12], cu(BOSS_LAB[0], BOSS_LAB[2], 0.2, 1.9, 40, -0.05), 0, true), K(S[12] + 0.02, cu(BOSS_LAB[0], BOSS_LAB[2], 0.2, 1.75, 40, -0.05), 2.0)],
   // 14 the prize: low wide glide up to the stage, spotlight, medal
