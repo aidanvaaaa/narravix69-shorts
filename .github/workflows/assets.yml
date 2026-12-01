@@ -15,6 +15,9 @@ on:
       models:
         description: "comma-separated Poly Haven model ids (fetch mode, glTF 1k)"
         default: ""
+      backdrops:
+        description: "comma-separated HDRI ids: full-res tonemapped JPG backdrop + 2k HDR for lighting (fetch mode)"
+        default: ""
 
 permissions:
   contents: write
@@ -47,6 +50,7 @@ jobs:
           TEX: ${{ inputs.textures }}
           HDR: ${{ inputs.hdris }}
           MOD: ${{ inputs.models }}
+          BDR: ${{ inputs.backdrops }}
         run: |
           python3 - <<'EOF'
           import json, os, urllib.request
@@ -81,10 +85,20 @@ jobs:
               for rel, inc in g.get("include",{}).items():
                   p=os.path.join(d, rel); os.makedirs(os.path.dirname(p), exist_ok=True); open(p,"wb").write(get(inc["url"]))
               log.append(f"model {a}")
+          @safe
+          def bdr(a):
+              f=json.loads(get(f"https://api.polyhaven.com/files/{a}"))
+              d=f"{root}/backdrop"; os.makedirs(d, exist_ok=True)
+              open(f"{d}/{a}.files.json","w").write(json.dumps({k:(list(v.keys()) if isinstance(v,dict) else v) for k,v in f.items()}))
+              tm=f.get("tonemapped")
+              if tm and tm.get("url"): open(f"{d}/{a}.jpg","wb").write(get(tm["url"])); log.append(f"backdrop jpg {a} {tm.get('size')}")
+              h=f["hdri"].get("2k",{}).get("hdr")
+              if h: open(f"{d}/{a}_2k.hdr","wb").write(get(h["url"])); log.append(f"backdrop hdr {a}")
           L=lambda k:[x.strip() for x in os.environ[k].split(",") if x.strip()]
           for a in L("TEX"): tex(a)
           for a in L("HDR"): hdr(a)
           for a in L("MOD"): mod(a)
+          for a in L("BDR"): bdr(a)
           open(f"{root}/LICENSE.txt","w").write("All assets in this folder are CC0 (public domain) from Poly Haven - https://polyhaven.com\n")
           print("\n".join(log)); open(f"{root}/fetch_log.txt","a").write("\n".join(log)+"\n")
           EOF
