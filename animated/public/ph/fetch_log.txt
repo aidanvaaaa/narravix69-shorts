@@ -261,3 +261,17 @@ hdri small_empty_room_2
 hdri small_empty_room_4
 hdri brown_photostudio_02
 hdri modern_evening_street
+backdrop jpg blinds 3675102
+backdrop hdr blinds
+backdrop jpg cinema_lobby 6368251
+backdrop hdr cinema_lobby
+backdrop jpg bank_vault 42112170
+backdrop hdr bank_vault
+backdrop jpg tv_studio 5534846
+backdrop hdr tv_studio
+backdrop jpg small_empty_room_2 33509360
+backdrop hdr small_empty_room_2
+backdrop jpg small_empty_room_4 31987034
+backdrop hdr small_empty_room_4
+backdrop jpg school_hall 45369236
+backdrop hdr school_hall
