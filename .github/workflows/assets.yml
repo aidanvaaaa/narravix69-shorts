@@ -54,7 +54,13 @@ jobs:
           def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read()
           root="animated/public/ph"; os.makedirs(root, exist_ok=True)
           log=[]
-          for a in [x.strip() for x in os.environ["TEX"].split(",") if x.strip()]:
+          def safe(fn):
+              def w(a):
+                  try: fn(a)
+                  except Exception as ex: log.append(f"FAIL {a} {ex}")
+              return w
+          @safe
+          def tex(a):
               f=json.loads(get(f"https://api.polyhaven.com/files/{a}"))
               os.makedirs(f"{root}/tex/{a}", exist_ok=True)
               for m, key in [("diff","Diffuse"),("nor","nor_gl"),("rough","Rough"),("arm","arm"),("ao","AO")]:
@@ -63,18 +69,24 @@ jobs:
                   e=e.get("1k",{}).get("jpg") or e.get("1k",{}).get("png")
                   if not e: continue
                   ext=e["url"].rsplit(".",1)[1]; open(f"{root}/tex/{a}/{m}.{ext}","wb").write(get(e["url"])); log.append(f"tex {a} {m}")
-          for a in [x.strip() for x in os.environ["HDR"].split(",") if x.strip()]:
+          @safe
+          def hdr(a):
               f=json.loads(get(f"https://api.polyhaven.com/files/{a}"))
               e=f["hdri"]["1k"]["hdr"]; os.makedirs(f"{root}/hdri", exist_ok=True); open(f"{root}/hdri/{a}.hdr","wb").write(get(e["url"])); log.append(f"hdri {a}")
-          for a in [x.strip() for x in os.environ["MOD"].split(",") if x.strip()]:
+          @safe
+          def mod(a):
               f=json.loads(get(f"https://api.polyhaven.com/files/{a}"))
               g=f["gltf"]["1k"]["gltf"]; d=f"{root}/models/{a}"; os.makedirs(d, exist_ok=True)
               open(f"{d}/{a}.gltf","wb").write(get(g["url"]))
               for rel, inc in g.get("include",{}).items():
                   p=os.path.join(d, rel); os.makedirs(os.path.dirname(p), exist_ok=True); open(p,"wb").write(get(inc["url"]))
               log.append(f"model {a}")
+          L=lambda k:[x.strip() for x in os.environ[k].split(",") if x.strip()]
+          for a in L("TEX"): tex(a)
+          for a in L("HDR"): hdr(a)
+          for a in L("MOD"): mod(a)
           open(f"{root}/LICENSE.txt","w").write("All assets in this folder are CC0 (public domain) from Poly Haven - https://polyhaven.com\n")
-          print("\n".join(log))
+          print("\n".join(log)); open(f"{root}/fetch_log.txt","a").write("\n".join(log)+"\n")
           EOF
           git config user.name narravix69-bot; git config user.email bot@users.noreply.github.com
           git add animated/public/ph && git commit -qm "Add CC0 assets from Poly Haven" && git push
