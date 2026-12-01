@@ -88,7 +88,8 @@ export class GWorld {
     R.add(this.hemi, this.sun, this.sun.target, this.fill);
 
     const r = (() => { let s = 11; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
-    const b = new Batch();
+    const b = new Batch(), bs = new Batch(); let B = b;
+    const S = () => { B = bs; RR = SHELL; }, H = () => { B = b; RR = R; };
     const box = (m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => B.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
     const plane = (key: string, map: THREE.Texture, w: number, h: number, x: number, y: number, z: number, ry = 0, unlit = true) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), unlit ? new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, transparent: false }) : lam(key, () => ({ map, side: THREE.DoubleSide })));
