@@ -231,7 +231,6 @@ export class GWorld {
       };
       const sway = Math.sin(t * 1.25 + opt.seed * 2.1) * 0.012 + (opt.lean ?? 0);
       cards.push({ key, draw, at: [x, (opt.y ?? 0) + (opt.hop ?? 0), z], mirror, scale: opt.scale, roll: sway });
-      if ((opt.y ?? 0) < 0.1) fxc.push({ key: "blob", cw: 128, ch: 128, draw: (p) => fxContact(p, "#6a6470"), at: [x, 0.012, z], w: 0.8, h: 0.5, flat: true });
     };
     // pop-up words / bubbles / illustration cards are locked to the screen (upper part), always fully visible
     let hudN = 0;
