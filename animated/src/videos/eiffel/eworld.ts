@@ -59,7 +59,7 @@ export class EWorld {
     { const [X] = LOBBY; P("ArmChair_01", X - 1.25, 0, -2.3, { h: 0.95, ry: 0.5 }); P("potted_plant_02", X + 1.3, 0, -2.4, { h: 1.4 }); P("side_table_01", X - 0.55, 0, -2.5, { h: 0.6 }); }
     // ---- the suite: the forging desk + the meeting table ----
     { const [X] = SUITE;
-      P("drawer_cabinet", X - 0.2, 0, -2.75, { h: 0.82, ry: 0 }); box(paper, X - 0.55, 0.82, -2.75, X - 0.2, 0.86, -2.5); box(paper, X - 0.1, 0.82, -2.7, X + 0.18, 0.84, -2.48);
+      P("drawer_cabinet", X + 2.4, 0, -2.75, { h: 0.82, ry: 0 }); box(paper, X + 2.05, 0.82, -2.75, X + 2.4, 0.86, -2.5); box(paper, X + 2.5, 0.82, -2.7, X + 2.78, 0.84, -2.48);
       P("dining_table", X, 0, -1.55, { h: 0.78, ry: Math.PI / 2 }); P("ArmChair_01", X, 0, -2.85, { h: 1.05, ry: 0 });
       P("Chandelier_01", X, 2.35, -1.55, { h: 0.9, shadow: false }); P("tea_set_01", X - 0.2, 0.78, -1.3, { h: 0.14, ry: 0.4 });
       for (const [x, z] of [[-0.3, -1.9], [0.25, -1.2], [-0.15, -0.9]] as [number, number][]) box(paper, X + x - 0.11, 0.78, z - 0.15, X + x + 0.11, 0.785, z + 0.15); }
@@ -168,21 +168,21 @@ export class EWorld {
       person("lus", LUSTIG, LOBBY[0], -1.6, "grin", { seed: 1, over: LO, overKey: "m", pose: t > at("lustig") ? { r: [1.6, -0.75], l: [1.3, 0.9, true] } : { r: [0.55, -0.55, true], l: [1.3, 0.9, true] }, headTilt: 5, hop: hop(at("lustig"), 0.04) });
     } else if (id === 4) { // reading the paper: the tower is rusting... costing Paris a fortune
       const idea = t > at("fortune");
-      person("lus", LUSTIG, LOBBY[0] - 0.1, -1.8, idea ? "grin" : t > at("rusting") ? "shock" : "stern", { seed: 1, over: (p) => { LO(p); paperTower(p); }, overKey: "mp", pose: { r: [0.7, 0.1], l: [0.7, 0.1] }, headTilt: idea ? 8 : 0, hop: hop(at("rusting"), 0.05) });
+      person("lus", LUSTIG, LOBBY[0] - 0.1, -1.8, idea ? "grin" : t > at("rusting") ? "shock" : "stern", { seed: 1, over: (p) => { LO(p); paperTower(p); }, overKey: "mp", pose: { r: [0.75, 0.5], l: [0.75, 0.5] }, headTilt: idea ? 8 : 0, hop: hop(at("rusting"), 0.05) });
       if (idea) sparkle([LOBBY[0] + 0.15, 1.95, -1.7], 0.3, at("fortune"));
     } else if (id === 5) { // fake letters (stamp! stamp!) ... then the fancy suite, arms wide
-      if (t < KW.rented - 0.1) person("lus", LUSTIG, SUITE[0] - 0.2, -3.15, "grin", { seed: 1, over: (p) => { LO(p); stamp(p); letters(p); }, overKey: "msl", pose: { r: mixP([1.0, 0.25], [1.0, 0.45], (Math.sin(t * 14) + 1) / 2), l: [0.6, 0.45] }, headTilt: Math.sin(t * 7) * 4 });
+      if (t < KW.rented - 0.1) person("lus", LUSTIG, SUITE[0] + 2.4, -3.15, "grin", { seed: 1, over: (p) => { LO(p); stamp(p); letters(p); }, overKey: "msl", pose: { r: mixP([1.0, 0.25], [1.0, 0.45], (Math.sin(t * 14) + 1) / 2), l: [0.6, 0.45] }, headTilt: Math.sin(t * 7) * 4 });
       else person("lus", LUSTIG, SUITE[0], -1.95, "laugh", { seed: 1, over: LO, overKey: "m", pose: HANDS_UP, hop: hop(KW.rented, 0.08), headTilt: Math.sin(t * 3) * 6 });
     } else if (id === 6 || id === 7) { // the secret meeting: Lustig at the head of the table, six dealers around it
       const qq = inQuote(), gasp = id === 7 && t > at("tell") - 0.1;
       person("lus", LUSTIG, SUITE[0], -2.5, qq ? (talking() ? "grin" : "smile") : "smile", { seed: 1, over: LO, overKey: "m", lean: id === 7 ? 0.05 : 0,
         pose: t > at("tell") - 0.2 ? { r: [0.15, -0.62, true], l: [0.9, 0.3] } : qq ? { r: mixP([1.2, -0.2], [1.1, 0.1], osc(6)), l: [0.9, 0.35] } : { r: [0.9, 0.35], l: [0.9, 0.35] }, headTilt: qq ? Math.sin(t * 4) * 5 : 3 });
-      const D: [number, number, number][] = [[-0.92, -2.0, 0], [-0.98, -1.3, 1], [-1.02, -0.6, 2], [0.92, -2.0, 3], [1.02, -0.35, 4]];
+      const D: [number, number, number][] = [[-0.92, -2.1, 0], [-0.98, -1.45, 1], [-1.02, -0.8, 2], [0.92, -2.1, 3], [0.97, -1.55, 4]];
       for (const [x, z, k] of D) person("dl" + k, CITIZEN(k + 1), SUITE[0] + x, z, gasp ? "shock" : id === 6 && t < at("secret") ? "neutral" : "nervous", { seed: 50 + k, pose: gasp ? HORROR : undefined, hop: gasp ? hop(at("tell") + k * 0.05, 0.06) : 0, headTilt: (hh(k) - 0.5) * 14 });
-      person("poi", POISSON, SUITE[0] + 0.98, -1.15, gasp ? "laugh" : "smile", { seed: 2, over: gasp ? sparkleEyes : undefined, overKey: gasp ? "se" : "", pose: gasp ? { l: [0.4, 0.62, true], r: [0.4, 0.66, true] } : undefined });
+      person("poi", POISSON, SUITE[0] + 1.0, -0.95, gasp ? "laugh" : "smile", { seed: 2, over: gasp ? sparkleEyes : undefined, overKey: gasp ? "se" : "", pose: gasp ? { l: [0.4, 0.62, true], r: [0.4, 0.66, true] } : undefined });
       if (id === 6) for (let k = 0; k < 2; k++) { const u = clamp01((t - T0 - k * 0.4) / 1.4); if (u < 1) person("arr" + k, CITIZEN(7 + k), lerp(SUITE[0] + 2.6, SUITE[0] + 1.4, u), -0.2 - k * 0.5, "neutral", { seed: 58 + k, side: true, mode: "march", mirror: true, phase: (t * 1.3) % 1 }); }
     } else if (id === 8) { // André Poisson wanted it badly
-      person("poi", POISSON, SUITE[0] + 0.98, -1.15, t > at("badly") ? "laugh" : "grin", { seed: 2, over: sparkleEyes, overKey: "se", pose: { l: mixP([0.35, 0.6, true], [0.45, 0.55, true], osc(14)), r: mixP([0.45, 0.55, true], [0.35, 0.6, true], osc(14)) }, hop: Math.max(0, Math.sin(t * 8)) * 0.03 });
+      person("poi", POISSON, SUITE[0] + 1.0, -0.95, t > at("badly") ? "laugh" : "grin", { seed: 2, over: sparkleEyes, overKey: "se", pose: { l: mixP([0.35, 0.6, true], [0.45, 0.55, true], osc(14)), r: mixP([0.45, 0.55, true], [0.35, 0.6, true], osc(14)) }, hop: Math.max(0, Math.sin(t * 8)) * 0.03 });
       sparkle([SUITE[0] + 1.2, 1.85, -1.05], 0.25, at("poisson"));
     } else if (id === 9) { // his wife wasn't buying it: "A secret government sale? In a hotel room? Sure."
       const qq = inQuote(), sure = t > at("sure") - 0.1;

@@ -13,7 +13,7 @@ export const monocle = (p: Pen) => { const g = p.g; g.save(); g.strokeStyle = "#
   g.fillStyle = "rgba(220,240,255,0.25)"; g.fill(); g.lineWidth = 3; g.beginPath(); g.moveTo(366, 310); g.quadraticCurveTo(390, 380, 360, 450); g.stroke(); g.restore(); };
 /** the morning paper with a sketch of the tower on the front */
 export const paperTower = (p: Pen) => {
-  const g = p.g, [x, y] = HANDS.r; g.save(); g.translate(x - 70, y - 120); g.rotate(-0.06); g.fillStyle = "#f2ecd8"; g.strokeStyle = INK; g.lineWidth = 5; g.fillRect(-90, -100, 180, 210); g.strokeRect(-90, -100, 180, 210);
+  const g = p.g, [x, y] = HANDS.r; g.save(); g.translate(x - 60, y - 30); g.rotate(-0.06); g.fillStyle = "#f2ecd8"; g.strokeStyle = INK; g.lineWidth = 5; g.fillRect(-90, -100, 180, 210); g.strokeRect(-90, -100, 180, 210);
   g.fillStyle = INK; g.font = "900 24px Georgia, serif"; g.textAlign = "center"; g.fillText("LE MATIN", 0, -72);
   g.strokeStyle = "#5a4a3a"; g.lineWidth = 4; g.beginPath(); g.moveTo(-34, 60); g.lineTo(0, -50); g.lineTo(34, 60); g.moveTo(-24, 30); g.lineTo(24, 30); g.moveTo(-14, 0); g.lineTo(14, 0); g.stroke();
   g.fillStyle = "#8a8070"; for (let k = 0; k < 4; k++) g.fillRect(-80, 70 + k * 9, 160, 4); g.restore();

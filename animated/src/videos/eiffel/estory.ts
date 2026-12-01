@@ -54,7 +54,7 @@ const CAMS: Key[][] = [
   // 4 reading the paper: the tower is rusting, costing a fortune
   glide(3, cam(LOBBY, [0.8, 1.3, 0.6], [-0.1, 1.4, -1.8], 52), cam(LOBBY, [0.45, 1.3, 0.0], [-0.1, 1.45, -1.8], 46, 0.03)),
   // 5 fake letters (stamping at the desk)... then the fancy suite, arms wide
-  glide2(4, cam(SUITE, [0.9, 1.25, -0.6], [-0.2, 1.0, -2.6], 48), cam(SUITE, [0.7, 1.2, -1.0], [-0.2, 1.0, -2.6], 46, 0.03), KW.rented - 0.1,
+  glide2(4, cam(SUITE, [3.5, 1.25, -0.6], [2.4, 1.0, -2.6], 48), cam(SUITE, [3.3, 1.2, -1.0], [2.4, 1.0, -2.6], 46, 0.03), KW.rented - 0.1,
     cam(SUITE, [0.6, 1.0, 1.6], [0, 1.6, -2.0], 62, -0.03), cam(SUITE, [0.3, 1.05, 1.0], [0, 1.6, -2.0], 60, 0.02)),
   // 6 six scrap dealers to a secret meeting (around the table)
   glide(5, cam(SUITE, [1.8, 1.6, 1.4], [0, 1.0, -1.6], 58), cam(SUITE, [1.3, 1.55, 0.9], [0, 1.0, -1.6], 56, 0.02)),
@@ -62,7 +62,7 @@ const CAMS: Key[][] = [
   glide2(6, cam(SUITE, [0.3, 1.3, -0.6], [-0.05, 1.5, -2.55], 44, 0.03), cam(SUITE, [0.2, 1.32, -0.9], [-0.05, 1.5, -2.55], 42, 0.04), KW.tell - 0.1,
     cam(SUITE, [-0.2, 1.45, -2.2], [0, 1.2, 0.0], 56, -0.02), cam(SUITE, [-0.2, 1.42, -1.9], [0, 1.2, 0.0], 54, -0.03)),
   // 8 André Poisson wanted it badly
-  glide(7, cam(SUITE, [1.3, 1.3, 0.2], [0.95, 1.45, -0.95], 42, -0.03), cam(SUITE, [1.25, 1.33, -0.05], [0.95, 1.47, -0.95], 38, -0.05)),
+  glide(7, cam(SUITE, [1.35, 1.3, 0.45], [1.0, 1.45, -0.95], 42, -0.03), cam(SUITE, [1.3, 1.33, 0.2], [1.0, 1.47, -0.95], 38, -0.05)),
   // 9 his wife wasn't buying it (lip-synced, arms crossed)
   glide(8, cam(HOME, [0.4, 1.25, 0.6], [-0.2, 1.45, -1.6], 48, 0.02), cam(HOME, [0.25, 1.3, 0.2], [-0.25, 1.48, -1.6], 44, 0.04)),
   // 10 so Lustig did something genius (smirk close-up)
@@ -75,7 +75,7 @@ const CAMS: Key[][] = [
   // 13 so the bribe made it look real (envelope changes hands)
   glide(12, cam(HALL, [0.2, 1.2, 0.6], [0.0, 1.3, -1.9], 48), cam(HALL, [0.1, 1.22, 0.25], [0.0, 1.32, -1.9], 46, 0.02)),
   // 14 Poisson paid for the tower, paid the bribe
-  glide(13, cam(SUITE, [0.9, 1.25, 0.9], [0, 1.25, -1.5], 50), cam(SUITE, [0.6, 1.25, 0.5], [0, 1.28, -1.5], 48, -0.02)),
+  glide(13, cam(SUITE, [0.8, 1.3, 1.9], [0, 1.25, -1.2], 50), cam(SUITE, [0.55, 1.3, 1.45], [0, 1.28, -1.2], 48, -0.02)),
   // 15 ...and Lustig was on a train to Vienna with a suitcase full of cash
   glide(14, cam(STATION, [0.9, 1.15, 1.4], [-0.3, 1.2, -2.0], 54, 0.03), cam(STATION, [0.4, 1.15, 0.9], [-0.6, 1.25, -2.0], 52, 0.05)),
   // 16 Poisson, so embarrassed he never told the police
