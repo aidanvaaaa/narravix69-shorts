@@ -3,6 +3,9 @@ name: Voice samples
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   voices:
     runs-on: ubuntu-latest
@@ -30,3 +33,9 @@ jobs:
           name: voice-samples
           path: out/voices/*.mp3
           retention-days: 7
+      - name: Save samples to a branch (outputs/<run id>)
+        run: |
+          mkdir -p /tmp/o && cp out/voices/*.mp3 /tmp/o/
+          cd /tmp/o && git init -q && git checkout -q -b x && git add -A
+          git -c user.name=narravix69-bot -c user.email=bot@users.noreply.github.com commit -qm "voices ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x:refs/heads/outputs/${{ github.run_id }}
