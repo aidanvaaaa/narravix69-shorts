@@ -90,8 +90,9 @@ export class GWorld {
     const WARD_LO = "#a6dccb", WARD_UP = "#8fd1bd", LAB_LO = "#b3cdf2", LAB_UP = "#95b7ee";
     wallSet(WARD_LO, WARD_UP, -12, -5.05, -0.6, -4.95); wallSet(LAB_LO, LAB_UP, -0.6, -5.05, 14, -4.95);
     wallSet(WARD_LO, WARD_UP, -12.1, -5, -12.0, 5); wallSet(LAB_LO, LAB_UP, 14.0, -5, 14.1, 5);
-    { const ct = A.tex.white_plaster_02?.diff.clone(); if (ct) { ct.needsUpdate = true; ct.repeat.set(13, 5); }
-      const cm = new THREE.Mesh(new THREE.PlaneGeometry(26.2, 10), new THREE.MeshBasicMaterial({ color: "#f3dcc0", map: ct ?? null, side: THREE.DoubleSide })); cm.rotation.x = Math.PI / 2; cm.position.set(1, 3.4, 0); R.add(cm); }
+    { const ct = ctex("gm_ceilT", 256, 256, (g) => { g.fillStyle = "#fbf4e8"; g.fillRect(0, 0, 256, 256); for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(150,130,110,${0.05 + Math.random() * 0.06})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } g.strokeStyle = "#d9cbb6"; g.lineWidth = 6; g.strokeRect(0, 0, 256, 256); }).clone();
+      ct.needsUpdate = true; ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(21, 8);
+      const cm = new THREE.Mesh(new THREE.PlaneGeometry(26.2, 10), new THREE.MeshBasicMaterial({ color: "#fff2df", map: ct, side: THREE.DoubleSide })); cm.rotation.x = Math.PI / 2; cm.position.set(1, 3.4, 0); R.add(cm); }
     for (let x = -10; x <= 12; x += 3.2) for (const z of [-2.8, 1.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ color: "#fffbef" })); m.rotation.x = Math.PI / 2; m.position.set(x, 3.39, z); m.layers.set(NOINK); R.add(m); }
     
     // windows along the back wall: warm late-afternoon light outside
@@ -431,7 +432,6 @@ export class GWorld {
         pose: big ? HANDS_UP : { r: [1.6, -0.65 + 0.06 * osc(4)] } });
       person("pres", PRESENTER, STAGE[0] + 1.6, STAGE[2] - 0.2, "grin", { seed: 7, y: STAGE[1], pose: clap(7) });
       person("boss", BOSS, STAGE[0] - 3.0, 2.0, "nervous", { seed: 2, mode: "sit", y: 0.42, over: BOSS_O, overKey: "x", pose: clap(2, 4) } as PO);
-      burst([STAGE[0], 2.6, STAGE[2] + 0.3], 1.3, at("drinking"));
       // the packed audience: everyone dressed up, clapping and cheering (12 looks x 3 clap phases share their textures)
       const lt = light2D(false), SK = ["#f2c9a6", "#c99067", "#e8bf9c", "#8d5a3b", "#f0c8a0", "#d6a47e"], HR = ["#2a2a2a", "#b5762e", "#6b4423", "#d9c27a", "#3a2418", "#9a9a9a"];
       const GOWN = ["#c8322e", "#e8c35a", "#3b5bd8", "#e87ab0", "#7b5ac9", "#2f9a7a"], SUIT = ["#1f2230", "#2a2a3a", "#33264a", "#1c2a44"];
