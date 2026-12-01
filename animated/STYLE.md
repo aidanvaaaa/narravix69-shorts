@@ -30,10 +30,18 @@ Always use our own original story ideas and characters, never his stories or cha
   - smug smile or wink for the final reveal
 - Props in hands: mugs, bats, flashlights, keys, cash, phones.
 
-## Sets and detail
-- Real everyday places, fully furnished: stores, kitchens, living rooms, bedrooms, offices, break rooms, parking lots, houses at night.
-- Lots of small detail: wall posters, framed pictures, calendars, clocks; signs ("NO RECEIPT NO RETURN", "STAFF ONLY"); plants, shelves full of products, clutter on counters, pets.
-- Lighting: a warm low sun against cool purple-blue shadows; shadows never black; green never the main colour.
+## Sets and detail (studied from real Ricks frames, Dec 2026)
+- The WOW comes from the worlds: believable, game-engine-looking places (prison cell with tiled walls and bars, gold mine,
+  grassy field with a fence and road, space station, theatre). Never flat toy colours on bare boxes.
+- Every surface gets a real photo texture with a normal map (CC0 Poly Haven, `public/ph`, fetch more with the
+  `assets.yml` workflow: `mode=list` for the catalogue, `mode=fetch` with ids). Use `surf()` and `prop()` in
+  `src/videos/germs/gassets.ts`: textures are tinted, props are real 3D models re-lit with our two-tone light.
+- Fill rooms with real props (microscopes, shelves, stoves, plants, clocks, wheelchairs, crates, chairs) so every
+  frame looks lived-in, but keep the area right behind faces calm.
+- Crowds are many bean-head characters with varied outfits (never silhouettes); a few shared textures keep it fast.
+- Characters stay the 2D bean-heads: big faces close to the lens, the speaker's face always fully visible, framed
+  chest-up for reactions and laughs.
+- Light: warm low sun, cool purple-blue shade, sun must actually reach the set (check walls don't shadow the room).
 
 ## Effects and text
 - Pop-up words in-scene: big bold words ("47 TIMES", "NOTHING.", "THE OWNER", "cricket").
