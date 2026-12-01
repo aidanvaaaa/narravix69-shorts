@@ -92,7 +92,7 @@ const CAMS: Key[][] = [
   // 23 hero low angle: he was the owner (Kyle + Brenda shocked in front)
   [K(S[22], { pos: [0.55, 0.55, 2.7], look: [-0.05, 1.55, 0.6], fov: 60, roll: -0.06 })],
   // 24 47 weeks: over Kyle's shoulder, the same lamp slides back and forth
-  [K(S[23], { pos: [0.35, 1.62, -2.25], look: [-0.2, 1.2, 0.9], fov: 46 })],
+  [K(S[23], { pos: [0.35, 1.62, -2.25], look: [-0.35, 1.2, 0.6], fov: 46 })],
   // 25 Dana got promoted (confetti)
   [K(S[24], { pos: [0.1, 1.5, 0.9], look: [0.1, 1.35, -0.95], fov: 46, roll: 0.05 })],
   // 26 Kyle & Brenda on lamp duty in the parking lot

@@ -537,7 +537,7 @@ export class LWorld {
       const off = ((t - T0) * 3.2) % 1;
       person("man", LAMP_MAN, CUSTOMER[0] - 0.15, CUSTOMER[2], wk % 2 ? "neutral" : "smile", { seed: 3, over: MAN_O, overKey: "m", wave: off < 0.5 ? 0.3 : undefined });
       person("kyle", KYLE, 0.5, -1.3, wk > 30 ? "stern" : "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
-      lampAt([LAMP_ON[0] + 0.3 * Math.sin(off * Math.PI), 0.95, LAMP_ON[2]]);
+      lampAt([LAMP_ON[0] - 0.35 + 0.22 * Math.sin(off * Math.PI), 0.95, LAMP_ON[2]]);
       txt("wk" + wk, "WEEK " + wk, [0.2, 2.0, 0.15], 0.7, "#ffffff", 0.05);
     } else if (id === 25) { // promoted
       person("dana", DANA_BOSS, CASHIER[0], CASHIER[2], "smile", { seed: 14, over: (p) => { ponytail(p, DANA.hair!); nameTag(p, "MANAGER", "#f2c230"); }, overKey: "db" });
