@@ -26,7 +26,7 @@ class Cur:
 
 
 # scene starts (in story order) – each shot opens on this word
-SCENE_WORDS = [None, "every", "he", "sets", "and", "and", "no", "then", "the", "kyle", "brenda", "manager", "week",
+SCENE_WORDS = [None, "every", "he", "sets", "and", "and", "no", "then", "the", "kyle", "brenda", "and", "week",
                "a", "she", "nothing", "she", "looks", "says", "the", "the", "pulls", "he", "for", "dana", "kyle", "and"]
 c = Cur()
 scenes = [0.0]
@@ -36,7 +36,7 @@ for w in SCENE_WORDS[1:]:
 
 KW_ORDER = [("forty", "forty"), ("monday", "monday"), ("counter", "counter"), ("work", "work"), ("refund", "refund"),
             ("questions", "questions"), ("tuesday", "tuesday"), ("back", "back"), ("pool", "pool"), ("kyle", "kyle"),
-            ("crazy", "crazy"), ("brenda", "brenda"), ("love", "love"), ("manager", "manager"), ("eye", "eye"), ("jerry", "jerry"), ("alien", "alien"),
+            ("crazy", "crazy"), ("brenda", "brenda"), ("love", "love"), ("jerry", "jerry"), ("alien", "alien"),
             ("week", "week"), ("dana", "dana"), ("nobody", "nobody"), ("plugs", "plugs"), ("nothing", "nothing"),
             ("shade", "shade"), ("bulb", "bulb"), ("dead", "dead"), ("sir", "sir"), ("never", "never"),
             ("silent", "silent"), ("smiles", "smiles"), ("tag", "tag"), ("finally", "finally"), ("owner", "owner"),

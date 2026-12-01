@@ -179,7 +179,7 @@ add(kaching(), KW["back"] - 0.1, 0.55)               # he buys it back
 add(coins(), KW["pool"] - 0.05, 0.7)                 # betting pool
 add(boing(), KW["crazy"] - 0.05, 0.45)               # Kyle: crazy
 add(sparkle(), KW["love"] - 0.1, 0.5)                # Brenda: hearts
-add(gulp(), KW["eye"] - 0.1, 0.8)                    # manager sweats
+if "eye" in KW: add(gulp(), KW["eye"] - 0.1, 0.8)
 if "jerry" in KW:
     add(whoosh(0.3), KW["jerry"] - 0.15, 0.6)                # cut to Jerry
     def theremin(n=1.3):
@@ -292,7 +292,7 @@ for i, (w, a, b) in enumerate(merged):
     key = re.sub(r"[^a-z]", "", w.lower()) in KEY
     col = r"\c&H33E0FF&" if key else ""
     pop = r"{\fscx118\fscy118\t(0,90,\fscx100\fscy100)" + col + "}" if key else r"{\fscx108\fscy108\t(0,70,\fscx100\fscy100)}"
-    ass.append(f"Dialogue: 0,{ts(a)},{ts(end)},W,,0,0,0,,{pop}{word}")
+    ass.append(f"Dialogue: 0,{ts(a - 0.04)},{ts(end - 0.04)},W,,0,0,0,,{pop}{word}")
 ass.append(f"Dialogue: 0,{ts(0)},{ts(TOTAL + 0.5)},M,,0,0,0,,narravix69")
 open("/tmp/caps.ass", "w").write("\n".join(ass) + "\n")
 
