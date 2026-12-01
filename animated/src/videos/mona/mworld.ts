@@ -147,7 +147,7 @@ export class MWorld {
     // ---- the real room for this shot, oriented so the chosen part of the photo sits behind the action ----
     { const [bn, u0, tint] = SHOT_BD[id]; const c0 = camAt(s.a), ang = Math.atan2(c0.look[2] - c0.pos[2], c0.look[0] - c0.pos[0]);
       for (const [n, m] of Object.entries(this.bds)) { m.visible = n === bn; if (!m.visible) continue;
-        m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang; // (the grounded sphere mirrors the photo: u0 = column in the photo itself) (m.material as THREE.MeshBasicMaterial).color.set(tint ?? "#ffffff"); }
+        m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang; (m.material as THREE.MeshBasicMaterial).color.set(tint ?? "#ffffff"); }
       this.catcher.position.set(c0.pos[0], 0.003, c0.pos[2]); }
     // ---- light: warm key from the windows, soft cool shade (night closet = dim and blue) ----
     const night = id === 5;
