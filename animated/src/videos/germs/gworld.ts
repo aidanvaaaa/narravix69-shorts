@@ -181,13 +181,13 @@ export class GWorld {
     H();
     // ---- the pig pen (lab corner): straw, fence, trough, sign, 3 pigs ----
     { S(); box(surf(A, "dirt_floor", 0, "#f0d2a0"), PEN[0] - 1.7, 0, PEN[2] - 1.6, PEN[0] + 1.7, 0.012, PEN[2] + 1.6, 1.1); H();
-      { const s = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.4), lam("gm_strawM", () => ({ map: strawTex(), transparent: true, opacity: 0.85 }))); s.rotation.x = -Math.PI / 2; s.position.set(PEN[0] - 0.5, 0.016, PEN[2] - 0.6); RR.add(s); }
+      // (straw patch removed: the barn photo already has a straw floor)
       const fence = surf(A, "wood_planks_dirt", 0, "#ffe2c0");
       P("wooden_crate_01", PEN[0] + 1.15, 0.012, PEN[2] + 0.95, { h: 0.55, ry: 0.3 });
       for (let k = 0; k <= 8; k++) { const x = PEN[0] - 1.7 + k * 0.425; box(fence, x - 0.04, 0, PEN[2] + 1.55, x + 0.04, 0.85, PEN[2] + 1.63); }
       for (let k = 0; k <= 7; k++) { const z = PEN[2] - 1.6 + k * 0.45; box(fence, PEN[0] - 1.74, 0, z - 0.04, PEN[0] - 1.66, 0.85, z + 0.04); }
       for (const y of [0.35, 0.7]) { box(fence, PEN[0] - 1.7, y, PEN[2] + 1.56, PEN[0] + 1.7, y + 0.06, PEN[2] + 1.62); box(fence, PEN[0] - 1.73, y, PEN[2] - 1.6, PEN[0] - 1.67, y + 0.06, PEN[2] + 1.6); }
-      box(woodD, PEN[0] + 0.4, 0, PEN[2] - 1.4, PEN[0] + 1.4, 0.25, PEN[2] - 1.1); box(lam("gm_slop", () => ({ color: "#9a7a3a" })), PEN[0] + 0.45, 0.2, PEN[2] - 1.36, PEN[0] + 1.35, 0.24, PEN[2] - 1.14);
+      // (trough removed)
       plane("gm_pigS", pigSignTex(), 0.8, 0.4, PEN[0] - 1.1, 0.58, PEN[2] + 1.66);
       for (let k = 0; k < 3; k++) { const pg = makePig(k); pg.position.set(PEN[0] - 0.8 + k * 0.85, 0, PEN[2] - 0.3 + (k % 2) * 0.6); pg.rotation.y = [0.6, -0.4, 2.4][k]; RR.add(pg); this.pigs.push(pg); } }
     // the dish that gets tossed + the slow dish that finally glows
