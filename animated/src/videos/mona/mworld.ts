@@ -53,7 +53,7 @@ export class MWorld {
     const b = new Batch();
     const box = (m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
     const P = (n: Parameters<typeof prop>[1], x: number, y: number, z: number, o: Parameters<typeof prop>[5] = {}) => { const g = prop(A, n, x, y, z, o); R.add(g); return g; };
-    const gold = surf(A, "dark_paneled_wood", 0, "#ffd36a", { nor: 1.4 }), goldD = surf(A, "dark_paneled_wood", 0, "#c8902a", { nor: 1.4 }), metal = lam("mn_metal", () => ({ color: "#8a8e96" }));
+    const gold = surf(A, "laminate_floor_02", 0, "#ffc94a", { nor: 1.6 }), goldD = surf(A, "laminate_floor_02", 0, "#d99a2a", { nor: 1.6 }), metal = lam("mn_metal", () => ({ color: "#8a8e96" }));
     const leather = surf(A, "velour_velvet", 0, "#7a4a2a", { nor: 0.5 }), wood = surf(A, "dark_paneled_wood", 0, "#c9a07a");
     /** a framed painting (canvas + gilded frame), facing +z, centred at x,y on a wall at z */
     const framed = (parent: THREE.Object3D, tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, fw = 0.09) => {
@@ -147,7 +147,7 @@ export class MWorld {
     // ---- the real room for this shot, oriented so the chosen part of the photo sits behind the action ----
     { const [bn, u0, tint] = SHOT_BD[id]; const c0 = camAt(s.a), ang = Math.atan2(c0.look[2] - c0.pos[2], c0.look[0] - c0.pos[0]);
       for (const [n, m] of Object.entries(this.bds)) { m.visible = n === bn; if (!m.visible) continue;
-        m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * u0 - Math.PI - ang; (m.material as THREE.MeshBasicMaterial).color.set(tint ?? "#ffffff"); }
+        m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang; // (the grounded sphere mirrors the photo: u0 = column in the photo itself) (m.material as THREE.MeshBasicMaterial).color.set(tint ?? "#ffffff"); }
       this.catcher.position.set(c0.pos[0], 0.003, c0.pos[2]); }
     // ---- light: warm key from the windows, soft cool shade (night closet = dim and blue) ----
     const night = id === 5;
@@ -180,7 +180,7 @@ export class MWorld {
       const sway = Math.sin(t * 1.25 + opt.seed * 2.1) * 0.012 + (opt.lean ?? 0);
       cards.push({ key, draw, at: [x, (opt.y ?? 0) + (opt.hop ?? 0), z], mirror, roll: sway });
     };
-    const backOfHead = (p: Pen, o: Outfit) => { const g = p.g; g.save(); g.fillStyle = o.hair ?? "#2a2a2a"; g.strokeStyle = "#1c1c22"; g.lineWidth = 10; g.beginPath(); g.arc(300, 309, 114, 0, 7); g.fill(); g.stroke();
+    const backOfHead = (p: Pen, o: Outfit) => { const g = p.g; g.save(); g.fillStyle = o.hair ?? ["#6b4423", "#3a2418", "#b5762e", "#2a2a2a"][Math.abs((o.jacket.charCodeAt(2) + o.jacket.charCodeAt(4)) % 4)]; g.strokeStyle = "#1c1c22"; g.lineWidth = 10; g.beginPath(); g.arc(300, 309, 114, 0, 7); g.fill(); g.stroke();
       g.fillStyle = "rgba(255,255,255,0.12)"; g.beginPath(); g.ellipse(265, 255, 50, 30, -0.5, 0, 7); g.fill(); g.restore(); };
     const sparkle = (p: V3, size: number, t0: number) => { const u = (t - t0) * 2; if (u < 0 || u > 1.4) return; fxc.push({ key: "spk", cw: 128, ch: 128, draw: drawSparkle, at: p, w: size * (0.5 + 0.5 * Math.min(1, u * 3)), h: size * (0.5 + 0.5 * Math.min(1, u * 3)), rot: u * 2 }); };
     const sweat = (p: V3, t0 = 0) => { if (t < t0) return; const u = ((t - t0) * 1.4) % 1; fxc.push({ key: "sweat", cw: 128, ch: 128, draw: drawSweat, at: [p[0], p[1] - u * 0.12, p[2]], w: 0.13, h: 0.13 }); };
@@ -302,7 +302,7 @@ export class MWorld {
       if (wr) sweat([G[0] - 0.73, 1.72, -2.35], at("wrong"));
     } else if (id === 20) { // today: a sea of phones and flashes in front of her
       const lt = light2D(false);
-      for (let row = 0; row < 4; row++) for (let k = 0; k < 7; k++) { const x = G[0] - 2.5 + k * 0.82 + (row % 2) * 0.41 + (hh(row * 5 + k, 9) - 0.5) * 0.25, z = -1.1 + row * 0.62;
+      for (let row = 0; row < 4; row++) for (let k = 0; k < 7; k++) { const x = G[0] - 2.5 + k * 0.82 + (row % 2) * 0.41 + (hh(row * 5 + k, 9) - 0.5) * 0.25, z = -1.3 + row * 0.55;
         if (Math.abs(x - G[0]) < 0.5 && row < 3) continue;
         const vv = (row * 7 + k) % 12, o = TOURIST(vv), up = vv % 3 !== 2;
         cards.push({ key: `tour${vv}|${up ? 1 : 0}|${lt.toFixed(2)}`, draw: (pp: Pen) => { bodyFront(pp, o, { phase: 0, expr: "neutral", mode: "stand", blink: false, light: lt, seed: 120 + vv, headTilt: 0, facing: 0, pose: up ? { r: [1.2, -0.9], l: [0.3, 0.7, true] } : undefined }); backOfHead(pp, o); if (up) camPhone(pp); }, at: [x, 0, z], roll: 0 });
