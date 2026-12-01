@@ -12,7 +12,7 @@ import { NOINK } from "../bridge/ink";
 import { drawSparkle, drawSweat, drawHeart } from "../lamp/ltoon";
 import { Assets, surf, prop } from "../germs/gassets";
 import { FPS, KW, V3, at, shotAt, camAt, shakeAt, MOUTH, QUOTES, SHOT_BD, BD_CFG, STORM, TEAM, teamLead, teamDir, TOWN, HOSP, FIELD, TRAIL, HOUSE, ICE, SHORE, HILL, PARK, ease, clamp01, lerp } from "./tstory";
-import { BD_SPLIT, PLANE } from "./tstory";
+import { BD_SPLIT, PLANE, ROOM } from "./tstory";
 import { SEPPALA, MUSHER, SICKKID, DOCTOR, NEWSBOY, TOURIST, furHood, serumBox, newspaperBalto, camFlash, drawDog, drawShard, crackTex, DogCoat, TOGO_COAT, BALTO_COAT, COATS, BRONZE } from "./tparts";
 
 const L = LIGHTS.day;
@@ -38,6 +38,7 @@ export class TWorld {
   private sun: THREE.DirectionalLight; private hemi: THREE.HemisphereLight;
   private bds: Record<string, THREE.Mesh> = {}; private catcher: THREE.Mesh;
   private snow!: THREE.Points; private snowBase!: Float32Array; private blobs: THREE.Mesh[] = []; private sled!: THREE.Group; private gang!: THREE.Mesh;
+  private trails: THREE.Mesh[] = [];
   private slabs: { m: THREE.Mesh; x: number; z: number; dx: number; dz: number; r: number }[] = []; private crack!: THREE.Mesh; private glass!: THREE.Mesh; private bds2: THREE.Mesh[] = [];
   private v = new THREE.Vector3();
 
@@ -64,6 +65,13 @@ export class TWorld {
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       const st = ctex("togo_flake", 64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,0.6)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
       this.snow = new THREE.Points(g, new THREE.PointsMaterial({ map: st, size: 0.05, transparent: true, depthWrite: false, sizeAttenuation: true, fog: false, opacity: 0.9 })); this.snow.frustumCulled = false; this.snow.layers.set(NOINK); R.add(this.snow); }
+    // ---- tracks in the snow: runner lines + paw prints (team), small paw prints (puppy) ----
+    { const mk = (key: string, draw: (g: CanvasRenderingContext2D, r: () => number) => void) => { const tx = ctex(key, 256, 256, draw).clone(); tx.needsUpdate = true; tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, opacity: 0.85 })); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; m.visible = false; R.add(m); this.trails.push(m); };
+      const paw = (g: CanvasRenderingContext2D, x: number, y: number, s2: number) => { g.beginPath(); g.ellipse(x, y, 6 * s2, 7 * s2, 0, 0, 7); g.fill(); for (const [dx, dy] of [[-6, -9], [-2, -12], [2, -12], [6, -9]]) { g.beginPath(); g.arc(x + dx * s2, y + dy * s2, 2.4 * s2, 0, 7); g.fill(); } };
+      mk("togo_trackTeam", (g, r) => { g.clearRect(0, 0, 256, 256); g.fillStyle = "rgba(120,140,170,0.55)"; g.fillRect(0, 70, 256, 7); g.fillRect(0, 179, 256, 7);
+        g.fillStyle = "rgba(110,130,160,0.5)"; for (let k = 0; k < 26; k++) paw(g, r() * 256, 95 + r() * 66, 1.0); });
+      mk("togo_trackPup", (g) => { g.clearRect(0, 0, 256, 256); g.fillStyle = "rgba(110,130,160,0.6)"; for (let k = 0; k < 6; k++) { g.save(); g.translate(20 + k * 42, k % 2 ? 100 : 156); g.rotate(Math.PI / 2); paw(g, 0, 0, 1.3); g.restore(); } }); }
     // ---- soft blob shadows under the dogs ----
     for (let k = 0; k < 12; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.45), new THREE.MeshBasicMaterial({ map: SOFT_SHADOW(), transparent: true, depthWrite: false, opacity: 0.5 })); m.rotation.x = -Math.PI / 2; m.visible = false; m.renderOrder = 2; R.add(m); this.blobs.push(m); }
     // ---- the sled (basket, runners, handlebar, the serum crate) + the gangline ----
@@ -91,22 +99,38 @@ export class TWorld {
       add(boxGeo(V(1.4, 0.75, -0.08), V(1.48, 1.0, 0.08)), metal); add(boxGeo(V(1.48, 0.86, -0.85), V(1.52, 0.92, 0.85)), lam("tw_prop", () => ({ color: "#5a3a22" })));
       for (const z of [-0.5, 0.5]) { const w = add(new THREE.TorusGeometry(0.22, 0.07, 8, 16), metal); w.position.set(0.6, 0.22, z); add(new THREE.SphereGeometry(0.4, 12, 8).scale(1.2, 0.55, 1), snowC).position.set(0.6, 0.05, z); }
       const ice = lam("tw_icicle", () => ({ color: "#dff2ff" })); for (let k = 0; k < 14; k++) { const c = add(new THREE.ConeGeometry(0.03, 0.18 + hh(k) * 0.15, 6), ice); c.rotation.x = Math.PI; c.position.set(-0.55 + hh(k, 2) * 0.8, 1.5 - 0.1, -2.2 + k * 0.32); } }
-    // ---- the house: the window Togo jumps through ----
-    { const [X] = HOUSE, wx = X - 0.7, wy = 1.15, wz = -2.3;
-      box(wood2, wx - 0.55, wy - 0.6, wz - 0.06, wx + 0.55, wy - 0.5, wz + 0.06); box(wood2, wx - 0.55, wy + 0.5, wz - 0.06, wx + 0.55, wy + 0.6, wz + 0.06); box(wood2, wx - 0.55, wy - 0.6, wz - 0.06, wx - 0.45, wy + 0.6, wz + 0.06); box(wood2, wx + 0.45, wy - 0.6, wz - 0.06, wx + 0.55, wy + 0.6, wz + 0.06);
-      box(wood2, wx - 0.02, wy - 0.5, wz - 0.03, wx + 0.02, wy + 0.5, wz + 0.03); box(wood2, wx - 0.45, wy - 0.02, wz - 0.03, wx + 0.45, wy + 0.02, wz + 0.03);
-      this.glass = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.0), new THREE.MeshBasicMaterial({ color: "#dff2ff", transparent: true, opacity: 0.25, depthWrite: false })); this.glass.position.set(wx, wy, wz); R.add(this.glass);
-      const outside = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.0), new THREE.MeshBasicMaterial({ color: "#c8d8ec" })); outside.position.set(wx, wy, wz - 0.08); R.add(outside);
-      box(lam("tw_wall", () => ({ color: "#d9b46a" })), wx - 1.6, 0, wz - 0.12, wx - 0.55, 2.6, wz - 0.06); box(lam("tw_wall", () => ({ color: "#d9b46a" })), wx + 0.55, 0, wz - 0.12, wx + 1.6, 2.6, wz - 0.06);
-      box(lam("tw_wall", () => ({ color: "#d9b46a" })), wx - 0.55, 0, wz - 0.12, wx + 0.55, wy - 0.6, wz - 0.06); box(lam("tw_wall", () => ({ color: "#d9b46a" })), wx - 0.55, wy + 0.6, wz - 0.12, wx + 0.55, 2.6, wz - 0.06); }
+    // ---- the cabin (outside, in the snow): log wall, a window Togo bursts out of, snow on the roof ----
+    { const [X] = HOUSE, wx = X, wy = 1.1, wz = -2.4;
+      const logs = surf(A, "wood_planks_dirt", 0, "#9a6a42", { nor: 1.2 }), trim = surf(A, "laminate_floor_02", 0, "#7a4a2a"), snowM = lam("tw_snowcap2", () => ({ color: "#f6f8fb" }));
+      box(logs, wx - 2.4, 0, wz - 0.35, wx - 0.55, 2.7, wz, 0.9); box(logs, wx + 0.55, 0, wz - 0.35, wx + 2.4, 2.7, wz, 0.9);
+      box(logs, wx - 0.55, 0, wz - 0.35, wx + 0.55, wy - 0.6, wz, 0.9); box(logs, wx - 0.55, wy + 0.6, wz - 0.35, wx + 0.55, 2.7, wz, 0.9);
+      for (let k = 0; k < 11; k++) { const y = 0.12 + k * 0.245; const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 4.9, 10), logs); lg.rotation.z = Math.PI / 2; lg.position.set(wx, y, wz + 0.02); lg.castShadow = true;
+        if (y > wy - 0.62 && y < wy + 0.62) { const l1 = lg.clone(); l1.scale.y = 0.38; l1.position.x = wx - 1.48; R.add(l1); const l2 = lg.clone(); l2.scale.y = 0.38; l2.position.x = wx + 1.48; R.add(l2); } else R.add(lg); }
+      box(trim, wx - 0.62, wy - 0.68, wz - 0.05, wx + 0.62, wy - 0.56, wz + 0.2); box(trim, wx - 0.62, wy + 0.56, wz - 0.05, wx + 0.62, wy + 0.68, wz + 0.14); box(trim, wx - 0.62, wy - 0.6, wz - 0.05, wx - 0.52, wy + 0.6, wz + 0.14); box(trim, wx + 0.52, wy - 0.6, wz - 0.05, wx + 0.62, wy + 0.6, wz + 0.14);
+      box(trim, wx - 0.02, wy - 0.56, wz - 0.03, wx + 0.02, wy + 0.56, wz + 0.05); box(trim, wx - 0.52, wy - 0.02, wz - 0.03, wx + 0.52, wy + 0.02, wz + 0.05);
+      box(snowM, wx - 0.64, wy - 0.56, wz + 0.02, wx + 0.64, wy - 0.5, wz + 0.24);
+      this.glass = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 1.12), new THREE.MeshBasicMaterial({ color: "#cfe6f8", transparent: true, opacity: 0.35, depthWrite: false })); this.glass.position.set(wx, wy, wz + 0.01); R.add(this.glass);
+      const inside = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 1.12), new THREE.MeshBasicMaterial({ color: "#f2b860" })); inside.position.set(wx, wy, wz - 0.3); R.add(inside);   // warm lamplight inside
+      box(trim, wx - 2.6, 2.7, wz - 1.2, wx + 2.6, 2.82, wz + 0.5); box(snowM, wx - 2.65, 2.82, wz - 1.2, wx + 2.65, 3.02, wz + 0.55);
+      for (let k = 0; k < 9; k++) { const ic = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.16 + hh(k, 7) * 0.2, 6), lam("tw_icicle", () => ({ color: "#dff2ff" }))); ic.rotation.x = Math.PI; ic.position.set(wx - 2.3 + k * 0.58, 2.6, wz + 0.48); R.add(ic); }
+      for (const [x, sz] of [[-1.6, 0.55], [1.4, 0.7], [2.3, 0.5]] as [number, number][]) { const m = new THREE.Mesh(new THREE.SphereGeometry(sz, 14, 8).scale(1.6, 0.45, 1), snowM); m.position.set(wx + x, 0, wz + 0.3); R.add(m); }
+      P("wooden_crate_01", wx - 1.15, 0, wz + 0.45, { h: 0.5, ry: 0.4 }); }
+
     // ---- the frozen sea's crack (decal) ----
     { this.crack = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: crackTex(), transparent: true, depthWrite: false })); this.crack.rotation.x = -Math.PI / 2; this.crack.renderOrder = 3; this.crack.visible = false; R.add(this.crack); }
     // ---- the shore: black water under a sheet of ice slabs that will crack apart ----
-    { const [X] = SHORE; const water = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), lam("tw_water", () => ({ color: "#1c2a36" }))); water.rotation.x = -Math.PI / 2; water.position.set(X, 0.005, -17); R.add(water);
-      const iceMs = ["#e4eef8", "#d6e6f4", "#eef4fa", "#cfe0f0"].map((c, k) => lam("tw_ice" + k, () => ({ color: c })));
-      for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) { const x = X - 14 + i * 3.5, z = -4.2 - j * 3.5, w = 3.5, d = 3.5;
-        const g = new THREE.BoxGeometry(w * 1.002, 0.16, d * 1.002); const m = new THREE.Mesh(g, iceMs[(i * 3 + j * 5) % 4]); m.castShadow = true; m.position.set(x, 0.06, z); m.receiveShadow = true; R.add(m);
-        const cx = x - X, cz = z + 9; const n = Math.hypot(cx, cz) || 1; this.slabs.push({ m, x, z, dx: cx / n, dz: cz / n - 0.6, r: (hh(i, j) - 0.5) * 0.5 }); } }
+    { const [X] = SHORE; const water = new THREE.Mesh(new THREE.PlaneGeometry(44, 34), lam("tw_water", () => ({ color: "#0e2433" }))); water.rotation.x = -Math.PI / 2; water.position.set(X, 0.005, -17); R.add(water);
+      const snowTop = ctex("togo_snowtop", 256, 256, (g, r) => { g.fillStyle = "#f4f8fc"; g.fillRect(0, 0, 256, 256); for (let k = 0; k < 2200; k++) { g.fillStyle = `rgba(${r() < 0.5 ? "200,215,235" : "255,255,255"},${0.25 + r() * 0.4})`; g.fillRect(r() * 256, r() * 256, 2 + r() * 3, 2 + r() * 3); } });
+      snowTop.wrapS = snowTop.wrapT = THREE.RepeatWrapping;
+      const topM = lam("tw_floeTop", () => ({ map: snowTop })), sideM = lam("tw_floeSide", () => ({ color: "#7fb4d8" }));
+      const NI = 9, NJ = 7, cell = 3.0, node = (i: number, j: number): [number, number] => [X - 13 + i * cell + (i > 0 && i < NI ? (hh(i * 13 + j, 1) - 0.5) * 1.6 : 0), -3.6 - j * cell + (j > 0 ? (hh(i * 7 + j * 3, 2) - 0.5) * 1.6 : 0)];
+      for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) {
+        const q2 = [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)], cx = q2.reduce((a2, p2) => a2 + p2[0], 0) / 4, cz = q2.reduce((a2, p2) => a2 + p2[1], 0) / 4;
+        const sh = new THREE.Shape(q2.map(([x2, z2]) => new THREE.Vector2(x2 - cx, -(z2 - cz))));
+        const g = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.05, bevelSegments: 1 }); g.rotateX(-Math.PI / 2);
+        const uv = g.attributes.uv as THREE.BufferAttribute; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) / 2.5, uv.getY(k) / 2.5);
+        const m = new THREE.Mesh(g, [topM, sideM]); m.castShadow = true; m.receiveShadow = true; m.position.set(cx, -0.08, cz); R.add(m);
+        const dx = cx - X, dz = cz + 8; const n = Math.hypot(dx, dz) || 1; this.slabs.push({ m, x: cx, z: cz, dx: dx / n, dz: dz / n - 0.5, r: (hh(i, j) - 0.5) * 0.6 }); } }
     // ---- Central Park: Balto's statue (granite pedestal + plaque) ----
     { const [X] = PARK; box(surf(A, "marble_tiles", 0, "#9a9aa0", { nor: 0.8 }), X - 0.6, 0, -2.3, X + 0.6, 1.0, -1.7, 0.6); box(surf(A, "marble_tiles", 0, "#86868c", { nor: 0.8 }), X - 0.7, 0, -2.4, X + 0.7, 0.15, -1.6, 0.6);
       const pl = ctex("togo_plaque", 256, 96, (g) => { g.fillStyle = "#6a5a2a"; g.fillRect(0, 0, 256, 96); g.strokeStyle = "#d9b44a"; g.lineWidth = 6; g.strokeRect(6, 6, 244, 84); g.fillStyle = "#e8d080"; g.font = "900 46px Georgia, serif"; g.textAlign = "center"; g.fillText("BALTO", 128, 64); });
@@ -206,6 +230,7 @@ export class TWorld {
       for (let k = 0; k < 3; k++) for (const sd of [-1, 1]) { const off = 0.85 * (k + 1), x = p[0] - d[0] * off + sx * sd * 0.3, z = p[2] - d[2] * off + sz * sd * 0.3;
         dog("t" + k + sd, COATS[(k * 2 + (sd > 0 ? 1 : 0)) % COATS.length], x, z, { run, ph: (t * 2.6 + k * 0.23 + (sd > 0 ? 0.5 : 0)) % 1, mood: "brave", frost: opt.frost, dir: d }); }
       const sledC = [p[0] - d[0] * 3.25, 0, p[2] - d[2] * 3.25];
+      { const T2 = TEAM[id2]; const st: V3 = [T2.p0[0] - d[0] * 3.9, 0, T2.p0[2] - d[2] * 3.9]; const far: V3 = [st[0] - d[0] * 40, 0, st[2] - d[2] * 40]; trail(0, far, [p[0] - d[0] * 0.2, 0, p[2] - d[2] * 0.2], 1.0); }
       this.sled.visible = true; this.sled.position.set(sledC[0], 0, sledC[2]); this.sled.rotation.set(0, Math.atan2(d[0], d[2]), run ? Math.sin(t * 9) * 0.02 : 0);
       const front: V3 = [sledC[0] + d[0] * 0.55, 0.42, sledC[2] + d[2] * 0.55], tip: V3 = [p[0], 0.42, p[2]];
       this.gang.visible = true; const len = Math.hypot(tip[0] - front[0], tip[2] - front[2]); this.gang.position.set((front[0] + tip[0]) / 2, 0.42, (front[2] + tip[2]) / 2); this.gang.scale.set(1, len, 1); this.gang.rotation.set(Math.PI / 2, 0, 0); this.gang.rotation.set(0, 0, 0); this.gang.lookAt(tip[0], 0.42, tip[2]); this.gang.rotateX(Math.PI / 2);
@@ -213,7 +238,11 @@ export class TWorld {
       person(opt.mushKey ?? "sepp", opt.musher ?? SEPPALA, mx, mz, opt.seppExpr ?? "stern", { seed: 1, mirror: leftM, y: 0.04, over: opt.overM ?? ((pp) => furHood(pp, opt.frost ?? 0)), overKey: "fh" + q(opt.frost ?? 0, 2), pose: opt.seppPose ?? { l: [0.9, 0.55], r: [0.9, 0.55] }, lean: run ? 0.06 : 0, headTilt: run ? Math.sin(t * 9) * 3 : undefined });
     };
     this.sled.visible = false; this.gang.visible = false; this.crack.visible = false; this.glass.visible = true;
-    for (const sl of this.slabs) { sl.m.position.set(sl.x, 0.06, sl.z); sl.m.rotation.set(0, 0, 0); sl.m.visible = id === 13 || id === 14; }
+    for (const tr of this.trails) tr.visible = false;
+    const trail = (k: number, a: V3, b2: V3, w: number) => { const m = this.trails[k], len = Math.hypot(b2[0] - a[0], b2[2] - a[2]); if (len < 0.05) return;
+      m.visible = true; m.position.set((a[0] + b2[0]) / 2, 0.01, (a[2] + b2[2]) / 2); m.rotation.set(-Math.PI / 2, 0, -Math.atan2(b2[2] - a[2], b2[0] - a[0])); m.scale.set(len, w, 1);
+      (m.material as THREE.MeshBasicMaterial).map!.repeat.set(len / (w * 1.0), 1); };
+    for (const sl of this.slabs) { sl.m.position.set(sl.x, -0.08, sl.z); sl.m.rotation.set(0, 0, 0); sl.m.visible = id === 13 || id === 14; }
     const HOOD = (pp: Pen) => furHood(pp, 0);
 
     if (id === 1) { // HOOK: the team bursts out of the whiteout straight at us
@@ -224,7 +253,7 @@ export class TWorld {
       person("doc", DOCTOR, HOSP[0] + 0.62, -1.2, ok ? "laugh" : t > at("away") - 0.2 ? "pained" : "nervous", { seed: 60, over: ok ? serumBox : undefined, overKey: ok ? "sb" : "", pose: ok ? { r: [1.6, -0.75], l: [1.3, 0.9, true] } : { l: [0.4, 0.62, true], r: [0.35, -0.5, true] }, headTilt: !ok && t > at("away") - 0.2 ? Math.sin(t * 7) * 8 : 0 });
       if (ok) for (let k = 0; k < 3; k++) heart([HOSP[0] - 1.15 + k * 1.15, 1.75, -1.6], at("stopped") - 0.3 + k * 0.15);
     } else if (id === 3) { // flying was too risky in that cold
-      person("pilot", MUSHER(3), PLANE[0] + 0.75, -0.1, "pained", { seed: 61, pose: { l: [-0.35, 0.62, true], r: [-0.35, 0.66, true] }, headTilt: t > at("risky") ? Math.sin(t * 7) * 8 : 0, lean: Math.sin(t * 30) * 0.02, over: HOOD, overKey: "h" });
+      person("pilot", MUSHER(3), PLANE[0] + 1.25, 0.9, "pained", { seed: 61, pose: { l: [-0.35, 0.62, true], r: [-0.35, 0.66, true] }, headTilt: t > at("risky") ? Math.sin(t * 7) * 8 : 0, lean: Math.sin(t * 30) * 0.02, over: HOOD, overKey: "h" });
     } else if (id === 4) { // by dog sled: twenty teams, a relay
       team(4, { musher: MUSHER(2), mushKey: "m2", old: false, moodLead: "happy" });
       const handed = t > at("relay");
@@ -238,9 +267,9 @@ export class TWorld {
       dog("togo", TOGO_COAT, TRAIL[0] + 0.05, -1.45, { scale: 0.72, mood: "brave", old: true, hop: Math.max(0, Math.sin(t * 6)) * 0.03 });
     } else if (id === 7) { // a puppy so wild his owner gave him away
       const gave = t > at("gave") - 0.1;
-      person("sepp", SEPPALA, HOUSE[0] - 0.5, -1.8, gave ? "nervous" : "pained", { seed: 1, pose: gave ? { r: [1.3, 0.2], l: [1.3, 0.9, true] } : HORROR, headTilt: Math.sin(t * 5) * 6 });
-      person("nb", MUSHER(1), HOUSE[0] + 0.6, -1.9, gave ? "smile" : "neutral", { seed: 63, pose: gave ? { l: [0.9, 0.45], r: [0.9, 0.45] } : undefined });
-      const px = gave ? lerp(HOUSE[0] + 0.05, HOUSE[0] + 0.45, clamp01((t - at("gave")) / 0.4)) : HOUSE[0] + 0.05 + Math.sin(t * 5) * 0.35, hopY = Math.abs(Math.sin(t * 9)) * (gave ? 0.02 : 0.22);
+      person("sepp", SEPPALA, ROOM[0] - 0.5, -1.8, gave ? "nervous" : "pained", { seed: 1, pose: gave ? { r: [1.3, 0.2], l: [1.3, 0.9, true] } : HORROR, headTilt: Math.sin(t * 5) * 6 });
+      person("nb", MUSHER(1), ROOM[0] + 0.6, -1.9, gave ? "smile" : "neutral", { seed: 63, pose: gave ? { l: [0.9, 0.45], r: [0.9, 0.45] } : undefined });
+      const px = gave ? lerp(ROOM[0] + 0.05, ROOM[0] + 0.45, clamp01((t - at("gave")) / 0.4)) : ROOM[0] + 0.05 + Math.sin(t * 5) * 0.35, hopY = Math.abs(Math.sin(t * 9)) * (gave ? 0.02 : 0.22);
       dog("pup", TOGO_COAT, px, -1.3, { pup: true, scale: 0.55, mood: "happy", run: !gave, ph: (t * 3) % 1, faceLeft: Math.cos(t * 5) < 0, hop: hopY });
     } else if (id === 8) { // People laughed: "That dog? Pulling a sled?"
       const qq = inQuote();
@@ -248,17 +277,19 @@ export class TWorld {
       dog("pup", TOGO_COAT, TOWN[0] + 0.15, -1.15, { pup: true, scale: 0.55, mood: "sad" });
     } else if (id === 9) { // through the glass window... and miles back home
       if (t < KW.ran - 0.12) {
-        const u = clamp01((t - at("jumped") + 0.1) / 0.7), wx = HOUSE[0] - 0.7;
+        const u = clamp01((t - at("glass") + 0.12) / 0.8), wx = HOUSE[0];
         this.glass.visible = t < at("glass");
-        const x = lerp(HOUSE[0] + 0.5, wx - 0.1, u), z = lerp(-1.3, -3.2, u), y = Math.sin(u * Math.PI) * 1.1;
-        if (u < 0.85) dog("pup", TOGO_COAT, x, z, { pup: true, scale: 0.55, mood: "brave", run: true, ph: (t * 3) % 1, faceLeft: true, y });
-        if (t > at("glass")) for (let k = 0; k < 9; k++) { const v = t - at("glass"); fxc.push({ key: "shard", cw: 64, ch: 64, draw: drawShard, at: [wx + (hh(k) - 0.5) * 0.5 + (hh(k, 1) - 0.5) * v * 2.2, 1.15 + v * (1.2 - v * 4.5) * (0.5 + hh(k, 2)), -2.25 + v * 1.2 * hh(k, 3)], w: 0.12, h: 0.12, rot: v * 8 * (hh(k, 4) - 0.5) }); }
-      } else dog("pup", TOGO_COAT, lerp(TRAIL[0] + 1.6, TRAIL[0] - 2.2, clamp01((t - KW.ran) / 1.4)), -1.8, { pup: true, scale: 0.55, mood: "brave", run: true, ph: (t * 3.2) % 1, faceLeft: true });
+        const x = lerp(wx - 0.05, wx + 0.35, u), z = lerp(-2.55, -0.9, u), y = u < 0.08 ? 0.85 : 0.85 * (1 - u) + Math.sin(u * Math.PI) * 0.55, land = u >= 1;
+        if (t > at("jumped") - 0.3) dog("pup", TOGO_COAT, x, z, { pup: true, scale: 0.6, mood: "brave", run: u > 0, ph: (t * 3) % 1, faceLeft: false, y: land ? 0 : y });
+        if (land) trail(1, [wx + 0.35, 0, -0.9], [x + 0.01, 0, z], 0.35);
+        if (t > at("glass")) { const v = t - at("glass"); for (let k = 0; k < 14; k++) fxc.push({ key: "shard", cw: 64, ch: 64, draw: drawShard, at: [wx + (hh(k) - 0.5) * 0.8 + (hh(k, 1) - 0.5) * v * 2.4, 1.1 + (hh(k, 5) - 0.5) * 0.6 + v * (1.4 - v * 5) * (0.4 + hh(k, 2)), -2.3 + v * (1.8 + hh(k, 3) * 2.2)], w: 0.13, h: 0.13, rot: v * 9 * (hh(k, 4) - 0.5) }); }
+        if (t > at("glass") && t < at("glass") + 0.5) puff([wx, 1.0, -2.0], 0.9, at("glass"));
+      } else { const x = lerp(TRAIL[0] + 1.6, TRAIL[0] - 2.2, clamp01((t - KW.ran) / 1.4)); dog("pup", TOGO_COAT, x, -1.8, { pup: true, scale: 0.55, mood: "brave", run: true, ph: (t * 3.2) % 1, faceLeft: true }); trail(1, [TRAIL[0] + 3.5, 0, -1.8], [x + 0.15, 0, -1.8], 0.32); }
     } else if (id === 10) { // twelve years old, staring into a blizzard... wind chill 85 below
       team(10, { frost: 1, moodLead: "brave", seppExpr: t > at("wind") ? "pained" : "stern" });
     } else if (id === 11) { // straight across the frozen sea... if the ice broke, they were gone
       team(11, { frost: 0.7, moodLead: "brave" });
-      if (t > at("broke") - 0.1) { const p = teamLead(11, t); this.crack.visible = true; this.crack.position.set(p[0] + 0.6, 0.015, p[2] + 1.2); const g2 = clamp01((t - at("broke") + 0.1) / 0.5); this.crack.scale.set(1 + g2 * 3.5, 1 + g2 * 3.5, 1); (this.crack.material as THREE.MeshBasicMaterial).opacity = 0.9; }
+      if (t > at("broke") - 0.1) { const p = teamLead(11, at("broke") - 0.1); this.crack.visible = true; this.crack.position.set(p[0] + 0.3, 0.015, p[2] + 0.8); const g2 = clamp01((t - at("broke") + 0.1) / 0.5); this.crack.scale.set(1 + g2 * 3.5, 1 + g2 * 3.5, 1); (this.crack.material as THREE.MeshBasicMaterial).opacity = 0.9; }
     } else if (id === 12) { // the ice groaned / the wind screamed / Togo kept pulling
       team(12, { frost: 1, moodLead: "brave", seppExpr: t > KW.screamed - 0.2 && t < KW.pulling - 0.45 ? "shock" : "stern", seppPose: t > KW.screamed - 0.2 && t < KW.pulling - 0.45 ? { l: [0.4, -0.5, true], r: [0.9, 0.55] } : undefined });
       if (t < KW.screamed - 0.18) { this.crack.visible = true; this.crack.position.set(ICE[0] + 0.25, 0.015, -1.15); const g2 = clamp01((t - T0) / 0.9); this.crack.scale.set(0.4 + g2 * 2.4, 0.4 + g2 * 2.4, 1); }
@@ -267,7 +298,7 @@ export class TWorld {
       team(13, { frost: 0.4, run: !stopped, moodLead: stopped ? "happy" : "brave", seppExpr: stopped ? "laugh" : "stern", seppPose: stopped ? { l: [1.75, -0.8], r: [1.75, -0.8] } : undefined });
     } else if (id === 14) { // the ice they crossed cracks apart and drifts out to sea
       const cr = clamp01((t - at("cracked")) / 2.6), dr = cr * cr;
-      for (const sl of this.slabs) { sl.m.position.set(sl.x + sl.dx * dr * 4.5, 0.06 - dr * 0.06 * (1 + sl.r) + Math.sin(t * 2 + sl.r * 9) * 0.02 * dr, sl.z + sl.dz * dr * 5.5 - dr * 4.0); sl.m.rotation.set(sl.r * dr * 0.25 + Math.sin(t * 1.7 + sl.r * 7) * 0.03 * dr, sl.r * dr * 1.8, -sl.r * dr * 0.18); }
+      for (const sl of this.slabs) { sl.m.position.set(sl.x + sl.dx * dr * 4.5, -0.08 - dr * 0.06 * (1 + sl.r) + Math.sin(t * 2 + sl.r * 9) * 0.02 * dr, sl.z + sl.dz * dr * 5.5 - dr * 4.0); sl.m.rotation.set(sl.r * dr * 0.25 + Math.sin(t * 1.7 + sl.r * 7) * 0.03 * dr, sl.r * dr * 1.8, -sl.r * dr * 0.18); }
       const sh2 = t > at("cracked") - 0.1;
       person("sepp", SEPPALA, SHORE[0] - 0.22, 0.45, sh2 ? "shock" : "relief", { seed: 1, over: (pp) => furHood(pp, 0.3), overKey: "fh", pose: sh2 ? HORROR : { l: [1.3, 0.9, true], r: [1.3, 0.9, true] }, hop: hop(at("cracked"), 0.08) });
       dog("togo", TOGO_COAT, SHORE[0] + 0.5, 0.3, { mood: sh2 ? "alert" : "happy", old: true, frost: 0.3, faceLeft: true });
@@ -286,7 +317,11 @@ export class TWorld {
     } else if (id === 19) { // every musher knew the truth... the dog nobody wanted saved them all
       person("sepp", SEPPALA, HILL[0] - 0.35, -1.75, "smile_closed", { seed: 1, over: HOOD, overKey: "h", pose: { l: [1.3, 0.9, true], r: [1.25, 0.6] }, headTilt: 10 });
       person("mA", MUSHER(1), HILL[0] - 1.35, -2.6, "smile", { seed: 74, over: HOOD, overKey: "h", headTilt: Math.sin(t * 3) * 6 }); person("mB", MUSHER(3), HILL[0] + 1.3, -2.7, "smile", { seed: 75, over: HOOD, overKey: "h", headTilt: Math.sin(t * 3 + 1) * 6 });
-      dog("togo", TOGO_COAT, HILL[0] + 0.32, -1.62, { mood: t > at("saved") - 0.2 ? "happy" : "brave", old: true, faceLeft: true });
+      dog("togo", TOGO_COAT, HILL[0] + 0.32, -1.62, { mood: t > at("truth") ? "happy" : "brave", old: true, faceLeft: true, hop: t > at("truth") ? Math.max(0, Math.sin(t * 8)) * 0.03 : 0 });
+      if (t > at("truth") - 0.4) { const u = clamp01((t - at("truth") + 0.4) / 0.8);
+        person("k1", SICKKID(0), lerp(HILL[0] + 2.4, HILL[0] + 0.95, u), -1.5, "laugh", { seed: 51, side: u < 1, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 2) % 1, pose: u >= 1 ? { l: [1.1, 0.35], r: [0.6, 0.3] } : undefined, hop: u >= 1 ? Math.max(0, Math.sin(t * 7)) * 0.03 : 0 });
+        person("k2", SICKKID(2), lerp(HILL[0] + 2.8, HILL[0] + 1.35, u), -1.85, "grin", { seed: 52, side: u < 1, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 2 + 0.3) % 1, pose: u >= 1 ? { l: [1.2, 0.3], r: [0.5, 0.4] } : undefined });
+        for (let k = 0; k < 3; k++) heart([HILL[0] + 0.4 + k * 0.35, 1.15 + k * 0.1, -1.5], at("truth") + 0.4 + k * 0.25); }
       sparkle([HILL[0] + 0.45, 1.1, -1.5], 0.35, at("saved"));
     }
     for (let i = bi; i < this.blobs.length; i++) this.blobs[i].visible = false;
