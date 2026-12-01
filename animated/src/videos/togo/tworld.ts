@@ -319,8 +319,8 @@ export class TWorld {
       person("mA", MUSHER(1), HILL[0] - 1.35, -2.6, "smile", { seed: 74, over: HOOD, overKey: "h", headTilt: Math.sin(t * 3) * 6 }); person("mB", MUSHER(3), HILL[0] + 1.3, -2.7, "smile", { seed: 75, over: HOOD, overKey: "h", headTilt: Math.sin(t * 3 + 1) * 6 });
       dog("togo", TOGO_COAT, HILL[0] + 0.32, -1.62, { mood: t > at("truth") ? "happy" : "brave", old: true, faceLeft: true, hop: t > at("truth") ? Math.max(0, Math.sin(t * 8)) * 0.03 : 0 });
       if (t > at("truth") - 0.4) { const u = clamp01((t - at("truth") + 0.4) / 0.8);
-        person("k1", SICKKID(0), lerp(HILL[0] + 2.4, HILL[0] + 0.95, u), -1.5, "laugh", { seed: 51, side: u < 1, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 2) % 1, pose: u >= 1 ? { l: [1.1, 0.35], r: [0.6, 0.3] } : undefined, hop: u >= 1 ? Math.max(0, Math.sin(t * 7)) * 0.03 : 0 });
-        person("k2", SICKKID(2), lerp(HILL[0] + 2.8, HILL[0] + 1.35, u), -1.85, "grin", { seed: 52, side: u < 1, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 2 + 0.3) % 1, pose: u >= 1 ? { l: [1.2, 0.3], r: [0.5, 0.4] } : undefined });
+        person("k1", SICKKID(0), lerp(HILL[0] + 2.2, HILL[0] + 0.82, u), -1.45, "laugh", { seed: 51, side: u < 1, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 2) % 1, pose: u >= 1 ? { l: [1.1, 0.35], r: [0.6, 0.3] } : undefined, hop: u >= 1 ? Math.max(0, Math.sin(t * 7)) * 0.03 : 0 });
+        person("k2", SICKKID(2), lerp(HILL[0] + 2.6, HILL[0] + 1.12, u), -2.0, "grin", { seed: 52, side: u < 1, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 2 + 0.3) % 1, pose: u >= 1 ? { l: [1.2, 0.3], r: [0.5, 0.4] } : undefined });
         for (let k = 0; k < 3; k++) heart([HILL[0] + 0.4 + k * 0.35, 1.15 + k * 0.1, -1.5], at("truth") + 0.4 + k * 0.25); }
       sparkle([HILL[0] + 0.45, 1.1, -1.5], 0.35, at("saved"));
     }
