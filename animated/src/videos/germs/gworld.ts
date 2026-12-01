@@ -169,9 +169,12 @@ export class GWorld {
       const kw = surf(A, "plastered_wall_02", 0, "#f6d28a");
       box(kw, X - 4, 0, -3.15, X + 4, 3.0, -3, 2); box(kw, X - 4.15, 0, -3, X - 4, 3.0, 3, 2); box(kw, X + 4, 0, -3, X + 4.15, 3.0, 3, 2);
       { const cm = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), lam("gm_kceilP", () => ({ color: "#fbf6ec", side: THREE.DoubleSide }))); cm.rotation.x = Math.PI / 2; cm.position.set(X, 3.0, 0); R.add(cm); }
-      const kcab = surf(A, "white_planks_clean", 0, "#86b9da");
-      box(kcab, X - 2.6, 0, -3, X + 1.0, 0.9, -2.4, 0.8); box(surf(A, "marble_tiles", 0, "#ffffff"), X - 2.65, 0.9, -3.02, X + 1.05, 0.96, -2.35, 1.4);
-      box(kcab, X - 3.9, 1.6, -3, X + 1.0, 2.4, -2.65, 0.8); box(surf(A, "rounded_square_tiled_wall", 0, "#e2f1f8"), X - 3.9, 0.9, -3.0, X + 1.0, 1.6, -2.985, 0.7);
+      const kcab = surf(A, "laminate_floor_02", 0, "#ffe6c8");
+      box(kcab, X - 2.6, 0, -3, X + 1.0, 0.9, -2.4, 0.8);
+      for (let k = 0; k <= 6; k++) { const xx = X - 2.6 + k * 0.6; box(lam("gm_seam", () => ({ color: "#5a3e2a" })), xx - 0.008, 0.06, -2.4, xx + 0.008, 0.86, -2.385);
+        if (k < 6) box(metal, xx + 0.26, 0.7, -2.39, xx + 0.34, 0.72, -2.36); } box(surf(A, "marble_tiles", 0, "#ffffff"), X - 2.65, 0.9, -3.02, X + 1.05, 0.96, -2.35, 1.4);
+      for (const [a0, a1] of [[-3.9, -2.0], [-0.4, 1.0]]) { box(kcab, X + a0, 1.6, -3, X + a1, 2.4, -2.65, 0.8);
+        for (let xx = a0 + 0.475; xx < a1 - 0.1; xx += 0.475) box(lam("gm_seam", () => ({ color: "#5a3e2a" })), X + xx - 0.008, 1.64, -2.65, X + xx + 0.008, 2.36, -2.635); } box(surf(A, "rounded_square_tiled_wall", 0, "#e2f1f8"), X - 3.9, 0.9, -3.0, X + 1.0, 1.6, -2.985, 0.7);
       P("electric_stove", X - 3.25, 0, -2.66, { h: 0.95 }); P("vintage_microwave", X + 0.45, 0.96, -2.72, { h: 0.32 }); P("vintage_electric_kettle", X - 2.25, 0.96, -2.7, { h: 0.24, ry: 0.5 });
       P("potted_plant_04", X + 3.65, 0, -2.5, { h: 1.15 }); P("tea_set_01", X + 2.75, 0.76, 0.2, { h: 0.14, ry: 0.4 });
       box(metal, X - 1.6, 0.9, -2.9, X - 0.8, 0.94, -2.5); b.add(new THREE.CylinderGeometry(0.02, 0.02, 0.35, 8).translate(X - 1.2, 1.12, -2.9), metal);
