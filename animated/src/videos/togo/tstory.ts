@@ -28,7 +28,7 @@ export const BD_SPLIT: Record<number, [number, string, number, string?]> = { 9: 
 
 export const SHOT_BD: Record<number, [string, number, string?]> = {
   1: ["snow_field", 0.5, "#c8d4e6"], 2: ["childrens_hospital", 0.62], 3: ["snow_field", 0.5], 4: ["snowy_forest_path_01", 0.5], 5: ["snowy_forest_path_01", 0.75], 6: ["snowy_forest_path_01", 0.3],
-  7: ["lythwood_room", 0.17], 8: ["winter_evening", 0.75], 9: ["snowy_forest_path_01", 0.2], 10: ["snow_field", 0.5, "#b8c4d8"], 11: ["winter_lake_01", 0.5, "#d8e0ec"], 12: ["winter_lake_01", 0.5, "#c8d2e2"],
+  7: ["lythwood_room", 0.25], 8: ["winter_evening", 0.75], 9: ["snowy_forest_path_01", 0.2], 10: ["snow_field", 0.5, "#b8c4d8"], 11: ["winter_lake_01", 0.5, "#d8e0ec"], 12: ["winter_lake_01", 0.5, "#c8d2e2"],
   13: ["winter_river", 0.45], 14: ["winter_river", 0.95], 15: ["snowy_hillside", 0.5], 16: ["childrens_hospital", 0.62], 17: ["snowy_park_01", 0.5], 18: ["winter_evening", 0.2], 19: ["snowy_hillside", 0.5],
 };
 export const BD_CFG: Record<string, { h: number; r: number }> = {
@@ -113,7 +113,7 @@ const CAMS: Key[][] = [
   // 18 the newspapers made him the hero
   glide(17, cam(TOWN, [0.3, 1.15, 0.9], [0, 1.2, -1.8], 50), cam(TOWN, [0.2, 1.15, 0.5], [0, 1.2, -1.8], 48, 0.03)),
   // 19 every musher knew the truth... the dog nobody wanted saved them all (push into Togo's face)
-  glide2(18, cam(HILL, [0.5, 1.1, 1.0], [0, 0.85, -1.6], 50), cam(HILL, [0.45, 1.05, 0.75], [0.25, 0.8, -1.6], 48, 0.02), KW.saved - 0.12,
+  glide2(18, cam(HILL, [0.6, 1.1, 1.1], [0.35, 0.85, -1.6], 54), cam(HILL, [0.7, 1.05, 0.9], [0.55, 0.8, -1.6], 52, 0.02), KW.saved - 0.12,
     cam(HILL, [0.6, 0.62, -0.35], [-0.03, 0.55, -1.62], 40, -0.03), cam(HILL, [0.5, 0.6, -0.55], [-0.03, 0.55, -1.62], 37, -0.04)),
 ];
 export const camAt = (f: number): Cam => {
