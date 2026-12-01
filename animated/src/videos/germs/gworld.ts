@@ -186,12 +186,17 @@ export class GWorld {
           b.add(new THREE.SphereGeometry(0.34, 14, 10).scale(1, 0.62, 0.7).translate(x, y0 + 0.95, z + 0.05), m);       // shoulders
           b.add(new THREE.SphereGeometry(0.17 + r() * 0.03, 14, 10).translate(x + (r() - 0.5) * 0.04, y0 + 1.33, z), m);  // head
           if (r() < 0.25) b.add(new THREE.SphereGeometry(0.2, 12, 8).scale(1, 0.55, 1).translate(x, y0 + 1.45, z), lam("gm_hair" + (k % 3), () => ({ color: ["#3a2418", "#1c1c22", "#5a3a2a"][k % 3] }))); } }
+      // the theatre shell: dark walls + ceiling with a few warm wall sconces
+      { const dk = lam("gm_hallWall", () => ({ color: "#2a1d38", side: THREE.DoubleSide }));
+        box(dk, X - 9.2, 0, -4.2, X - 9.0, 8, 12.6); box(dk, X + 9.0, 0, -4.2, X + 9.2, 8, 12.6); box(dk, X - 9.2, 0, 12.4, X + 9.2, 8, 12.6);
+        const cl = new THREE.Mesh(new THREE.PlaneGeometry(18.4, 17), new THREE.MeshBasicMaterial({ color: "#1c1428", side: THREE.DoubleSide })); cl.rotation.x = Math.PI / 2; cl.position.set(X, 8, 4.2); R.add(cl);
+        for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) { const sc = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffcf7a" })); sc.position.set(X + sx * 8.95, 3.2, 1.0 + k * 3.0); sc.layers.set(NOINK); R.add(sc); } }
       // the microphone stand at centre stage
-      b.add(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 16).translate(X, 0.62, STAGE[2] + 0.45), dark);
-      b.add(new THREE.CylinderGeometry(0.016, 0.016, 1.35, 8).translate(X, 1.28, STAGE[2] + 0.45), metal);
-      b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 8).rotateX(-0.9).translate(X, 2.03, STAGE[2] + 0.33), metal);
-      b.add(new THREE.CylinderGeometry(0.035, 0.03, 0.13, 12).rotateX(-0.9).translate(X, 2.13, STAGE[2] + 0.2), dark);
-      b.add(new THREE.SphereGeometry(0.042, 12, 8).translate(X, 2.18, STAGE[2] + 0.15), lam("gm_micHead", () => ({ color: "#5a5f6a" })));
+      b.add(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 16).translate(X + 0.3, 0.62, STAGE[2] + 0.45), dark);
+      b.add(new THREE.CylinderGeometry(0.016, 0.016, 1.35, 8).translate(X + 0.3, 1.28, STAGE[2] + 0.45), metal);
+      b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 8).rotateX(-0.9).rotateY(0.5).translate(X + 0.24, 1.95, STAGE[2] + 0.33), metal);
+      b.add(new THREE.CylinderGeometry(0.035, 0.03, 0.13, 12).rotateX(-0.9).translate(X + 0.16, 1.98, STAGE[2] + 0.22), dark);
+      b.add(new THREE.SphereGeometry(0.042, 12, 8).translate(X + 0.14, 2.03, STAGE[2] + 0.17), lam("gm_micHead", () => ({ color: "#5a5f6a" })));
       // marquee bulbs along the stage edge + gold proscenium
       for (let k = 0; k < 24; k++) { const bl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: "#fff3c2" })); bl.position.set(X - 4.8 + k * 0.42, 0.62, 0.46); bl.layers.set(NOINK); R.add(bl); }
       for (const sx of [-1, 1]) box(lam("gm_gold", () => ({ color: "#d9a520" })), X + sx * 6.2 - 0.25, 0, -4.0, X + sx * 6.2 + 0.25, 6.2, -3.6);

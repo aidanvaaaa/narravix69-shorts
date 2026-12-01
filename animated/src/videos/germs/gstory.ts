@@ -72,7 +72,7 @@ const CAMS: Key[][] = [
   // 13 the boss stopped laughing: hard cut, dead still close-up (just a tiny creep)
   [K(S[12], cu(BOSS_LAB[0], BOSS_LAB[2], 0.2, 1.9, 40, -0.05), 0, true), K(S[12] + 0.02, cu(BOSS_LAB[0], BOSS_LAB[2], 0.2, 1.75, 40, -0.05), 2.0)],
   // 14 the prize: from behind the packed theatre up to the stage, then a cut in close on Barry at the mic
-  glide2(13, { pos: [80.4, 2.4, 10.8], look: [80.0, 1.7, -1.5], fov: 50 }, { pos: [80.2, 2.2, 8.4], look: [80.0, 1.8, -1.5], fov: 48 }, KW.nobel - 0.12,
+  glide2(13, { pos: [80.5, 4.1, 12.1], look: [80.0, 1.6, -1.5], fov: 52 }, { pos: [80.2, 3.5, 10.6], look: [80.0, 1.7, -1.5], fov: 48 }, KW.nobel - 0.12,
     { pos: [80.7, 1.55, 1.7], look: [80.0, 2.0, -1.5], fov: 44, roll: -0.04 }, { pos: [80.35, 1.6, 1.0], look: [80.0, 2.02, -1.5], fov: 40, roll: -0.05 }),
 ];
 export const camAt = (f: number): Cam => {
