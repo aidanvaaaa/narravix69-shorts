@@ -15,7 +15,7 @@ import {
   LAMP_MAN, KYLE, BRENDA, MANAGER, DANA, DANA_BOSS, SHOPPER, JERRY, tinfoil, glasses, nameTag, curls, ponytail, drawCash, drawHeart, drawText, drawSpeech, drawSweat, drawSparkle,
   signTex, boardTex, calendarTex, posterTex, productTex, floorTex, wallTex, asphaltTex,
 } from "./ltoon";
-import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, CASHIER, CUSTOMER, LAMP_ON, OUTLET, BREAK, manWalk, lotWalk, ease, clamp01, lerp, lerp3 } from "./lstory";
+import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, CASHIER, CUSTOMER, LAMP_ON, OUTLET, BREAK, manWalk, lotWalk, manPhase, lotPhase, ease, clamp01, lerp, lerp3 } from "./lstory";
 
 const L = { ...LIGHTS.day, fog: "#dfe8f2", fogNear: 60, fogFar: 400 };
 const srgb = (hex: string, out: THREE.Color) => out.set(hex).convertLinearToSRGB();
@@ -24,7 +24,8 @@ const q = (v: number, n = 12) => Math.round(v * n) / n;
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 type Card = { key: string; draw: (p: Pen) => void; at: V3; scale?: number; mirror?: boolean; roll?: number };
-type FxCard = { key: string; cw: number; ch: number; draw: (p: Pen) => void; at: V3; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean };
+type FxCard = { key: string; cw: number; ch: number; draw: (p: Pen) => void; at: V3; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean;
+  /** screen-locked: x,y in -1..1 of the frame, width as a fraction of the frame width */ hud?: { sx: number; sy: number; fw: number } };
 type PO = { seed: number; mode?: "stand" | "march" | "stroll" | "sit" | "fall"; side?: boolean; mirror?: boolean; phase?: number; wave?: number; tilt?: number; headTilt?: number; y?: number; blink?: boolean; look?: number; scale?: number; over?: (p: Pen) => void; overKey?: string };
 
 /** a floor lamp-ish table lamp: base, pole, socket, shade (shade can be lifted off) */
@@ -405,7 +406,7 @@ export class LWorld {
     const cards: Card[] = [], fxc: FxCard[] = [];
     const person = (name: string, o: Outfit, x: number, z: number, expr: Expr, opt: PO) => {
       const mirror = !!opt.mirror, light = light2D(mirror), bl = opt.blink ?? ((t + hh(opt.seed, 12) * 2.3) % 2.3 < 0.1);
-      const ph = q(opt.phase ?? 0, 16), wv = opt.wave === undefined ? undefined : q(opt.wave, 6);
+      const ph = q(opt.phase ?? 0, 32), wv = opt.wave === undefined ? undefined : q(opt.wave, 6);
       const key = `${name}|${expr}|${opt.mode ?? "stand"}|${opt.side ? 1 : 0}|${ph}|${wv}|${q(opt.tilt ?? 0, 1)}|${q(opt.headTilt ?? 0, 1)}|${bl ? 1 : 0}|${light.toFixed(2)}|${opt.look ?? 0}|${opt.overKey ?? ""}`;
       const draw = (p: Pen) => {
         if (opt.side) bodySide(p, o, { phase: ph, expr, mode: opt.mode === "march" ? "march" : "stand", blink: bl, light, seed: opt.seed, stride: 1.2 });
@@ -415,13 +416,18 @@ export class LWorld {
       cards.push({ key, draw, at: [x, opt.y ?? 0, z], mirror, scale: opt.scale });
       if ((opt.y ?? 0) < 0.1) fxc.push({ key: "blob", cw: 128, ch: 128, draw: (p) => fxContact(p, "#6a6470"), at: [x, 0.012, z], w: 0.8, h: 0.5, flat: true });
     };
-    const txt = (key: string, s2: string, p: V3, w: number, col = "#ffffff", rot = -0.06, t0 = -1) => {
+    // pop-up words and speech bubbles are locked to the screen (upper part of the frame, stacked), so they are
+    // always fully visible whatever the camera does; the camera only has to frame people and props.
+    let hudN = 0;
+    const txt = (key: string, s2: string, _p: V3, _w: number, col = "#ffffff", rot = -0.06, t0 = -1) => {
       const u = t0 < 0 ? 1 : clamp01((t - t0) * 6); if (u <= 0) return;
-      fxc.push({ key: "tx" + key, cw: 512, ch: 256, draw: (pp) => drawText(pp, s2, col, rot, s2.length > 7 ? 70 : 100), at: p, w: w * (0.6 + 0.4 * u), h: w * 0.5 * (0.6 + 0.4 * u) });
+      const fw = Math.min(0.9, Math.max(0.34, 0.26 + 0.062 * s2.length)) * (0.7 + 0.3 * u);
+      fxc.push({ key: "tx" + key, cw: 512, ch: 256, draw: (pp) => drawText(pp, s2, col, rot, s2.length > 7 ? 70 : 100), at: [0, 0, 0], w: 1, h: 1, hud: { sx: 0, sy: 0.6 - 0.26 * hudN++, fw } });
     };
-    const speech = (key: string, s2: string, p: V3, w: number, t0 = -1) => {
-      if (t0 >= 0 && t < t0) return; const ml = Math.max(...s2.split("\n").map((l) => l.length)); fxc.push({ key: "sp" + key, cw: 512, ch: 256, draw: (pp) => drawSpeech(pp, s2, ml > 14 ? 40 : 54), at: p, w, h: w * 0.5 });
-    };
+    const speech = (key: string, s2: string, _p: V3, _w: number, t0 = -1) => {
+      if (t0 >= 0 && t < t0) return; const ml = Math.max(...s2.split("\n").map((l) => l.length));
+      fxc.push({ key: "sp" + key, cw: 512, ch: 256, draw: (pp) => drawSpeech(pp, s2, ml > 14 ? 40 : 54), at: [0, 0, 0], w: 1, h: 1, hud: { sx: 0.04, sy: 0.56 - 0.3 * hudN++, fw: 0.82 } });
+    };    };
     const sparkle = (p: V3, size: number, t0: number) => { const u = (t - t0) * 2; if (u < 0 || u > 1.4) return; fxc.push({ key: "spk", cw: 128, ch: 128, draw: drawSparkle, at: p, w: size * (0.5 + 0.5 * Math.sin(u * 3)), h: size * (0.5 + 0.5 * Math.sin(u * 3)), rot: u }); };
     const burst = (p: V3, size: number, t0: number) => { const u = (t - t0) / 0.4; if (u > 0 && u < 1) fxc.push({ key: "burst" + q(u, 12), cw: 512, ch: 512, draw: (pp) => { pp.g.scale(512 / 600, 512 / 600); fxBurst(pp, q(u, 12)); }, at: p, w: size, h: size }); };
     const sweat = (p: V3, t0 = 0) => { const u = ((t - t0) * 1.4) % 1; fxc.push({ key: "sweat", cw: 128, ch: 128, draw: drawSweat, at: [p[0], p[1] - 0.12 * u, p[2]], w: 0.07, h: 0.07 }); };
@@ -435,14 +441,14 @@ export class LWorld {
     this.lamp.visible = true; lampAt(LAMP_ON);
     if (id === 1) { // parking lot: he marches in with the lamp
       const m = lotWalk(t);
-      person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, side: true, mode: "march", phase: (t * 1.9) % 1, mirror: true, over: undefined });
+      person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, side: true, mode: "march", phase: lotPhase(t), mirror: true, over: undefined });
       lampAt(carry(m, -1), 0.3);
       txt("x47", "x47", [m[0] - 0.9, 2.35, m[2]], 1.0, "#ffe066", -0.1, at("forty"));
     } else if (id === 2) { // top-down: lamp + receipts
       txt("47", "47 TIMES", [LAMP_ON[0] + 0.05, 1.45, LAMP_ON[2] + 0.2], 0.5, "#ffe066", 0.2);
     } else if (id === 3) { // he walks in, MONDAY
       const m = manWalk(t, T0 - 1.6, SCENES[4] + 0.2), walking = t < SCENES[4] + 0.2;
-      person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, side: walking, mode: walking ? "march" : "stand", phase: (t * 1.9) % 1, over: walking ? undefined : MAN_O, overKey: "m" });
+      person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, side: walking, mode: walking ? "march" : "stand", phase: manPhase(t, T0 - 1.6, SCENES[4] + 0.2), over: walking ? undefined : MAN_O, overKey: "m" });
       lampAt(carry(m, 1), 0.3); shoppers(4);
       person("kyle", KYLE, CASHIER[0], CASHIER[2], "neutral", { seed: 11, over: KYLE_O, overKey: "k" });
       txt("mon", "MONDAY", [m[0] + 0.35, 2.0, m[2] - 0.4], 0.9, "#ffffff", -0.08, T0);
@@ -478,18 +484,13 @@ export class LWorld {
       if (id === 9) txt("pool", "$$$", [BX - 0.1, 1.15, 0.0], 0.45, "#7fe07f", 0.05, at("pool"));
       if (id === 10) speech("crazy", "He's crazy.", [BX - 1.0, 2.0, -0.6], 0.6, at("crazy") - 0.3);
       if (id === 11) { for (let k = 0; k < 4; k++) { const u = ((t - T0) * 0.8 + k * 0.25) % 1; fxc.push({ key: "heart", cw: 512, ch: 300, draw: drawHeart, at: [BX + 1.2 + 0.25 * Math.sin(k * 2 + t * 2), 1.75 + 0.6 * u, -0.7], w: 0.18, h: 0.105 }); } }
-    } else if (id === 12 && t < at("jerry") - 0.03) { // manager peeks
-      person("mgr", MANAGER, -3.05, -3.0, "nervous", { seed: 13, over: MGR_O, overKey: "g", headTilt: -8 });
-      sweat([-2.85, 1.62, -2.9], T0);
-      txt("eye", "...", [-2.6, 1.95, -2.9], 0.4, "#ffffff", 0, at("eye") - 0.2);
-      shoppers(2);
     } else if (id === 12) { // NEW: Jerry from electronics, tinfoil hat, TVs full of aliens behind him
       const al = t > at("alien") - 0.05;
       person("jerry", JERRY, -7.7, 3.25, al ? "shock" : "stern", { seed: 21, over: JERRY_O, overKey: "j", headTilt: al ? 6 : -4, blink: al ? false : undefined });
       txt("alien", "ALIEN?!", [-7.5, 1.8, 3.58], 0.3, "#7be05a", 0.12, at("alien"));
     } else if (id === 13) { // WEEK 47, backlit entrance
       const m = manWalk(t, T0 - 1.6, SCENES[13] + 1.0);
-      person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, mode: "march", phase: (t * 1.9) % 1, over: MAN_O, overKey: "m" });
+      person("man", LAMP_MAN, m[0], m[2], "neutral", { seed: 3, mode: "march", phase: manPhase(t, T0 - 1.6, SCENES[13] + 1.0), over: MAN_O, overKey: "m" });
       lampAt(carry(m, 1), 0.3);
       txt("w47", "WEEK 47", [m[0] + 0.1, 2.35, m[2] + 0.4], 1.1, "#ffe066", 0.08, T0);
     } else if (id === 14) { // Dana
@@ -574,6 +575,16 @@ export class LWorld {
       const e2 = this.fx(fi++);
       e2.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw);
       e2.use(!!p.soft); e2.mesh.visible = true; e2.mesh.position.set(...p.at);
+      if (p.hud) { // place just in front of the lens at a fixed spot of the frame
+        const D = 0.2, hh2 = D * Math.tan((cam.fov * Math.PI) / 360), hw2 = hh2 * cam.aspect;
+        const fwd = this.v.set(0, 0, -1).applyQuaternion(cam.quaternion);
+        const pos = cam.position.clone().addScaledVector(fwd, D)
+          .addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), p.hud.sx * hw2)
+          .addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), p.hud.sy * hh2);
+        e2.mesh.position.copy(pos); e2.mesh.quaternion.copy(cam.quaternion); e2.mesh.rotateZ(p.rot ?? 0);
+        const W2 = p.hud.fw * 2 * hw2; e2.mesh.scale.set(W2, W2 * (p.ch / p.cw), 1); e2.mesh.renderOrder = 20; continue;
+      }
+      e2.mesh.renderOrder = 0;
       if (p.flat) e2.mesh.rotation.set(-Math.PI / 2, 0, p.rot ?? 0); else { e2.mesh.quaternion.copy(cam.quaternion); e2.mesh.rotateZ(p.rot ?? 0); }
       e2.mesh.scale.set(p.w, p.h, 1);
     }

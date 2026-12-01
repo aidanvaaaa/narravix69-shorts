@@ -19,9 +19,17 @@ export const OUTLET: V3 = [-0.75, 0.42, -0.37];
 export const DOOR: V3 = [-2.5, 0, 6];
 export const BREAK: V3 = [43, 0, 0];           // the break room (whiteboard on the back wall, z = -3)
 /** shot 1: outside in the parking lot, marching toward the doors (stays outside the front wall at z = 6) */
-export const lotWalk = (t: number): V3 => lerp3([-2.3, 0, 12.6], [-2.5, 0, 7.4], ease(t, -0.2, 3.3));
+/** walking is linear (constant speed) and the step phase is driven by distance, so the feet never skate.
+ *  The side-view march covers WALK_CYCLE metres of ground per full step cycle. */
+export const WALK_CYCLE = 1.918;
+const lin = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const LOT_A: V3 = [-2.3, 0, 12.6], LOT_B: V3 = [-2.5, 0, 7.4];
+export const lotWalk = (t: number): V3 => lerp3(LOT_A, LOT_B, lin(t, -0.2, 3.3));
+export const lotPhase = (t: number) => ((Math.hypot(LOT_B[0] - LOT_A[0], LOT_B[2] - LOT_A[2]) * lin(t, -0.2, 3.3)) / WALK_CYCLE) % 1;
 /** the man walking in: from the doors to the counter */
-export const manWalk = (t: number, t0: number, t1: number): V3 => lerp3([-2.5, 0, 7.5], [CUSTOMER[0] - 0.2, 0, CUSTOMER[2] + 0.4], ease(t, t0, t1));
+const WALK_A: V3 = [-2.5, 0, 7.5], WALK_B: V3 = [CUSTOMER[0] - 0.2, 0, CUSTOMER[2] + 0.4];
+export const manWalk = (t: number, t0: number, t1: number): V3 => lerp3(WALK_A, WALK_B, lin(t, t0, t1));
+export const manPhase = (t: number, t0: number, t1: number) => ((Math.hypot(WALK_B[0] - WALK_A[0], WALK_B[2] - WALK_A[2]) * lin(t, t0, t1)) / WALK_CYCLE) % 1;
 
 // ---- cameras ----
 export type Cam = { pos: V3; look: V3; fov: number; roll?: number };
@@ -32,7 +40,7 @@ const S = SCENES;
  *  (0 = camera on the subject's +z side), eyes a touch above frame centre so the head never crops. */
 const HEAD = 1.44;
 const cu = (x: number, z: number, yaw: number, d = 1.5, fov = 38, o: { lx?: number; ly?: number; dy?: number; roll?: number } = {}): Cam => ({
-  pos: [x + Math.sin(yaw) * d, HEAD + 0.05 + (o.dy ?? 0), z + Math.cos(yaw) * d], look: [x + (o.lx ?? 0), HEAD - 0.04 + (o.ly ?? 0), z], fov, roll: o.roll ?? 0,
+  pos: [x + Math.sin(yaw) * d * 1.2, HEAD + 0.05 + (o.dy ?? 0), z + Math.cos(yaw) * d * 1.2], look: [x + (o.lx ?? 0), HEAD - 0.04 + (o.ly ?? 0), z], fov, roll: o.roll ?? 0,
 });
 const MAN_X = CUSTOMER[0] - 0.15, MAN_Z = CUSTOMER[2];
 const CAMS: Key[][] = [
@@ -41,13 +49,13 @@ const CAMS: Key[][] = [
   // 2 top-down on the counter: the lamp + a spike of receipts
   [K(S[1], { pos: [LAMP_ON[0] + 0.05, 2.35, LAMP_ON[2] + 0.12], look: [LAMP_ON[0], 0.95, LAMP_ON[2]], fov: 46, roll: 0.25 })],
   // 3 tracking his face as he walks in with the lamp (MONDAY)
-  [K(S[2], (t) => { const m = manWalk(t, S[2] - 1.6, S[4] + 0.2); return { pos: [m[0] + 0.45, 1.5, m[2] - 2.3], look: [m[0], 1.3, m[2]], fov: 46, roll: -0.05 }; })],
+  [K(S[2], (t) => { const m = manWalk(t, S[2] - 1.6, S[4] + 0.2); return { pos: [m[0] + 0.6, 1.55, m[2] - 3.2], look: [m[0], 1.15, m[2]], fov: 52, roll: -0.05 }; })],
   // 4 over Kyle's shoulder (his giant head on the right): the man drops the lamp on the counter
   [K(S[3], { pos: [0.35, 1.62, -2.25], look: [-0.25, 1.15, 0.9], fov: 46, roll: 0.04 })],
   // 5 close on the man, deadpan: "It doesn't work."
-  [K(S[4], cu(MAN_X, MAN_Z, Math.PI - 0.2, 1.45, 38, { roll: -0.04 }))],
+  [K(S[4], { pos: [0.55, 1.55, -1.05], look: [-0.3, 1.22, 0.75], fov: 52, roll: -0.04 })],
   // 6 Kyle at the register: the drawer pops open
-  [K(S[5], { pos: [0.35, 1.3, 0.75], look: [0.85, 1.15, -0.55], fov: 46, roll: 0.1 })],
+  [K(S[5], { pos: [0.2, 1.42, 1.25], look: [0.85, 1.12, -0.6], fov: 50, roll: 0.06 })],
   // 7 Kyle, bored, holding out the cash: "No questions."
   [K(S[6], cu(CASHIER[0], CASHIER[2], 0.15, 1.7, 40, { ly: -0.12, roll: 0.05 }))],
   // 8 Tuesday: high angle over the counter, he buys it back; Kyle's jaw drops
@@ -58,10 +66,9 @@ const CAMS: Key[][] = [
   [K(S[9], { pos: [BREAK[0] - 0.95, 1.45, BREAK[2] + 0.75], look: [BREAK[0] - 1.35, 1.45, BREAK[2] - 0.6], fov: 40, roll: 0.06 })],
   // 11 Brenda: hearts
   [K(S[10], { pos: [BREAK[0] + 1.1, 1.45, BREAK[2] + 0.7], look: [BREAK[0] + 1.35, 1.45, BREAK[2] - 0.6], fov: 40, roll: -0.06 })],
-  // 12 the manager peeks from behind a shelf end, sweating -> CUT to Jerry in electronics (tinfoil hat), snap in on "alien"
-  [K(S[11], { pos: [-2.2, 1.5, -0.4], look: [-3.2, 1.45, -3.05], fov: 40, roll: 0.1 }),
-   K(KW.jerry - 0.03, { pos: [-5.75, 1.66, 2.75], look: [-7.7, 1.64, 3.45], fov: 44, roll: -0.08 }, 0, true),
-   K(KW.alien - 0.05, { pos: [-6.15, 1.66, 2.9], look: [-7.7, 1.64, 3.45], fov: 44, roll: 0.1 }, 0.18)],
+  // 12 Jerry from electronics in his tinfoil hat, centred, TVs full of aliens behind him; snap in on "alien"
+  [K(S[11], { pos: [-5.7, 1.62, 2.9], look: [-7.7, 1.55, 3.25], fov: 46, roll: -0.06 }),
+   K(KW.alien - 0.05, { pos: [-6.15, 1.62, 3.0], look: [-7.7, 1.58, 3.25], fov: 46, roll: 0.08 }, 0.18)],
   // 13 WEEK 47: very low angle, he strides in (camera backs away in front of him)
   [K(S[12], (t) => { const m = manWalk(t, S[12] - 1.6, S[13] + 1.0); return { pos: [m[0] + 0.5, 0.35, m[2] - 2.3], look: [m[0], 1.5, m[2]], fov: 58, roll: 0.14 }; })],
   // 14 Dana, close (Kyle and Brenda peeking behind her)
