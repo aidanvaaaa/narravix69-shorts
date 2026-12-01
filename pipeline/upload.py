@@ -89,35 +89,77 @@ def instagram_token_days_left():
 
 
 # ------------------------------------------------------------------ TikTok
+TIKTOK_TOKEN_FILE = "tiktok/token.enc"  # refresh token, encrypted with the TikTok client secret (written by tiktok_connect.yml)
+
+
+def _tiktok_refresh_token():
+    """the saved refresh token: the encrypted file in the repo first, else the TIKTOK_REFRESH_TOKEN secret"""
+    import subprocess
+    if os.path.exists(TIKTOK_TOKEN_FILE) and config.TIKTOK_CLIENT_SECRET:
+        out = subprocess.run(["openssl", "enc", "-d", "-aes-256-cbc", "-pbkdf2", "-a", "-A", "-in", TIKTOK_TOKEN_FILE, "-pass", "env:TIKTOK_CLIENT_SECRET"],
+                             capture_output=True, text=True, env={**os.environ, "TIKTOK_CLIENT_SECRET": config.TIKTOK_CLIENT_SECRET})
+        if out.returncode == 0 and out.stdout.strip():
+            return out.stdout.strip()
+    return config.TIKTOK_REFRESH_TOKEN
+
+
+def _tiktok_save_refresh_token(tok):
+    import subprocess
+    os.makedirs(os.path.dirname(TIKTOK_TOKEN_FILE), exist_ok=True)
+    subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-salt", "-a", "-A", "-out", TIKTOK_TOKEN_FILE, "-pass", "env:TIKTOK_CLIENT_SECRET"],
+                   input=tok, text=True, check=True, env={**os.environ, "TIKTOK_CLIENT_SECRET": config.TIKTOK_CLIENT_SECRET})
+
+
 def tiktok(path, plan):
-    if not (config.TIKTOK_CLIENT_KEY and config.TIKTOK_CLIENT_SECRET and config.TIKTOK_REFRESH_TOKEN):
+    rt = _tiktok_refresh_token() if (config.TIKTOK_CLIENT_KEY and config.TIKTOK_CLIENT_SECRET) else None
+    if not rt:
         return {"ok": False, "skipped": True, "msg": "TikTok not connected yet (skipped)"}
     base = "https://open.tiktokapis.com/v2"
-    tr = requests.post(f"{base}/oauth/token/", data={
+    tr = requests.post(f"{base}/oauth/token/", headers={"Content-Type": "application/x-www-form-urlencoded"}, data={
         "client_key": config.TIKTOK_CLIENT_KEY, "client_secret": config.TIKTOK_CLIENT_SECRET,
-        "grant_type": "refresh_token", "refresh_token": config.TIKTOK_REFRESH_TOKEN}, timeout=30).json()
+        "grant_type": "refresh_token", "refresh_token": rt}, timeout=30).json()
     access = tr.get("access_token")
     if not access:
-        raise RuntimeError(f"TikTok token refresh failed: {tr}")
+        raise RuntimeError(f"TikTok token refresh failed: {tr.get('error')} {tr.get('error_description')}")
+    if tr.get("refresh_token") and tr["refresh_token"] != rt:  # TikTok may rotate it: keep the new one
+        _tiktok_save_refresh_token(tr["refresh_token"])
     hdr = {"Authorization": f"Bearer {access}", "Content-Type": "application/json; charset=UTF-8"}
     info = requests.post(f"{base}/post/publish/creator_info/query/", headers=hdr, timeout=30).json().get("data", {})
-    opts = info.get("privacy_level_options", ["SELF_ONLY"])
+    opts = info.get("privacy_level_options") or ["SELF_ONLY"]
     privacy = "PUBLIC_TO_EVERYONE" if "PUBLIC_TO_EVERYONE" in opts else opts[0]
     size = os.path.getsize(path)
+    # chunks: one chunk up to 64 MB, otherwise 10 MB chunks (the last one takes the remainder)
+    chunk = size if size <= 64 * 1024 * 1024 else 10 * 1024 * 1024
+    n = max(1, size // chunk)
     init = requests.post(f"{base}/post/publish/video/init/", headers=hdr, json={
-        "post_info": {"title": caption_text(plan)[:2000], "privacy_level": privacy, "disable_duet": False,
-                      "disable_comment": False, "disable_stitch": False, "is_aigc": True},
-        "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": size, "total_chunk_count": 1}},
+        "post_info": {"title": caption_text(plan)[:2200], "privacy_level": privacy, "disable_duet": False,
+                      "disable_comment": False, "disable_stitch": False, "video_cover_timestamp_ms": 1000,
+                      "brand_content_toggle": False, "brand_organic_toggle": False, "is_aigc": False},
+        "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": chunk, "total_chunk_count": n}},
         timeout=30).json()
     data = init.get("data") or {}
     if "upload_url" not in data:
-        raise RuntimeError(f"TikTok init failed: {init}")
+        err = init.get("error") or {}
+        raise RuntimeError(f"TikTok init failed: {err.get('code')} {err.get('message')}")
     with open(path, "rb") as f:
-        put = requests.put(data["upload_url"], data=f, timeout=600, headers={
-            "Content-Type": "video/mp4", "Content-Range": f"bytes 0-{size - 1}/{size}"})
-    put.raise_for_status()
-    note = "" if privacy == "PUBLIC_TO_EVERYONE" else " (posted as private until the TikTok app passes audit)"
-    return {"ok": True, "url": "", "msg": f"TikTok: uploaded, privacy {privacy}{note}"}
+        for i in range(n):
+            a = i * chunk
+            b = size - 1 if i == n - 1 else a + chunk - 1
+            f.seek(a)
+            put = requests.put(data["upload_url"], data=f.read(b - a + 1), timeout=600, headers={
+                "Content-Type": "video/mp4", "Content-Length": str(b - a + 1), "Content-Range": f"bytes {a}-{b}/{size}"})
+            put.raise_for_status()
+    status = ""
+    for _ in range(40):  # wait for TikTok to finish processing
+        time.sleep(6)
+        st = requests.post(f"{base}/post/publish/status/fetch/", headers=hdr, json={"publish_id": data.get("publish_id")}, timeout=30).json()
+        status = (st.get("data") or {}).get("status", "")
+        if status in ("PUBLISH_COMPLETE", "FAILED"):
+            break
+    if status == "FAILED":
+        raise RuntimeError(f"TikTok processing failed: {st}")
+    note = "" if privacy == "PUBLIC_TO_EVERYONE" else " - private for now (TikTok makes posts from a not-yet-approved app private)"
+    return {"ok": True, "url": "https://www.tiktok.com/@narravix69", "msg": f"TikTok: {status or 'uploaded'}, {privacy}{note}"}
 
 
 def notify(text):

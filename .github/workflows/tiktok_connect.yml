@@ -1,0 +1,42 @@
+name: TikTok connect
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "the one-time code from the narravix69 TikTok connect page"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swap the code for a login and save it (encrypted)
+        env:
+          CODE: ${{ inputs.code }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          REDIRECT: https://aidanvaaaa.github.io/narravix69-shorts/tiktok/callback.html
+        run: |
+          if [ -z "$TIKTOK_CLIENT_KEY" ] || [ -z "$TIKTOK_CLIENT_SECRET" ]; then echo "::error::Add the TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET repository secrets first"; exit 1; fi
+          echo "::add-mask::$CODE"
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.parse, urllib.request
+          body = urllib.parse.urlencode({"client_key": os.environ["TIKTOK_CLIENT_KEY"], "client_secret": os.environ["TIKTOK_CLIENT_SECRET"],
+              "code": urllib.parse.unquote(os.environ["CODE"].strip()), "grant_type": "authorization_code", "redirect_uri": os.environ["REDIRECT"]}).encode()
+          req = urllib.request.Request("https://open.tiktokapis.com/v2/oauth/token/", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"})
+          try: r = json.loads(urllib.request.urlopen(req, timeout=30).read())
+          except urllib.error.HTTPError as e: r = json.loads(e.read() or b"{}")
+          if not r.get("refresh_token"):
+              raise SystemExit(f"TikTok refused the code: {r.get('error')} {r.get('error_description')} (codes expire after a few minutes: get a fresh one)")
+          os.makedirs("tiktok", exist_ok=True)
+          subprocess.run(["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-salt", "-a", "-A", "-out", "tiktok/token.enc", "-pass", "env:TIKTOK_CLIENT_SECRET"], input=r["refresh_token"], text=True, check=True)
+          print("Connected. Scopes:", r.get("scope"), "| login valid for", round(r.get("refresh_expires_in", 0) / 86400), "days")
+          PY
+          git config user.name narravix69-bot; git config user.email bot@users.noreply.github.com
+          git add tiktok/token.enc && git commit -qm "TikTok connected (login saved encrypted)" && git push -q

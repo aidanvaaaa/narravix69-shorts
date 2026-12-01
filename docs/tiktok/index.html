@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect TikTok - narravix69</title>
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:560px;margin:60px auto;padding:0 20px;color:#1c1c22}input{width:100%;font-size:17px;padding:10px;box-sizing:border-box}button{font-size:18px;padding:12px 22px;margin-top:14px;background:#fe2c55;color:#fff;border:0;border-radius:8px;cursor:pointer}</style></head><body>
+<h1>Connect TikTok to narravix69</h1>
+<p>Paste the <b>Client key</b> from your TikTok developer app (it is not the secret), then log in to TikTok as <b>narravix69</b> and allow access.</p>
+<input id="k" placeholder="Client key" autocomplete="off"><br><button onclick="go()">Log in with TikTok</button>
+<script>
+function go(){var k=document.getElementById('k').value.trim();if(!k){alert('Paste the client key first');return;}
+var st=Math.random().toString(36).slice(2);try{sessionStorage.setItem('tt_state',st)}catch(e){}
+var cb=location.origin+location.pathname.replace(/\/(index\.html)?$/,'')+'/callback.html';
+location.href='https://www.tiktok.com/v2/auth/authorize/?client_key='+encodeURIComponent(k)+'&scope=user.info.basic,video.publish,video.upload&response_type=code&redirect_uri='+encodeURIComponent(cb)+'&state='+st;}
+</script></body></html>
