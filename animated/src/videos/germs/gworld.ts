@@ -78,7 +78,7 @@ export class GWorld {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.4), lam("gm_wallP" + key + w, () => ({ map: tx }))); m.position.set(cx, 1.7, cz); m.rotation.y = ry; m.receiveShadow = true; R.add(m); };
     wallPlane("ward", "#2fb39b", "#155e6b", "#ffc23d", 11.4, -6.3, -4.95, 0); wallPlane("lab", "#4d86f0", "#243a8c", "#ff9a3c", 14.6, 6.7, -4.95, 0);
     wallPlane("ward", "#2fb39b", "#155e6b", "#ffc23d", 10, -11.99, 0, Math.PI / 2); wallPlane("lab", "#4d86f0", "#243a8c", "#ff9a3c", 10, 13.99, 0, -Math.PI / 2);
-    { const cm = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), lam("gm_ceilP", () => ({ color: "#ffe9c6", side: THREE.DoubleSide }))); cm.rotation.x = Math.PI / 2; cm.position.set(1, 3.4, 0); R.add(cm); }
+    { const cm = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), new THREE.MeshBasicMaterial({ color: "#ffe4bd", side: THREE.DoubleSide })); cm.rotation.x = Math.PI / 2; cm.position.set(1, 3.4, 0); R.add(cm); }
     for (let x = -10; x <= 12; x += 3.2) for (const z of [-2.8, 1.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ color: "#fffbef" })); m.rotation.x = Math.PI / 2; m.position.set(x, 3.39, z); m.layers.set(NOINK); R.add(m); }
     
     // windows along the back wall: warm late-afternoon light outside
@@ -87,8 +87,8 @@ export class GWorld {
       box(white, x - 0.8, 1.5, -4.95, x + 0.8, 1.56, -4.85); box(white, x - 0.8, 2.75, -4.95, x + 0.8, 2.8, -4.88); box(white, x - 0.03, 1.55, -4.94, x + 0.03, 2.76, -4.9);
       box(white, x - 0.8, 1.55, -4.94, x - 0.75, 2.76, -4.9); box(white, x + 0.75, 1.55, -4.94, x + 0.8, 2.76, -4.9);
     }
-    { const beamTex = ctex("gm_beamT", 64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(255,214,150,0.55)"); gr.addColorStop(1, "rgba(255,214,150,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); });
-      for (const x of [-9.15, -6.65, -4.15, 2.0, 5.6, 9.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 4.6), new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, opacity: 0.55 }));
+    { const beamTex = ctex("gm_beamT", 64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(255,180,90,0.42)"); gr.addColorStop(1, "rgba(255,180,90,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); });
+      for (const x of [-9.15, -6.65, -4.15, 2.0, 5.6, 9.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 4.6), new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, opacity: 0.32 }));
         m.position.set(x + 0.9, 1.3, -3.0); m.rotation.set(-1.0, 0.35, 0); m.layers.set(NOINK); R.add(m); } }
     // ---- the ward: 4 beds with curtains, side tables, IV stands, charts ----
     BED_X.forEach((x, i) => {
