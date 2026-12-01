@@ -62,7 +62,7 @@ const CAMS: Key[][] = [
   // 9 Barry's kitchen: green, throwing up into a bucket; mom holds her nose
   glide(8, { pos: [42.9, 1.1, 1.5], look: [41.2, 1.15, -1.3], fov: 54 }, { pos: [42.2, 1.15, 0.8], look: [41.1, 1.2, -1.3], fov: 50 }),
   // 10 high wide in the ward: everyone stares and whispers
-  glide(9, { pos: [-0.6, 3.05, 3.2], look: [-3.0, 0.9, -1.0], fov: 58 }, { pos: [-1.8, 3.0, 2.9], look: [-3.0, 0.9, -1.2], fov: 58 }),
+  [K(S[9], { pos: [-3.0, 1.25, 1.35], look: [-3.55, 1.4, -1.3], fov: 50, roll: 0.04 }, 0, true), K(S[9] + 0.02, { pos: [-3.15, 1.3, 0.85], look: [-3.55, 1.42, -1.3], fov: 48, roll: 0.06 }, 1.8)],
   // 11 "You see": Barry at the whiteboard explaining the splinter (diagram pops on screen)
   glide2(10, { pos: [1.4, 1.05, 0.6], look: [-0.4, 1.15, -4.6], fov: 58 }, { pos: [0.8, 1.1, -0.1], look: [-0.4, 1.2, -4.7], fov: 56 }, KW.germ3 - 0.15,
     { pos: [-0.2, 1.3, -2.1], look: [-1.25, 1.5, -4.1], fov: 50, roll: 0.05 }, { pos: [-0.45, 1.3, -2.5], look: [-1.25, 1.5, -4.1], fov: 48, roll: 0.06 }),
@@ -72,7 +72,7 @@ const CAMS: Key[][] = [
   // 13 the boss stopped laughing: hard cut, dead still close-up (just a tiny creep)
   [K(S[12], cu(BOSS_LAB[0], BOSS_LAB[2], 0.2, 1.9, 40, -0.05), 0, true), K(S[12] + 0.02, cu(BOSS_LAB[0], BOSS_LAB[2], 0.2, 1.75, 40, -0.05), 2.0)],
   // 14 the prize: from behind the packed theatre up to the stage, then a cut in close on Barry at the mic
-  glide2(13, { pos: [80.5, 4.1, 12.1], look: [80.0, 1.6, -1.5], fov: 52 }, { pos: [80.2, 3.5, 10.6], look: [80.0, 1.7, -1.5], fov: 48 }, KW.nobel - 0.12,
+  glide2(13, { pos: [84.6, 2.7, -0.6], look: [78.6, 1.25, 4.6], fov: 56 }, { pos: [84.0, 2.45, 0.1], look: [78.4, 1.2, 4.9], fov: 54 }, KW.nobel - 0.12,
     { pos: [80.7, 1.55, 1.7], look: [80.0, 2.0, -1.5], fov: 44, roll: -0.04 }, { pos: [80.35, 1.6, 1.0], look: [80.0, 2.02, -1.5], fov: 40, roll: -0.05 }),
 ];
 export const camAt = (f: number): Cam => {
