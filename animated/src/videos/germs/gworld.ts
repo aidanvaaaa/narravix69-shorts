@@ -1,0 +1,376 @@
+// "The Doctor Who Drank a Cup of Germs" world: a sunny hospital wing (ward + lab + pig pen + whiteboard),
+// Barry's kitchen and the prize stage. Warm low sun against cool purple-blue shadows (Ricks look).
+import * as THREE from "three";
+import { Pen, bodyFront, bodySide, fxBurst, fxPuff, fxContact, Expr, Outfit } from "../bridge/toon";
+import { Pool, Actor, Fx } from "../bridge/cast";
+import { lam, boxGeo, Batch, V } from "../bridge/build";
+import { cloudHD, CLOUD_DAY, ctex } from "../bridge/paint";
+import { TONE, CHAR } from "../bridge/shade";
+import { LIGHTS, LOOK } from "../bridge/lights";
+import { NOINK } from "../bridge/ink";
+import { storeFloorTex } from "../lamp/ltex";
+import { SHOPPER, drawText, drawSpeech, drawSweat, drawSparkle, drawHeart, signTex, wallTex } from "../lamp/ltoon";
+import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, BED_X, BED_Z, BARRY_LAB, BOSS_LAB, BOARD, PEN, HOME, STAGE, ease, clamp01, lerp, lerp3 } from "./gstory";
+import { BARRY, BOSS, TECH, MOM, PRESENTER, PATIENT, DOC, stetho, tag, specs, cup, greenFace, medal, pillBottle, chili, clipboard, curlsHair,
+  drawScope, drawSplinter, drawStomach, drawStink, drawCricket, windowTex, stressPosterTex, binSignTex, pigSignTex, boardStateTex, curtainTex, prizeBannerTex, strawTex, kitchenFloorTex, makePig } from "./gparts";
+
+const L = { ...LIGHTS.day, fog: "#dfe8f2", fogNear: 60, fogFar: 400 };
+const srgb = (hex: string, out: THREE.Color) => out.set(hex).convertLinearToSRGB();
+const tier = (d: number): [number, number, number] => (d < 1.6 ? [1800, 3000, 3.0] : d < 4 ? [1080, 1800, 1.8] : d < 10 ? [600, 1000, 1.0] : [300, 500, 0.5]);
+const q = (v: number, n = 12) => Math.round(v * n) / n;
+const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+
+type Card = { key: string; draw: (p: Pen) => void; at: V3; scale?: number; mirror?: boolean; roll?: number };
+type FxCard = { key: string; cw: number; ch: number; draw: (p: Pen) => void; at: V3; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean;
+  /** screen-locked: x,y in -1..1 of the frame, width as a fraction of the frame width */ hud?: { sx: number; sy: number; fw: number } };
+type PO = { seed: number; mode?: "stand" | "march" | "stroll" | "sit" | "fall"; side?: boolean; mirror?: boolean; phase?: number; wave?: number; tilt?: number; headTilt?: number; y?: number; blink?: boolean; look?: number; scale?: number; over?: (p: Pen) => void; overKey?: string };
+
+/** a floor lamp-ish table lamp: base, pole, socket, shade (shade can be lifted off) */
+
+export class GWorld {
+  root = new THREE.Group();
+  private pool = new Pool();
+  private actors: Actor[] = [];
+  private fxs: Fx[] = [];
+  private sun: THREE.DirectionalLight; private hemi: THREE.HemisphereLight; private fill: THREE.PointLight;
+  private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
+  private fog = new THREE.Fog(L.fog, L.fogNear, L.fogFar);
+  private pigs: THREE.Group[] = []; private dish!: THREE.Mesh; private glowDish!: THREE.Mesh; private board!: THREE.Mesh; private spot!: THREE.SpotLight; private beam!: THREE.Mesh;
+  private v = new THREE.Vector3();
+
+  constructor() {
+    const R = this.root;
+    this.skyMat = new THREE.ShaderMaterial({
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
+      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
+        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
+          vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el)); c = mix(c, c2, smoothstep(e.x, e.y, el));
+          c = mix(c, c3, smoothstep(e.y, e.z, el)); c = mix(c, c4, smoothstep(e.z, e.w, el)); gl_FragColor = vec4(c, 1.0); }`,
+      side: THREE.BackSide, depthWrite: false, fog: false,
+    });
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), this.skyMat);
+    this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK); R.add(this.sky);
+    this.hemi = new THREE.HemisphereLight("#fff4e6", "#8a7a6a", 0.6);
+    this.sun = new THREE.DirectionalLight("#fff0d6", 2.4); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
+    this.fill = new THREE.PointLight("#ffe2b0", 0, 8, 1.6);
+    R.add(this.hemi, this.sun, this.sun.target, this.fill);
+
+    const r = (() => { let s = 11; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
+    const b = new Batch();
+    const box = (m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
+    const plane = (key: string, map: THREE.Texture, w: number, h: number, x: number, y: number, z: number, ry = 0, unlit = true) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), unlit ? new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, transparent: false }) : lam(key, () => ({ map, side: THREE.DoubleSide })));
+      m.position.set(x, y, z); m.rotation.y = ry; R.add(m); return m;
+    };
+    const white = lam("lp_white", () => ({ color: "#f4f1ea" })), dark = lam("lp_dark", () => ({ color: "#2b2f3a" })), metal = lam("lp_metal", () => ({ color: "#a9adb5" }));
+    const wood = lam("lp_wood", () => ({ color: "#b8875a" })), woodD = lam("lp_woodD", () => ({ color: "#7a5636" })), red = lam("lp_red", () => ({ color: "#c8322e" }));
+    const shelfM = lam("lp_shelf", () => ({ color: "#e8e2d6" })), glass = new THREE.MeshLambertMaterial({ color: "#bfe3ef", transparent: true, opacity: 0.35 });
+    const counterM = lam("lp_counter", () => ({ color: "#3d6e8f" })), topM = lam("lp_top", () => ({ color: "#f2efe6" }));
+    const panel = new THREE.MeshBasicMaterial({ color: "#fffaf0" });
+    const glowM = new THREE.MeshBasicMaterial({ color: "#fff6d8" });
+    const pastel = (k: number) => lam("gm_pastel" + k, () => ({ color: ["#9fd3c7", "#f7c6a3", "#c9b6e4", "#f3e08a", "#a8cdf0"][k % 5] }));
+    // ================= hospital wing: x -12..14, z -5..5, ceiling 3.4 =================
+    box(lam("gm_floor", () => ({ map: storeFloorTex() })), -12, -0.02, -5, 14, 0, 5, 2.4);
+    const wallW = lam("gm_wallW", () => ({ map: wallTex("#f4efe4", "#7fbfb0") })), wallL = lam("gm_wallL", () => ({ map: wallTex("#eef3f6", "#8fa9d6") }));
+    box(wallW, -12, 0, -5.1, -0.6, 3.4, -4.95, 2); box(wallL, -0.6, 0, -5.1, 14, 3.4, -4.95, 2);
+    box(wallW, -12.15, 0, -5, -12, 3.4, 5, 2); box(wallL, 14, 0, -5, 14.15, 3.4, 5, 2);
+    box(lam("gm_ceil", () => ({ color: "#f6f3ec" })), -12, 3.4, -5, 14, 3.5, 5);
+    for (let x = -10; x <= 12; x += 3.2) for (const z of [-2.8, 1.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ color: "#fffbef" })); m.rotation.x = Math.PI / 2; m.position.set(x, 3.39, z); m.layers.set(NOINK); R.add(m); }
+    box(lam("gm_skirt", () => ({ color: "#5f9e8f" })), -12, 0, -4.97, 14, 0.14, -4.93);
+    // windows along the back wall: warm late-afternoon light outside
+    for (const x of [-9.15, -6.65, -4.15, 2.0, 5.6, 9.2]) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({ map: windowTex() })); w.position.set(x, 2.15, -4.93); w.layers.set(NOINK); R.add(w);
+      box(white, x - 0.8, 1.5, -4.95, x + 0.8, 1.56, -4.85); box(white, x - 0.8, 2.75, -4.95, x + 0.8, 2.8, -4.88); box(white, x - 0.03, 1.55, -4.94, x + 0.03, 2.76, -4.9);
+      box(white, x - 0.8, 1.55, -4.94, x - 0.75, 2.76, -4.9); box(white, x + 0.75, 1.55, -4.94, x + 0.8, 2.76, -4.9);
+    }
+    // ---- the ward: 4 beds with curtains, side tables, IV stands, charts ----
+    BED_X.forEach((x, i) => {
+      box(metal, x - 0.5, 0.0, -4.85, x - 0.46, 1.1, -4.8); box(metal, x + 0.46, 0.0, -4.85, x + 0.5, 1.1, -4.8); box(metal, x - 0.5, 0.95, -4.85, x + 0.5, 1.0, -4.8);
+      box(metal, x - 0.5, 0.25, -4.8, x + 0.5, 0.32, -2.5); for (const dx of [-0.48, 0.48]) for (const z of [-4.75, -2.55]) box(metal, x + dx - 0.02, 0, z - 0.02, x + dx + 0.02, 0.3, z + 0.02);
+      box(white, x - 0.46, 0.32, -4.78, x + 0.46, 0.5, -2.52);                                   // mattress
+      box(white, x - 0.36, 0.5, -4.72, x + 0.36, 0.62, -4.38);                                   // pillow
+      box(pastel(i), x - 0.48, 0.48, -3.3, x + 0.48, 0.66, -2.48);                               // blanket over the legs
+      box(metal, x + 0.47, 0.5, -2.52, x + 0.5, 0.95, -2.48); box(white, x + 0.3, 0.62, -2.48, x + 0.62, 0.86, -2.46); // chart at the foot
+      box(lam("gm_table", () => ({ color: "#d9cdb4" })), x + 0.6, 0, -4.7, x + 1.0, 0.7, -4.3);
+      b.add(new THREE.CylinderGeometry(0.04, 0.035, 0.12, 10).translate(x + 0.7, 0.76, -4.5), glass);
+      b.add(new THREE.CylinderGeometry(0.05, 0.04, 0.14, 10).translate(x + 0.88, 0.77, -4.55), pastel(i + 2));
+      for (let k = 0; k < 3; k++) b.add(new THREE.SphereGeometry(0.04, 8, 6).translate(x + 0.86 + (k - 1) * 0.04, 0.9 + (k % 2) * 0.03, -4.55), lam("gm_flower" + k, () => ({ color: ["#e85a8a", "#f2c230", "#ffffff"][k] })));
+      b.add(new THREE.CylinderGeometry(0.012, 0.012, 1.8, 6).translate(x - 0.72, 0.9, -4.2), metal); b.add(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 12).translate(x - 0.72, 0.02, -4.2), metal);
+      box(lam("gm_iv", () => ({ color: "#d6ecf7" })), x - 0.82, 1.55, -4.24, x - 0.62, 1.8, -4.16);
+      // curtain between beds (pastel, folded)
+      if (i < 3) { const cx = x + 1.25; for (let k = 0; k < 6; k++) box(lam("gm_curt", () => ({ color: "#bfe0da" })), cx - 0.03 + (k % 2) * 0.04, 0.35, -4.85 + k * 0.32, cx + 0.02 + (k % 2) * 0.04, 2.6, -4.55 + k * 0.32); }
+    });
+    b.add(new THREE.CylinderGeometry(0.015, 0.015, 11, 6).rotateZ(Math.PI / 2).translate(-6.6, 2.62, -2.9), metal);
+    plane("gm_stressP", stressPosterTex(), 0.75, 1.0, -11.0, 1.95, -4.92); plane("gm_stressP2", stressPosterTex(), 0.6, 0.8, -1.6, 1.9, -4.92);
+    plane("gm_wardSign", signTex("gm_wardSignT", [["WARD 3", 90]], "#2f6b5a", "#ffffff", "#ffffff", 512, 192), 1.1, 0.4, -6.6, 3.05, -4.92);
+    box(lam("gm_wheel", () => ({ color: "#3b4f7a" })), -11.6, 0.4, -1.2, -11.0, 0.48, -0.6); b.add(new THREE.TorusGeometry(0.28, 0.03, 8, 20).rotateY(Math.PI / 2).translate(-11.6, 0.3, -0.9), dark);
+    for (const [px, pz] of [[-11.5, 3.5], [-0.9, -4.4], [13.4, 3.6]] as [number, number][]) { b.add(new THREE.CylinderGeometry(0.2, 0.16, 0.4, 12).translate(px, 0.2, pz), lam("gm_pot", () => ({ color: "#c46b4a" })));
+      for (let k = 0; k < 5; k++) b.add(new THREE.IcosahedronGeometry(0.22, 1).translate(px + (r() - 0.5) * 0.3, 0.55 + r() * 0.4, pz + (r() - 0.5) * 0.3), lam("gm_leaf" + (k % 2), () => ({ color: k % 2 ? "#4f9a46" : "#3b7a37" }))); }
+    // ---- whiteboard between ward and lab ----
+    box(lam("gm_boardFrame", () => ({ color: "#9aa3ad" })), BOARD[0] - 1.0, BOARD[1] - 0.66, -4.95, BOARD[0] + 1.0, BOARD[1] + 0.66, -4.9);
+    this.board = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.2), new THREE.MeshBasicMaterial({ map: boardStateTex(0) })); this.board.position.set(BOARD[0], BOARD[1], -4.89); this.board.layers.set(NOINK); R.add(this.board);
+    box(metal, BOARD[0] - 0.9, BOARD[1] - 0.72, -4.9, BOARD[0] + 0.9, BOARD[1] - 0.68, -4.8);
+    // ---- the lab: bench, microscope, dishes, beakers, sample rack (100), incubator, trash, shelves ----
+    const benchTop = lam("gm_benchTop", () => ({ color: "#f2efe6" })), cab = lam("gm_cab", () => ({ color: "#6f93b8" }));
+    box(cab, 1.4, 0, -4.9, 8.4, 0.9, -4.0); box(benchTop, 1.35, 0.9, -4.92, 8.45, 0.96, -3.95);
+    for (let k = 0; k < 7; k++) box(lam("gm_knob", () => ({ color: "#2b2f3a" })), 1.85 + k, 0.62, -3.99, 1.95 + k, 0.66, -3.97);
+    // microscope
+    { const mx = 3.2, mz = -4.4; box(dark, mx - 0.14, 0.96, mz - 0.12, mx + 0.14, 1.0, mz + 0.14); b.add(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 10).rotateX(-0.35).translate(mx, 1.2, mz - 0.05), dark);
+      b.add(new THREE.CylinderGeometry(0.05, 0.035, 0.2, 12).rotateX(-0.6).translate(mx, 1.42, mz + 0.04), lam("gm_scope", () => ({ color: "#e8eaee" }))); box(metal, mx - 0.1, 1.08, mz + 0.02, mx + 0.1, 1.1, mz + 0.16); }
+    // petri dishes, beakers with coloured liquids, flasks
+    for (let k = 0; k < 8; k++) b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.018, 16).translate(4.6 + (k % 4) * 0.16, 0.97, -4.45 + Math.floor(k / 4) * 0.16), glass);
+    for (let k = 0; k < 5; k++) { const x = 6.6 + k * 0.28; b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 14).translate(x, 1.06, -4.5), glass);
+      b.add(new THREE.CylinderGeometry(0.055, 0.055, 0.1 + (k % 3) * 0.04, 14).translate(x, 1.0 + (k % 3) * 0.02, -4.5), lam("gm_liq" + k, () => ({ color: ["#7fbf3a", "#e87ab0", "#3b7dd8", "#f2c230", "#e2453c"][k] }))); }
+    // the sample rack: 100 tubes
+    box(lam("gm_rack", () => ({ color: "#e8e2d6" })), 5.35, 0.96, -4.7, 6.35, 1.02, -4.2);
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6).translate(5.4 + i * 0.1, 1.08, -4.66 + j * 0.05), lam("gm_tube" + ((i + j) % 3), () => ({ color: ["#f29aa8", "#fbe3a0", "#cfe9f2"][(i + j) % 3] })));
+    plane("gm_100", signTex("gm_100T", [["100", 110]], "#ffffff", "#c8322e", "#c8322e", 256, 160), 0.3, 0.19, 5.85, 1.18, -4.15);
+    // incubator + trash bin with its sign
+    box(lam("gm_incub", () => ({ color: "#dfe3e8" })), 8.5, 0, -4.9, 9.4, 1.6, -4.1); box(glass, 8.6, 0.5, -4.1, 9.3, 1.4, -4.08);
+    plane("gm_incT", signTex("gm_incTT", [["INCUBATOR", 60]], "#ffffff", "#1c1c22", "#3b7dd8", 512, 128), 0.8, 0.2, 8.95, 1.5, -4.08);
+    b.add(new THREE.CylinderGeometry(0.24, 0.21, 0.6, 16).translate(7.0, 0.3, -3.25), lam("gm_bin", () => ({ color: "#c8322e" })));
+    plane("gm_binS", binSignTex(), 0.5, 0.25, 7.0, 0.72, -3.0);
+    // shelves of bottles + a GERMS? poster + lab sign
+    for (const y of [1.6, 2.1]) { box(woodD, 1.6, y, -4.95, 8.2, y + 0.04, -4.7); for (let k = 0; k < 14; k++) b.add(new THREE.CylinderGeometry(0.05, 0.05, 0.18 + (k % 3) * 0.05, 10).translate(1.8 + k * 0.45, y + 0.13, -4.82), lam("gm_bottle" + (k % 4), () => ({ color: ["#8a5a2a", "#3b7dd8", "#3fae6a", "#f4f1ea"][k % 4] }))); }
+    plane("gm_labSign", signTex("gm_labSignT", [["LAB", 110]], "#3b7dd8", "#ffffff", "#ffffff", 512, 192), 1.0, 0.38, 5.0, 3.05, -4.92);
+    // ---- the pig pen (lab corner): straw, fence, trough, sign, 3 pigs ----
+    { const s = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.2), lam("gm_strawM", () => ({ map: strawTex() }))); s.rotation.x = -Math.PI / 2; s.position.set(PEN[0], 0.005, PEN[2]); R.add(s);
+      const fence = lam("gm_fence", () => ({ color: "#b8875a" }));
+      for (let k = 0; k <= 8; k++) { const x = PEN[0] - 1.7 + k * 0.425; box(fence, x - 0.04, 0, PEN[2] + 1.55, x + 0.04, 0.85, PEN[2] + 1.63); }
+      for (let k = 0; k <= 7; k++) { const z = PEN[2] - 1.6 + k * 0.45; box(fence, PEN[0] - 1.74, 0, z - 0.04, PEN[0] - 1.66, 0.85, z + 0.04); }
+      for (const y of [0.35, 0.7]) { box(fence, PEN[0] - 1.7, y, PEN[2] + 1.56, PEN[0] + 1.7, y + 0.06, PEN[2] + 1.62); box(fence, PEN[0] - 1.73, y, PEN[2] - 1.6, PEN[0] - 1.67, y + 0.06, PEN[2] + 1.6); }
+      box(woodD, PEN[0] + 0.4, 0, PEN[2] - 1.4, PEN[0] + 1.4, 0.25, PEN[2] - 1.1); box(lam("gm_slop", () => ({ color: "#9a7a3a" })), PEN[0] + 0.45, 0.2, PEN[2] - 1.36, PEN[0] + 1.35, 0.24, PEN[2] - 1.14);
+      plane("gm_pigS", pigSignTex(), 0.9, 0.45, PEN[0], 1.15, PEN[2] + 1.66);
+      for (let k = 0; k < 3; k++) { const pg = makePig(k); pg.position.set(PEN[0] - 0.8 + k * 0.85, 0, PEN[2] - 0.3 + (k % 2) * 0.6); pg.rotation.y = [0.6, -0.4, 2.4][k]; R.add(pg); this.pigs.push(pg); } }
+    // the dish that gets tossed + the slow dish that finally glows
+    this.dish = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16), glass); R.add(this.dish);
+    this.glowDish = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.025, 16), new THREE.MeshBasicMaterial({ color: "#b8f06a" })); this.glowDish.position.set(6.3, 0.975, -4.2); this.glowDish.layers.set(NOINK); R.add(this.glowDish);
+
+    // ================= Barry's kitchen: x 37..45, z -3..3 =================
+    { const X = HOME[0];
+      box(lam("gm_kfloorM", () => ({ map: kitchenFloorTex() })), X - 4, -0.02, -3, X + 4, 0, 3, 1.2);
+      const kw = lam("gm_kwall", () => ({ map: wallTex("#fff1d6", "#e2a14a") }));
+      box(kw, X - 4, 0, -3.15, X + 4, 3.0, -3, 2); box(kw, X - 4.15, 0, -3, X - 4, 3.0, 3, 2); box(kw, X + 4, 0, -3, X + 4.15, 3.0, 3, 2);
+      box(lam("gm_kceil", () => ({ color: "#fbf6ec" })), X - 4, 3.0, -3, X + 4, 3.1, 3);
+      const kcab = lam("gm_kcab", () => ({ color: "#7fb3d5" }));
+      box(kcab, X - 3.9, 0, -3, X + 1.0, 0.9, -2.4); box(lam("gm_ktop", () => ({ color: "#f2efe6" })), X - 3.95, 0.9, -3.02, X + 1.05, 0.96, -2.35);
+      box(kcab, X - 3.9, 1.6, -3, X + 1.0, 2.4, -2.65);
+      box(metal, X - 1.6, 0.9, -2.9, X - 0.8, 0.94, -2.5); b.add(new THREE.CylinderGeometry(0.02, 0.02, 0.35, 8).translate(X - 1.2, 1.12, -2.9), metal);
+      box(white, X + 1.3, 0, -3, X + 2.1, 1.9, -2.3); box(metal, X + 1.95, 0.9, -2.31, X + 1.99, 1.4, -2.28);    // fridge
+      box(dark, X - 3.6, 0.96, -2.95, X - 2.8, 0.98, -2.45);                                                      // stove top
+      const kwin = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), new THREE.MeshBasicMaterial({ map: windowTex() })); kwin.position.set(X - 1.2, 1.95, -2.99); kwin.layers.set(NOINK); R.add(kwin);
+      for (const dx of [-0.85, 0.45]) box(lam("gm_kcurt", () => ({ color: "#f29aa8" })), X - 1.2 + dx, 1.4, -2.98, X - 1.2 + dx + 0.4, 2.5, -2.95);
+      box(wood, X + 2.4, 0.72, -0.8, X + 3.6, 0.78, 0.6); for (const [dx, dz] of [[2.45, -0.75], [3.55, -0.75], [2.45, 0.55], [3.55, 0.55]]) box(woodD, X + dx - 0.03, 0, dz - 0.03, X + dx + 0.03, 0.72, dz + 0.03);
+      b.add(new THREE.SphereGeometry(0.16, 16, 10).scale(1, 0.5, 1).translate(X + 3.0, 0.82, -0.1), lam("gm_bowl", () => ({ color: "#f2c230" })));
+      for (let k = 0; k < 3; k++) b.add(new THREE.SphereGeometry(0.06, 10, 8).translate(X + 2.95 + k * 0.06, 0.9, -0.1 + (k % 2) * 0.05), lam("gm_fruit" + k, () => ({ color: ["#e2453c", "#3fae6a", "#f08a2c"][k] })));
+      plane("gm_photo", signTex("gm_photoT", [["#1 SON", 80]], "#ffffff", "#c8322e", "#7a5636", 384, 256), 0.6, 0.4, X + 2.9, 1.8, -2.98);
+      b.add(new THREE.CylinderGeometry(0.2, 0.17, 0.35, 16, 1, true).translate(X - 0.4, 0.175, -1.25), lam("gm_bucket", () => ({ color: "#3b7dd8", side: THREE.DoubleSide })));
+      b.add(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 16).translate(X - 0.4, 0.06, -1.25), lam("gm_bucketIn", () => ({ color: "#2f5fb3" })));
+    }
+
+    // ================= the prize stage: x 74..86, z -4..7 (a dark hall) =================
+    { const X = STAGE[0];
+      box(lam("gm_hallFloor", () => ({ color: "#3a2f45" })), X - 8, -0.02, -4, X + 8, 0, 8);
+      box(lam("gm_stage", () => ({ color: "#8a5a3a" })), X - 5, 0, -4, X + 5, 0.6, 0.4); box(lam("gm_stageEdge", () => ({ color: "#f2c230" })), X - 5, 0.55, 0.38, X + 5, 0.6, 0.44);
+      const curt = lam("gm_curtM", () => ({ map: curtainTex(), side: THREE.DoubleSide }));
+      box(curt, X - 6, 0, -4.2, X + 6, 6, -4.0, 1.4); box(curt, X - 6, 3.6, -3.9, X + 6, 4.4, -3.7, 1.4);
+      for (const s of [-1, 1]) box(curt, X + s * 4.6 - 0.7, 0, -3.9, X + s * 4.6 + 0.7, 6, -3.0, 1.4);
+      plane("gm_prizeB", prizeBannerTex(), 4.4, 1.1, X, 3.05, -3.95);
+      box(lam("gm_podium", () => ({ color: "#1f2230" })), X + 1.2, 0.6, -2.2, X + 1.9, 1.75, -1.7); box(lam("gm_podTop", () => ({ color: "#f2c230" })), X + 1.15, 1.75, -2.25, X + 1.95, 1.8, -1.65);
+      // audience chairs (the audience cards sit on them)
+      for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) { const x = X - 3.3 + k * 1.1, z = 2.2 + row * 1.5; box(lam("gm_seat", () => ({ color: "#8a2230" })), x - 0.3, 0.4, z - 0.25, x + 0.3, 0.48, z + 0.25); box(lam("gm_seat", () => ({ color: "#8a2230" })), x - 0.3, 0.48, z + 0.2, x + 0.3, 1.1, z + 0.28); }
+      this.spot = new THREE.SpotLight("#fff1d0", 0, 18, 0.38, 0.5, 1.2); this.spot.position.set(X, 7.5, 3.0); this.spot.target.position.set(X, 0.6, -1.5); R.add(this.spot, this.spot.target);
+      this.beam = new THREE.Mesh(new THREE.ConeGeometry(1.25, 6.8, 32, 1, true), new THREE.MeshBasicMaterial({ color: "#fff3d6", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
+      this.beam.position.set(X, 4.0, 0.7); this.beam.rotation.x = 0.66; this.beam.layers.set(NOINK); R.add(this.beam);
+    }
+    b.build(R);
+
+  }
+
+  private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
+  private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
+
+  update(f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    const t = f / FPS, s = shotAt(f), id = s.id;
+    const c = camAt(f), sh = shakeAt(f);
+    cam.position.set(c.pos[0] + sh * 0.3, c.pos[1] + sh * 0.2, c.pos[2]); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ((c.roll ?? 0) + sh * 0.4);
+    cam.fov = c.fov; cam.near = 0.03; cam.far = 1200; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
+    const focus = V(...c.look);
+    const outside = false, night = false, hall = id === 14;
+    const sunDir = V(-0.62, 0.42, 0.66).normalize(); // warm, low, late-afternoon sun
+    this.hemi.intensity = hall ? 0.22 : 0.7; this.hemi.color.set("#ffe7c8"); this.hemi.groundColor.set("#7f78c8"); this.sun.color.set("#ffc890"); this.sun.intensity = hall ? 0.25 : 2.0;
+    const RR = outside ? 25 : 8; this.sun.position.copy(focus).addScaledVector(sunDir, 40); this.sun.target.position.copy(focus);
+    const scam = this.sun.shadow.camera; scam.left = -RR; scam.right = RR; scam.top = RR; scam.bottom = -RR; scam.near = 1; scam.far = 120; scam.updateProjectionMatrix();
+    this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.02;
+    this.fill.position.set(focus.x, 3.2, focus.z + 1.5); this.fill.intensity = hall ? 0 : 0.7;
+    TONE.uLitCol.value.set(1.62, 1.44, 1.2); TONE.uShadeCol.value.set(0.42, 0.37, 0.62); TONE.uShadeLift.value.set(0.07, 0.06, 0.16); // warm light, purple-blue shade (never black)
+    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...LOOK.day.bounce); TONE.uSat.value = 1.12;
+    CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad; CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
+    const su = this.skyMat.uniforms; LOOK.day.sky.c.forEach((hx, i) => srgb(hx, su["c" + i].value));
+    const e = LOOK.day.sky.e.map((d) => THREE.MathUtils.degToRad(d)); su.e.value.set(e[1], e[2], e[3], e[4]);
+    this.sky.position.copy(cam.position);
+    this.fog.color.set(L.fog); scene.fog = this.fog; scene.background = null;
+    const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
+    const light2D = (mirror: boolean) => Math.round(Math.atan2(-sunDir.y, sunDir.dot(right) * (mirror ? -1 : 1)) / (Math.PI / 4)) * (Math.PI / 4);
+
+    // ---- cast ----
+    const cards: Card[] = [], fxc: FxCard[] = [];
+    const person = (name: string, o: Outfit, x: number, z: number, expr: Expr, opt: PO) => {
+      const mirror = !!opt.mirror, light = light2D(mirror), bl = opt.blink ?? ((t + hh(opt.seed, 12) * 2.3) % 2.3 < 0.1);
+      const ph = q(opt.phase ?? 0, 32), wv = opt.wave === undefined ? undefined : q(opt.wave, 6);
+      const key = `${name}|${expr}|${opt.mode ?? "stand"}|${opt.side ? 1 : 0}|${ph}|${wv}|${q(opt.tilt ?? 0, 1)}|${q(opt.headTilt ?? 0, 1)}|${bl ? 1 : 0}|${light.toFixed(2)}|${opt.look ?? 0}|${opt.overKey ?? ""}`;
+      const draw = (p: Pen) => {
+        if (opt.side) bodySide(p, o, { phase: ph, expr, mode: opt.mode === "march" ? "march" : "stand", blink: bl, light, seed: opt.seed, stride: 1.2 });
+        else bodyFront(p, o, { phase: ph, expr, mode: opt.mode ?? "stand", blink: bl, light, seed: opt.seed, wave: wv, tilt: opt.tilt, headTilt: opt.headTilt, look: opt.look, facing: 0 });
+        opt.over?.(p);
+      };
+      cards.push({ key, draw, at: [x, opt.y ?? 0, z], mirror, scale: opt.scale });
+      if ((opt.y ?? 0) < 0.1) fxc.push({ key: "blob", cw: 128, ch: 128, draw: (p) => fxContact(p, "#6a6470"), at: [x, 0.012, z], w: 0.8, h: 0.5, flat: true });
+    };
+    // pop-up words / bubbles / illustration cards are locked to the screen (upper part), always fully visible
+    let hudN = 0;
+    const txt = (key: string, s2: string, col = "#ffffff", rot = -0.06, t0 = -1) => {
+      const u = t0 < 0 ? 1 : clamp01((t - t0) * 6); if (u <= 0) return;
+      const fw = Math.min(0.9, Math.max(0.34, 0.26 + 0.062 * s2.length)) * (0.7 + 0.3 * u);
+      fxc.push({ key: "tx" + key, cw: 512, ch: 256, draw: (pp) => drawText(pp, s2, col, rot, s2.length > 7 ? 70 : 100), at: [0, 0, 0], w: 1, h: 1, hud: { sx: 0, sy: 0.62 - 0.26 * hudN++, fw } });
+    };
+    const speech = (key: string, s2: string, t0 = -1) => {
+      if (t0 >= 0 && t < t0) return; const ml = Math.max(...s2.split("\n").map((l) => l.length));
+      fxc.push({ key: "sp" + key, cw: 512, ch: 256, draw: (pp) => drawSpeech(pp, s2, ml > 14 ? 40 : 54), at: [0, 0, 0], w: 1, h: 1, hud: { sx: 0.04, sy: 0.58 - 0.3 * hudN++, fw: 0.86 } });
+    };
+    /** a big screen-locked illustration (512x512), centred a bit above the middle */
+    const card = (key: string, draw: (p: Pen) => void, t0: number, t1 = 1e9, fw = 0.72, sy = 0.12) => {
+      if (t < t0 || t > t1) return; const u = clamp01((t - t0) * 5);
+      fxc.push({ key: "cd" + key, cw: 512, ch: 512, draw, at: [0, 0, 0], w: 1, h: 1, rot: 0, hud: { sx: 0, sy, fw: fw * (0.6 + 0.4 * u) } });
+    };
+    const sparkle = (p: V3, size: number, t0: number) => { const u = (t - t0) * 2; if (u < 0 || u > 1.4) return; fxc.push({ key: "spk", cw: 128, ch: 128, draw: drawSparkle, at: p, w: size * (0.5 + 0.5 * Math.min(1, u * 3)), h: size * (0.5 + 0.5 * Math.min(1, u * 3)), rot: u * 2 }); };
+    const burst = (p: V3, size: number, t0: number) => { const u = (t - t0) / 0.4; if (u > 0 && u < 1) fxc.push({ key: "burst" + q(u, 12), cw: 512, ch: 512, draw: (pp) => fxBurst(pp, u), at: p, w: size * (0.6 + u), h: size * (0.6 + u) }); };
+    const sweat = (p: V3, t0 = 0) => { const u = ((t - t0) * 1.4) % 1; fxc.push({ key: "sweat", cw: 128, ch: 128, draw: drawSweat, at: [p[0], p[1] - u * 0.12, p[2]], w: 0.13, h: 0.13 }); };
+    const heart = (p: V3, t0: number) => { const u = t - t0; if (u < 0) return; fxc.push({ key: "heart", cw: 128, ch: 128, draw: drawHeart, at: [p[0], p[1] + (u % 1.2) * 0.25, p[2]], w: 0.18, h: 0.18 }); };
+    const stink = (p: V3, t0: number) => { if (t < t0) return; const ph = q((t * 0.6) % 1, 16); fxc.push({ key: "stink" + ph, cw: 512, ch: 256, draw: (pp) => drawStink(pp, ph), at: p, w: 0.7, h: 0.35, soft: true }); };
+    const puff = (p: V3, size: number, t0: number, col = "#9ad04a") => { const u = (t - t0) / 0.6; if (u > 0 && u < 1) fxc.push({ key: "puff" + col + q(u, 12), cw: 256, ch: 256, draw: (pp) => fxPuff(pp, u), at: [p[0], p[1] - u * 0.15, p[2]], w: size * (0.5 + u), h: size * (0.5 + u) }); };
+
+    const BARRY_O = (p: Pen) => { stetho(p); tag(p, "BARRY"); };
+    const BOSS_O = (p: Pen) => { specs(p); tag(p, "CHIEF", "#fff3c4"); clipboard(p); };
+    const DOC_O = (p: Pen) => tag(p, "DR.", "#dbe8ff");
+    const T0 = s.t0;
+    // props per shot
+    this.pigs.forEach((pg, k) => { pg.position.y = Math.abs(Math.sin(t * 6 + k * 2)) * 0.06; pg.rotation.z = Math.sin(t * 9 + k) * 0.05; });
+    this.dish.visible = false; this.glowDish.visible = id >= 5;
+    (this.glowDish.material as THREE.MeshBasicMaterial).color.set(id === 5 && t < at("slow") ? "#cfe9f2" : "#b8f06a");
+    (this.board.material as THREE.MeshBasicMaterial).map = boardStateTex(id >= 11 ? (t >= at("germ3") || id > 11 ? 2 : 1) : 0);
+    this.spot.intensity = id === 14 ? 9 : 0; this.beam.visible = id === 14;
+    const patients = (expr: (i: number) => Expr, opts: (i: number) => Partial<PO> = () => ({})) => BED_X.forEach((x, i) => person("pt" + i, PATIENT(i), x, BED_Z, expr(i), { seed: 30 + i, mode: "sit", y: 0.42, ...opts(i) } as PO));
+
+    if (id === 1) { // hook: Barry raises a cup of germs
+      const lift = ease(t, at("germs") - 0.5, at("germs") + 0.2);
+      person("barry", BARRY, BARRY_LAB[0], BARRY_LAB[2], t > at("worked") ? "grin" : "stern", { seed: 1, over: (p) => { BARRY_O(p); cup(p, lift); }, overKey: "c" + q(lift, 6) });
+      person("tech", TECH, 8.0, -3.1, t > at("germs") ? "shock" : "neutral", { seed: 5, blink: t > at("germs") ? false : undefined });
+      txt("germs", "GERMS?!", "#9ad04a", -0.06, at("germs"));
+      txt("worked", "IT WORKED.", "#ffffff", 0.05, at("worked"));
+    } else if (id === 2) { // the ward: stress, spicy food, acid
+      patients((i) => (i === 1 && t > at("spicy") ? "shock" : i === 2 && t > at("acid") ? "nervous" : "nervous"), (i) => (i === 1 ? { over: (p: Pen) => chili(p), overKey: "chili" } : {}));
+      person("doc1", DOC(0), -8.9, -1.6, "neutral", { seed: 40, over: DOC_O, overKey: "d", headTilt: Math.sin(t * 5) * 6 });
+      person("doc2", DOC(1), -4.0, -1.4, "neutral", { seed: 41, over: DOC_O, overKey: "d", headTilt: Math.sin(t * 5 + 1) * 6 });
+      sweat([BED_X[0] + 0.25, 1.75, BED_Z + 0.1], T0); sweat([BED_X[3] + 0.25, 1.75, BED_Z + 0.1], T0 + 0.3);
+      puff([BED_X[1] + 0.1, 1.85, BED_Z + 0.2], 0.5, at("spicy") + 0.1, "#ff8a5a");
+      txt("stress", "STRESS", "#ffffff", -0.06, at("stress")); txt("spicy", "SPICY FOOD", "#ff7a4a", 0.04, at("spicy")); txt("acid", "ACID", "#9ad04a", -0.04, at("acid"));
+    } else if (id === 3) { // Barry at the microscope; 100 patients; the corkscrew germ
+      person("barry", BARRY, 3.3, -3.25, t > at("corkscrew") ? "shock" : "stern", { seed: 1, over: BARRY_O, overKey: "b", headTilt: -8, blink: t > at("corkscrew") ? false : undefined });
+      txt("hund", "100 PATIENTS", "#ffffff", -0.05, at("hundred"));
+      const ph = q((t * 0.5) % 1, 24); card("scope" + ph, (p) => drawScope(p, ph), at("corkscrew") - 0.1, 1e9, 0.66, -0.05);
+    } else if (id === 4) { // the mocker laughs
+      person("boss", BOSS, BOSS_LAB[0], BOSS_LAB[2], "laugh", { seed: 2, over: BOSS_O, overKey: "x", headTilt: Math.sin(t * 14) * 5 });
+      person("barry", BARRY, 3.4, -3.2, "neutral", { seed: 1, over: BARRY_O, overKey: "b" });
+      speech("boss1", "\"Germs? In stomach acid?\nNothing can live in there.\"", at("germs2") - 0.15);
+    } else if (id === 5) { // dishes: tossed after 2 days; his germ was just slow
+      person("tech", TECH, 6.5, -3.2, "neutral", { seed: 5, wave: t > at("two") - 0.3 && t < at("two") + 0.4 ? 0.6 : undefined });
+      person("barry", BARRY, 5.2, -3.0, t > at("slow") ? "grin" : "nervous", { seed: 1, over: BARRY_O, overKey: "b" });
+      { const u = clamp01((t - at("two") + 0.1) / 0.6); if (u > 0 && u < 1) { this.dish.visible = true; this.dish.position.set(lerp(6.4, 7.0, u), 1.2 + Math.sin(u * Math.PI) * 0.5 - u * 0.6, lerp(-3.6, -3.25, u)); this.dish.rotation.set(u * 9, 0, u * 5); } }
+      if (t > at("slow")) sparkle([6.3, 1.15, -4.1], 0.35, at("slow"));
+      txt("noth", "NOTHING.", "#ffffff", 0.05, at("nothing2")); txt("2d", "2 DAYS", "#ff6a5a", -0.06, at("two")); txt("slow", "...JUST SLOW", "#b8f06a", 0.04, at("slow"));
+    } else if (id === 6) { // the pigs were totally fine
+      person("barry", BARRY, 10.2, -1.0, t > at("fine") ? "dazed" : "stern", { seed: 1, over: (p) => { BARRY_O(p); clipboard(p); }, overKey: "bc" });
+      this.pigs.forEach((pg, k) => heart([pg.position.x, 1.0, pg.position.z], at("fine") + k * 0.2));
+      txt("fine", "TOTALLY FINE", "#f5a8b8", -0.05, at("fine"));
+    } else if (id === 7) { // mocker #2, smug, by the pigs
+      person("boss", BOSS, 10.1, -1.6, "grin", { seed: 2, over: BOSS_O, overKey: "x" });
+      speech("boss2", "\"Maybe ask the pigs\nfor a second opinion.\"", T0 + 0.1);
+    } else if (id === 8) { // he drinks it; colleagues freak out
+      const lift = ease(t, at("mixed"), at("drank") - 0.1);
+      person("barry", BARRY, BARRY_LAB[0], BARRY_LAB[2], t > at("drank") ? "dazed" : "stern", { seed: 1, over: (p) => { BARRY_O(p); cup(p, lift); }, overKey: "c" + q(lift, 6), headTilt: t > at("drank") - 0.2 && t < at("drank") + 0.5 ? -14 : 0 });
+      const e: Expr = t > at("drank") ? "shock" : "neutral";
+      [[2.1, -3.95], [5.0, -4.0], [6.0, -3.5]].forEach(([x, z], k) => person("dc" + k, DOC(k), x, z, e, { seed: 50 + k, over: DOC_O, overKey: "d", blink: e === "shock" ? false : undefined }));
+      txt("gulp", "*GULP*", "#9ad04a", -0.08, at("drank"));
+    } else if (id === 9) { // home: throwing up; mom: his breath smells terrible
+      person("barry", BARRY, HOME[0] - 0.4, -1.75, "dazed", { seed: 1, over: (p) => greenFace(p), overKey: "g", headTilt: Math.sin(t * 3) * 8 });
+      person("mom", MOM, HOME[0] + 1.3, -0.9, t > at("breath") ? "shock" : "nervous", { seed: 6, over: (p) => curlsHair(p, MOM.hair!), overKey: "m" });
+      puff([HOME[0] - 0.4, 1.0, -1.35], 0.5, at("throwing"), "#9ad04a"); puff([HOME[0] - 0.35, 0.9, -1.35], 0.4, at("throwing") + 0.7, "#9ad04a");
+      stink([HOME[0] - 0.1, 1.95, -1.55], at("breath") - 0.2);
+      txt("blegh", "BLEGH!", "#9ad04a", -0.08, at("throwing")); txt("stinky", "TERRIBLE BREATH", "#ffffff", 0.05, at("terrible"));
+    } else if (id === 10) { // everyone thinks he's lost it
+      patients(() => "stern", (i) => ({ headTilt: 10 * (i % 2 ? 1 : -1) }));
+      [[-5.0, -0.6], [-4.3, -0.9], [-2.4, -0.5]].forEach(([x, z], k) => person("dw" + k, DOC(k + 1), x, z, k === 1 ? "laugh" : "stern", { seed: 60 + k, over: DOC_O, overKey: "d", headTilt: k === 0 ? 12 : -12 }));
+      person("boss", BOSS, -3.4, -1.3, "laugh", { seed: 2, over: BOSS_O, overKey: "x", headTilt: Math.sin(t * 12) * 5 });
+      person("barry", BARRY, -1.2, 0.6, "relief", { seed: 1, over: BARRY_O, overKey: "b" });
+      txt("lost", "LOST IT?!", "#ffffff", -0.05, at("lost"));
+    } else if (id === 11) { // "You see": an ulcer is like a splinter
+      person("barry", BARRY, BOARD[0] - 1.25, -4.1, "grin", { seed: 1, over: BARRY_O, overKey: "b", wave: 0.7 });
+      card("spl" + (t > at("pull") ? 2 : t > at("bandage") ? 1 : 0), (p) => drawSplinter(p, t > at("pull") ? 2 : t > at("bandage") ? 1 : 0), at("splinter"), at("germ3") - 0.1, 0.7, 0.1);
+      card("stom", drawStomach, at("germ3") - 0.1, 1e9, 0.7, 0.1);
+    } else if (id === 12) { // antibiotics; healed; cured with a few pills
+      patients((i) => (t > at("pills") - 0.2 + i * 0.25 ? "laugh" : "neutral"), () => ({ wave: t > at("pills") ? 0.6 : undefined }));
+      person("barry", BARRY, -6.6, -1.4, "grin", { seed: 1, over: (p) => { BARRY_O(p); pillBottle(p); }, overKey: "bp" });
+      BED_X.forEach((x, i) => sparkle([x, 1.9, BED_Z + 0.2], 0.35, at("pills") + i * 0.25));
+      txt("healed", "HEALED", "#b8f06a", -0.05, at("healed"));
+    } else if (id === 13) { // his boss stopped laughing
+      person("boss", BOSS, BOSS_LAB[0], BOSS_LAB[2], t > at("stopped") + 0.2 ? "nervous" : "stern", { seed: 2, over: BOSS_O, overKey: "x" });
+      if (t > at("stopped") + 0.3) sweat([BOSS_LAB[0] + 0.22, 1.72, BOSS_LAB[2] + 0.12], at("stopped"));
+      card("cricket", drawCricket, at("stopped") + 0.35, 1e9, 0.5, 0.55);
+    } else if (id === 14) { // the prize
+      person("barry", BARRY, STAGE[0], STAGE[2], "grin", { seed: 1, y: STAGE[1], over: (p) => { stetho(p); medal(p); }, overKey: "med", wave: t > at("drinking") ? 0.8 : undefined });
+      person("pres", PRESENTER, STAGE[0] + 1.6, STAGE[2] - 0.2, "grin", { seed: 7, y: STAGE[1] });
+      for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) { const x = STAGE[0] - 3.3 + k * 1.1, z = 2.2 + row * 1.5; if (row === 0 && k === 2) continue;
+        person("au" + row + k, SHOPPER(row * 7 + k), x, z, "grin", { seed: 70 + row * 7 + k, mode: "sit", y: 0.05, wave: Math.sin(t * 10 + k + row) > 0 ? 0.5 : 0.2 }); }
+      person("boss", BOSS, STAGE[0] - 3.3 + 2 * 1.1, 2.2, "nervous", { seed: 2, mode: "sit", y: 0.05, over: BOSS_O, overKey: "x" });
+      burst([STAGE[0], 2.6, STAGE[2] + 0.3], 1.3, at("drinking"));
+      txt("nobel", "NOBEL PRIZE", "#f2c230", -0.05, at("nobel"));
+    }
+
+    // ---- cards -> meshes ----
+    let ai = 0;
+    for (const p of cards) {
+      const a = this.actor(ai++), d = cam.position.distanceTo(this.v.set(p.at[0], p.at[1] + 1.2, p.at[2]));
+      const [w, h, k] = tier(d);
+      a.r = this.pool.req(p.key, w, h, k, p.draw);
+      a.mesh.visible = true; a.mesh.position.set(...p.at);
+      a.mesh.rotation.set(0, Math.atan2(cam.position.x - p.at[0], cam.position.z - p.at[2]), p.roll ?? 0);
+      const s2 = p.scale ?? 1; a.mesh.scale.set(p.mirror ? -s2 : s2, s2, s2); a.mesh.castShadow = false;
+    }
+    for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+    let fi = 0;
+    for (const p of fxc) {
+      const e2 = this.fx(fi++);
+      e2.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw);
+      e2.use(!!p.soft); e2.mesh.visible = true; e2.mesh.position.set(...p.at);
+      if (p.hud) { // place just in front of the lens at a fixed spot of the frame
+        const D = 0.2, hh2 = D * Math.tan((cam.fov * Math.PI) / 360), hw2 = hh2 * cam.aspect;
+        const fwd = this.v.set(0, 0, -1).applyQuaternion(cam.quaternion);
+        const pos = cam.position.clone().addScaledVector(fwd, D)
+          .addScaledVector(new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), p.hud.sx * hw2)
+          .addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), p.hud.sy * hh2);
+        e2.mesh.position.copy(pos); e2.mesh.quaternion.copy(cam.quaternion); e2.mesh.rotateZ(p.rot ?? 0);
+        const W2 = p.hud.fw * 2 * hw2; e2.mesh.scale.set(W2, W2 * (p.ch / p.cw), 1); e2.mesh.renderOrder = 20; continue;
+      }
+      e2.mesh.renderOrder = 0;
+      if (p.flat) e2.mesh.rotation.set(-Math.PI / 2, 0, p.rot ?? 0); else { e2.mesh.quaternion.copy(cam.quaternion); e2.mesh.rotateZ(p.rot ?? 0); }
+      e2.mesh.scale.set(p.w, p.h, 1);
+    }
+    for (let i = fi; i < this.fxs.length; i++) this.fxs[i].mesh.visible = false;
+    this.pool.flush();
+    for (let i = 0; i < ai; i++) this.actors[i].bind();
+    for (let i = 0; i < fi; i++) this.fxs[i].bind();
+    return focus;
+  }
+}
