@@ -60,7 +60,7 @@ const CAMS: Key[][] = [
   glide(5, cam(SUITE, [2.3, 1.65, 1.8], [0.25, 1.0, -1.6], 58), cam(SUITE, [1.9, 1.6, 1.4], [0.25, 1.0, -1.6], 56, 0.02)),
   // 7 "The government is selling the Eiffel Tower..." (Lustig, lip-synced) / "...you can't tell anyone" (dealers gasp)
   glide2(6, cam(SUITE, [0.3, 1.3, -0.6], [-0.05, 1.5, -2.55], 44, 0.03), cam(SUITE, [0.2, 1.32, -0.9], [-0.05, 1.5, -2.55], 42, 0.04), KW.tell - 0.1,
-    cam(SUITE, [-0.2, 1.45, -2.2], [0, 1.2, 0.0], 56, -0.02), cam(SUITE, [-0.2, 1.42, -1.9], [0, 1.2, 0.0], 54, -0.03)),
+    cam(SUITE, [0.1, 1.55, 1.7], [0, 1.15, -1.4], 58, -0.02), cam(SUITE, [0.05, 1.52, 1.35], [0, 1.15, -1.4], 56, -0.03)),
   // 8 André Poisson wanted it badly
   glide(7, cam(SUITE, [1.4, 1.3, -0.05], [1.0, 1.45, -1.45], 42, -0.03), cam(SUITE, [1.35, 1.33, -0.3], [1.0, 1.47, -1.45], 38, -0.05)),
   // 9 his wife wasn't buying it (lip-synced, arms crossed)
