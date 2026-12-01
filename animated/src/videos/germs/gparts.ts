@@ -145,3 +145,14 @@ export const makePig = (seed: number) => {
   b.build(g);
   return g;
 };
+
+/** warm honey wood planks (one 2.4 m repeat) */
+export const woodFloorTex = () => ctex("gm_woodfloor", 1024, 1024, (g, r) => {
+  const cols = ["#c98a4a", "#d39656", "#bf7f42", "#cf9050", "#b8773c"];
+  for (let row = 0; row < 8; row++) { let x = -r() * 300; while (x < 1024) { const w = 260 + r() * 240; const c = cols[Math.floor(r() * cols.length)];
+    g.fillStyle = c; g.fillRect(x, row * 128, w, 128);
+    for (let k = 0; k < 7; k++) { g.strokeStyle = `rgba(90,50,20,${0.08 + r() * 0.1})`; g.lineWidth = 2 + r() * 2; const y = row * 128 + 14 + r() * 100; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + w * 0.3, y + (r() - 0.5) * 16, x + w * 0.7, y + (r() - 0.5) * 16, x + w, y); g.stroke(); }
+    g.fillStyle = "rgba(255,235,200,0.18)"; g.fillRect(x, row * 128 + 4, w, 10);
+    g.fillStyle = "#6b3f1e"; g.fillRect(x, row * 128, 4, 128); x += w; } g.fillStyle = "#6b3f1e"; g.fillRect(0, row * 128, 1024, 4); }
+  for (let k = 0; k < 4; k++) { const gr = g.createRadialGradient(r() * 1024, r() * 1024, 0, r() * 1024, r() * 1024, 200); gr.addColorStop(0, "rgba(255,240,210,0.22)"); gr.addColorStop(1, "rgba(255,240,210,0)"); g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024); }
+});

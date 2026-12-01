@@ -8,11 +8,10 @@ import { cloudHD, CLOUD_DAY, ctex } from "../bridge/paint";
 import { TONE, CHAR } from "../bridge/shade";
 import { LIGHTS, LOOK } from "../bridge/lights";
 import { NOINK } from "../bridge/ink";
-import { storeFloorTex } from "../lamp/ltex";
 import { SHOPPER, drawText, drawSpeech, drawSweat, drawSparkle, drawHeart, signTex, wallTex } from "../lamp/ltoon";
 import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, MOUTH, QUOTES, BED_X, BED_Z, BARRY_LAB, BOSS_LAB, BOARD, PEN, HOME, STAGE, ease, clamp01, lerp, lerp3 } from "./gstory";
 import { BARRY, BOSS, TECH, MOM, PRESENTER, PATIENT, DOC, stetho, tag, specs, cup, greenFace, medal, pillBottle, chili, clipboard, curlsHair,
-  drawScope, drawSplinter, drawStomach, drawStink, drawCricket, windowTex, stressPosterTex, binSignTex, pigSignTex, boardStateTex, curtainTex, prizeBannerTex, strawTex, kitchenFloorTex, makePig } from "./gparts";
+  drawScope, drawSplinter, drawStomach, drawStink, drawCricket, windowTex, stressPosterTex, binSignTex, pigSignTex, boardStateTex, curtainTex, prizeBannerTex, strawTex, kitchenFloorTex, makePig, woodFloorTex } from "./gparts";
 
 const L = { ...LIGHTS.day, fog: "#dfe8f2", fogNear: 60, fogFar: 400 };
 const srgb = (hex: string, out: THREE.Color) => out.set(hex).convertLinearToSRGB();
@@ -70,15 +69,15 @@ export class GWorld {
     const counterM = lam("lp_counter", () => ({ color: "#3d6e8f" })), topM = lam("lp_top", () => ({ color: "#f2efe6" }));
     const panel = new THREE.MeshBasicMaterial({ color: "#fffaf0" });
     const glowM = new THREE.MeshBasicMaterial({ color: "#fff6d8" });
-    const pastel = (k: number) => lam("gm_pastel" + k, () => ({ color: ["#9fd3c7", "#f7c6a3", "#c9b6e4", "#f3e08a", "#a8cdf0"][k % 5] }));
+    const pastel = (k: number) => lam("gm_pastel" + k, () => ({ color: ["#f08a5a", "#9b7ad8", "#f2c230", "#e85a8a", "#4f8fe0"][k % 5] }));
     // ================= hospital wing: x -12..14, z -5..5, ceiling 3.4 =================
-    box(lam("gm_floor", () => ({ map: storeFloorTex() })), -12, -0.02, -5, 14, 0, 5, 2.4);
-    const wallW = lam("gm_wallW", () => ({ map: wallTex("#f4efe4", "#7fbfb0") })), wallL = lam("gm_wallL", () => ({ map: wallTex("#eef3f6", "#8fa9d6") }));
+    box(lam("gm_floor", () => ({ map: woodFloorTex() })), -12, -0.02, -5, 14, 0, 5, 2.4);
+    const wallW = lam("gm_wallW", () => ({ map: wallTex("#4fb3a0", "#f29a4a") })), wallL = lam("gm_wallL", () => ({ map: wallTex("#6f9be6", "#f2c230") }));
     box(wallW, -12, 0, -5.1, -0.6, 3.4, -4.95, 2); box(wallL, -0.6, 0, -5.1, 14, 3.4, -4.95, 2);
     box(wallW, -12.15, 0, -5, -12, 3.4, 5, 2); box(wallL, 14, 0, -5, 14.15, 3.4, 5, 2);
-    { const cm = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), lam("gm_ceilP", () => ({ color: "#f6f3ec", side: THREE.DoubleSide }))); cm.rotation.x = Math.PI / 2; cm.position.set(1, 3.4, 0); R.add(cm); }
+    { const cm = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), lam("gm_ceilP", () => ({ color: "#f6d9a8", side: THREE.DoubleSide }))); cm.rotation.x = Math.PI / 2; cm.position.set(1, 3.4, 0); R.add(cm); }
     for (let x = -10; x <= 12; x += 3.2) for (const z of [-2.8, 1.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ color: "#fffbef" })); m.rotation.x = Math.PI / 2; m.position.set(x, 3.39, z); m.layers.set(NOINK); R.add(m); }
-    box(lam("gm_skirt", () => ({ color: "#5f9e8f" })), -12, 0, -4.97, 14, 0.14, -4.93);
+    box(lam("gm_skirt", () => ({ color: "#2f5f8f" })), -12, 0, -4.97, 14, 0.14, -4.93);
     // windows along the back wall: warm late-afternoon light outside
     for (const x of [-9.15, -6.65, -4.15, 2.0, 5.6, 9.2]) {
       const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({ map: windowTex() })); w.position.set(x, 2.15, -4.93); w.layers.set(NOINK); R.add(w);
@@ -93,14 +92,14 @@ export class GWorld {
       box(white, x - 0.36, 0.5, -4.72, x + 0.36, 0.62, -4.38);                                   // pillow
       box(pastel(i), x - 0.48, 0.48, -3.3, x + 0.48, 0.66, -2.48);                               // blanket over the legs
       box(metal, x + 0.47, 0.5, -2.52, x + 0.5, 0.95, -2.48); box(white, x + 0.3, 0.62, -2.48, x + 0.62, 0.86, -2.46); // chart at the foot
-      box(lam("gm_table", () => ({ color: "#d9cdb4" })), x + 0.6, 0, -4.7, x + 1.0, 0.7, -4.3);
+      box(lam("gm_table", () => ({ color: "#8fd0c4" })), x + 0.6, 0, -4.7, x + 1.0, 0.7, -4.3);
       b.add(new THREE.CylinderGeometry(0.04, 0.035, 0.12, 10).translate(x + 0.7, 0.76, -4.5), glass);
       b.add(new THREE.CylinderGeometry(0.05, 0.04, 0.14, 10).translate(x + 0.88, 0.77, -4.55), pastel(i + 2));
       for (let k = 0; k < 3; k++) b.add(new THREE.SphereGeometry(0.04, 8, 6).translate(x + 0.86 + (k - 1) * 0.04, 0.9 + (k % 2) * 0.03, -4.55), lam("gm_flower" + k, () => ({ color: ["#e85a8a", "#f2c230", "#ffffff"][k] })));
       b.add(new THREE.CylinderGeometry(0.012, 0.012, 1.8, 6).translate(x - 0.72, 0.9, -4.2), metal); b.add(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 12).translate(x - 0.72, 0.02, -4.2), metal);
       box(lam("gm_iv", () => ({ color: "#d6ecf7" })), x - 0.82, 1.55, -4.24, x - 0.62, 1.8, -4.16);
       // curtain between beds (pastel, folded)
-      if (i < 3) { const cx = x + 1.25; for (let k = 0; k < 2; k++) box(lam("gm_curt", () => ({ color: "#bfe0da" })), cx - 0.03 + (k % 2) * 0.04, 0.35, -4.85 + k * 0.32, cx + 0.02 + (k % 2) * 0.04, 2.6, -4.55 + k * 0.32); }
+      if (i < 3) { const cx = x + 1.25; for (let k = 0; k < 2; k++) box(lam("gm_curt", () => ({ color: "#f29aa8" })), cx - 0.03 + (k % 2) * 0.04, 0.35, -4.85 + k * 0.32, cx + 0.02 + (k % 2) * 0.04, 2.6, -4.55 + k * 0.32); }
     });
     b.add(new THREE.CylinderGeometry(0.015, 0.015, 11, 6).rotateZ(Math.PI / 2).translate(-6.6, 2.62, -2.9), metal);
     plane("gm_stressP", stressPosterTex(), 0.75, 1.0, -11.0, 1.95, -4.92); plane("gm_stressP2", stressPosterTex(), 0.6, 0.8, -1.6, 1.9, -4.92);
@@ -113,7 +112,7 @@ export class GWorld {
     this.board = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.2), new THREE.MeshBasicMaterial({ map: boardStateTex(0) })); this.board.position.set(BOARD[0], BOARD[1], -4.89); this.board.layers.set(NOINK); R.add(this.board);
     box(metal, BOARD[0] - 0.9, BOARD[1] - 0.72, -4.9, BOARD[0] + 0.9, BOARD[1] - 0.68, -4.8);
     // ---- the lab: bench, microscope, dishes, beakers, sample rack (100), incubator, trash, shelves ----
-    const benchTop = lam("gm_benchTop", () => ({ color: "#f2efe6" })), cab = lam("gm_cab", () => ({ color: "#6f93b8" }));
+    const benchTop = lam("gm_benchTop", () => ({ color: "#fff1cc" })), cab = lam("gm_cab", () => ({ color: "#f08a5a" }));
     box(cab, 1.4, 0, -4.9, 8.4, 0.9, -4.0); box(benchTop, 1.35, 0.9, -4.92, 8.45, 0.96, -3.95);
     for (let k = 0; k < 7; k++) box(lam("gm_knob", () => ({ color: "#2b2f3a" })), 1.85 + k, 0.62, -3.99, 1.95 + k, 0.66, -3.97);
     // microscope
@@ -124,11 +123,11 @@ export class GWorld {
     for (let k = 0; k < 5; k++) { const x = 6.6 + k * 0.28; b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 14).translate(x, 1.06, -4.5), glass);
       b.add(new THREE.CylinderGeometry(0.055, 0.055, 0.1 + (k % 3) * 0.04, 14).translate(x, 1.0 + (k % 3) * 0.02, -4.5), lam("gm_liq" + k, () => ({ color: ["#7fbf3a", "#e87ab0", "#3b7dd8", "#f2c230", "#e2453c"][k] }))); }
     // the sample rack: 100 tubes
-    box(lam("gm_rack", () => ({ color: "#e8e2d6" })), 5.35, 0.96, -4.7, 6.35, 1.02, -4.2);
+    box(lam("gm_rack", () => ({ color: "#4f8fe0" })), 5.35, 0.96, -4.7, 6.35, 1.02, -4.2);
     for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6).translate(5.4 + i * 0.1, 1.08, -4.66 + j * 0.05), lam("gm_tube" + ((i + j) % 3), () => ({ color: ["#f29aa8", "#fbe3a0", "#cfe9f2"][(i + j) % 3] })));
     plane("gm_100", signTex("gm_100T", [["100", 110]], "#ffffff", "#c8322e", "#c8322e", 256, 160), 0.3, 0.19, 5.85, 1.18, -4.15);
     // incubator + trash bin with its sign
-    box(lam("gm_incub", () => ({ color: "#dfe3e8" })), 8.5, 0, -4.9, 9.4, 1.6, -4.1); box(glass, 8.6, 0.5, -4.1, 9.3, 1.4, -4.08);
+    box(lam("gm_incub", () => ({ color: "#9b7ad8" })), 8.5, 0, -4.9, 9.4, 1.6, -4.1); box(glass, 8.6, 0.5, -4.1, 9.3, 1.4, -4.08);
     plane("gm_incT", signTex("gm_incTT", [["INCUBATOR", 60]], "#ffffff", "#1c1c22", "#3b7dd8", 512, 128), 0.8, 0.2, 8.95, 1.5, -4.08);
     b.add(new THREE.CylinderGeometry(0.24, 0.21, 0.6, 16).translate(7.0, 0.3, -3.25), lam("gm_bin", () => ({ color: "#c8322e" })));
     plane("gm_binS", binSignTex(), 0.5, 0.25, 7.0, 0.72, -3.0);
@@ -200,13 +199,13 @@ export class GWorld {
     const focus = V(...c.look);
     const outside = false, night = false, hall = id === 14;
     const sunDir = V(-0.62, 0.42, 0.66).normalize(); // warm, low, late-afternoon sun
-    this.hemi.intensity = hall ? 0.22 : 0.7; this.hemi.color.set("#ffe7c8"); this.hemi.groundColor.set("#7f78c8"); this.sun.color.set("#ffc890"); this.sun.intensity = hall ? 0.25 : 2.0;
+    this.hemi.intensity = hall ? 0.22 : 0.58; this.hemi.color.set("#ffe7c8"); this.hemi.groundColor.set("#7f78c8"); this.sun.color.set("#ffc890"); this.sun.intensity = hall ? 0.25 : 2.5;
     const RR = outside ? 25 : 8; this.sun.position.copy(focus).addScaledVector(sunDir, 40); this.sun.target.position.copy(focus);
     const scam = this.sun.shadow.camera; scam.left = -RR; scam.right = RR; scam.top = RR; scam.bottom = -RR; scam.near = 1; scam.far = 120; scam.updateProjectionMatrix();
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.02;
     this.fill.position.set(focus.x, 3.2, focus.z + 1.5); this.fill.intensity = hall ? 0 : 0.7;
     TONE.uLitCol.value.set(1.62, 1.44, 1.2); TONE.uShadeCol.value.set(0.42, 0.37, 0.62); TONE.uShadeLift.value.set(0.07, 0.06, 0.16); // warm light, purple-blue shade (never black)
-    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...LOOK.day.bounce); TONE.uSat.value = 1.12;
+    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...LOOK.day.bounce); TONE.uSat.value = 1.32;
     CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad; CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
     const su = this.skyMat.uniforms; LOOK.day.sky.c.forEach((hx, i) => srgb(hx, su["c" + i].value));
     const e = LOOK.day.sky.e.map((d) => THREE.MathUtils.degToRad(d)); su.e.value.set(e[1], e[2], e[3], e[4]);
