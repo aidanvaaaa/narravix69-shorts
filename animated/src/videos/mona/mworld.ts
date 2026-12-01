@@ -54,7 +54,7 @@ export class MWorld {
     const box = (m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
     const P = (n: Parameters<typeof prop>[1], x: number, y: number, z: number, o: Parameters<typeof prop>[5] = {}) => { const g = prop(A, n, x, y, z, o); R.add(g); return g; };
     const gold = surf(A, "laminate_floor_02", 0, "#ffc94a", { nor: 1.6 }), goldD = surf(A, "laminate_floor_02", 0, "#d99a2a", { nor: 1.6 }), metal = lam("mn_metal", () => ({ color: "#8a8e96" }));
-    const leather = surf(A, "velour_velvet", 0, "#7a4a2a", { nor: 0.5 }), wood = surf(A, "dark_paneled_wood", 0, "#c9a07a");
+    const leather = surf(A, "laminate_floor_02", 0, "#b0743e", { nor: 0.8 }), wood = surf(A, "dark_paneled_wood", 0, "#c9a07a");
     /** a framed painting (canvas + gilded frame), facing +z, centred at x,y on a wall at z */
     const framed = (parent: THREE.Object3D, tex: THREE.Texture, w: number, h: number, x: number, y: number, z: number, fw = 0.09) => {
       const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
@@ -100,11 +100,11 @@ export class MWorld {
     // ================= the station (photo: dresden_station_night) =================
     { const [X, , Z] = STATION;
       const case_ = (x: number, z: number, w: number, h: number, d: number, ry: number, col: string) => { const g = new THREE.Group(); g.position.set(X + x, 0, Z + z); g.rotation.y = ry; R.add(g);
-        const m = new THREE.Mesh(boxGeo(V(-w / 2, 0, -d / 2), V(w / 2, h, d / 2)), surf(A, "velour_velvet", 0, col, { nor: 0.5 })); m.castShadow = true; g.add(m);
+        const m = new THREE.Mesh(boxGeo(V(-w / 2, 0, -d / 2), V(w / 2, h, d / 2)), surf(A, "laminate_floor_02", 0, col, { nor: 0.8 })); m.castShadow = true; g.add(m);
         for (const sx of [-0.3, 0.3]) { const s = new THREE.Mesh(boxGeo(V(sx * w - 0.02, -0.002, -d / 2 - 0.005), V(sx * w + 0.02, h + 0.004, d / 2 + 0.005)), lam("mn_strap", () => ({ color: "#3a2414" }))); g.add(s); } return g; };
-      case_(-1.4, -2.3, 0.7, 0.45, 0.4, 0.3, "#7a4a2a"); case_(1.3, -2.6, 0.6, 0.5, 0.35, -0.4, "#5a3a24"); case_(1.35, -2.6, 0.5, 0.3, 0.3, -0.4, "#8a5a32").position.y = 0.5; case_(-1.2, -1.2, 0.55, 0.35, 0.35, 1.2, "#6a3a2a");
+      case_(-1.4, -2.3, 0.7, 0.45, 0.4, 0.3, "#b0743e"); case_(1.3, -2.6, 0.6, 0.5, 0.35, -0.4, "#8a5a34"); case_(1.35, -2.6, 0.5, 0.3, 0.3, -0.4, "#c08850").position.y = 0.5; case_(-1.2, -1.2, 0.55, 0.35, 0.35, 1.2, "#9a6040");
       // the one being searched: base + an open lid
-      const base = case_(-0.15, -1.55, 0.75, 0.22, 0.45, 0.15, "#7a4a2a"); void base;
+      const base = case_(-0.15, -1.55, 0.75, 0.22, 0.45, 0.15, "#b0743e"); void base;
       this.openCase = new THREE.Group(); this.openCase.position.set(X - 0.15, 0.22, Z - 1.55 - 0.22); this.openCase.rotation.y = 0.15; R.add(this.openCase);
       const lid = new THREE.Mesh(boxGeo(V(-0.375, 0, -0.04), V(0.375, 0.45, 0)), leather); lid.rotation.x = -0.35; lid.castShadow = true; this.openCase.add(lid);
       for (let k = 0; k < 4; k++) b.add(boxGeo(V(X - 0.42 + k * 0.17, 0.2, Z - 1.68 + (k % 2) * 0.1), V(X - 0.3 + k * 0.17, 0.26, Z - 1.5 + (k % 2) * 0.1)), lam("mn_cloth" + k, () => ({ color: ["#e8e0d0", "#8a3a3a", "#3a5a8a", "#d9c070"][k] })));
@@ -120,7 +120,7 @@ export class MWorld {
     }
     // ================= Vincenzo's room (photo: lythwood_room) =================
     { const [X, , Z] = APT, tz = Z - 1.65;
-      const trunkM = surf(A, "dark_paneled_wood", 0, "#8a5a3a");
+      const trunkM = surf(A, "laminate_floor_02", 0, "#b97c48", { nor: 1.2 });
       box(trunkM, X - 0.5, 0, tz - 0.3, X + 0.5, 0.42, tz + 0.3, 0.6);
       for (const sx of [-0.3, 0.3]) box(metal, X + sx - 0.025, 0, tz - 0.31, X + sx + 0.025, 0.43, tz + 0.31);
       box(metal, X - 0.06, 0.3, tz + 0.3, X + 0.06, 0.4, tz + 0.32);
@@ -180,7 +180,7 @@ export class MWorld {
       const sway = Math.sin(t * 1.25 + opt.seed * 2.1) * 0.012 + (opt.lean ?? 0);
       cards.push({ key, draw, at: [x, (opt.y ?? 0) + (opt.hop ?? 0), z], mirror, roll: sway });
     };
-    const backOfHead = (p: Pen, o: Outfit) => { const g = p.g; g.save(); g.fillStyle = o.hair ?? ["#6b4423", "#3a2418", "#b5762e", "#2a2a2a"][Math.abs((o.jacket.charCodeAt(2) + o.jacket.charCodeAt(4)) % 4)]; g.strokeStyle = "#1c1c22"; g.lineWidth = 10; g.beginPath(); g.arc(300, 309, 114, 0, 7); g.fill(); g.stroke();
+    const backOfHead = (p: Pen, o: Outfit) => { const g = p.g; g.save(); g.fillStyle = o.hair ?? ["#a0683a", "#d9b06a", "#b5562e", "#7a5232"][Math.abs((o.jacket.charCodeAt(2) + o.jacket.charCodeAt(4)) % 4)]; g.strokeStyle = "#1c1c22"; g.lineWidth = 10; g.beginPath(); g.arc(300, 309, 114, 0, 7); g.fill(); g.stroke();
       g.fillStyle = "rgba(255,255,255,0.12)"; g.beginPath(); g.ellipse(265, 255, 50, 30, -0.5, 0, 7); g.fill(); g.restore(); };
     const sparkle = (p: V3, size: number, t0: number) => { const u = (t - t0) * 2; if (u < 0 || u > 1.4) return; fxc.push({ key: "spk", cw: 128, ch: 128, draw: drawSparkle, at: p, w: size * (0.5 + 0.5 * Math.min(1, u * 3)), h: size * (0.5 + 0.5 * Math.min(1, u * 3)), rot: u * 2 }); };
     const sweat = (p: V3, t0 = 0) => { if (t < t0) return; const u = ((t - t0) * 1.4) % 1; fxc.push({ key: "sweat", cw: 128, ch: 128, draw: drawSweat, at: [p[0], p[1] - u * 0.12, p[2]], w: 0.13, h: 0.13 }); };

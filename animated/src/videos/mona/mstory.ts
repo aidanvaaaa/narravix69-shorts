@@ -26,10 +26,10 @@ export const MONA: V3 = [0, 1.62, WALL_Z + 0.06];
 
 /** which photographed room each shot stands in, and which column of the photo goes behind the action */
 export const SHOT_BD: Record<number, [string, number, string?]> = {
-  1: ["old_room", 0.3], 2: ["cobblestone_parish_road", 0.5], 3: ["old_room", 0.3], 4: ["old_room", 0.3], 5: ["creepy_bathroom", 0.36, "#9a9ab8"],
-  6: ["old_room", 0.3], 7: ["old_room", 0.3], 8: ["cobblestone_parish_road", 0.2], 9: ["old_room", 0.3], 10: ["cobblestone_parish_road", 0.8],
-  11: ["dresden_station_night", 0.5], 12: ["artist_workshop", 0.5], 13: ["old_room", 0.3], 14: ["lythwood_room", 0.62], 15: ["lythwood_room", 0.4],
-  16: ["old_room", 0.3], 17: ["old_room", 0.75], 18: ["quattro_canti", 0.55], 19: ["old_room", 0.3], 20: ["old_room", 0.3],
+  1: ["old_room", 0.2], 2: ["cobblestone_parish_road", 0.5], 3: ["old_room", 0.2], 4: ["old_room", 0.2], 5: ["creepy_bathroom", 0.36, "#9a9ab8"],
+  6: ["old_room", 0.2], 7: ["old_room", 0.2], 8: ["cobblestone_parish_road", 0.2], 9: ["old_room", 0.2], 10: ["cobblestone_parish_road", 0.8],
+  11: ["dresden_station_night", 0.5], 12: ["artist_workshop", 0.5], 13: ["old_room", 0.2], 14: ["lythwood_room", 0.62], 15: ["lythwood_room", 0.4],
+  16: ["old_room", 0.2], 17: ["old_room", 0.75], 18: ["quattro_canti", 0.55], 19: ["old_room", 0.2], 20: ["old_room", 0.2],
 };
 export const BD_CFG: Record<string, { h: number; r: number }> = {
   old_room: { h: 1.75, r: 14 }, cobblestone_parish_road: { h: 1.75, r: 30 }, creepy_bathroom: { h: 1.7, r: 10 }, dresden_station_night: { h: 1.8, r: 40 },

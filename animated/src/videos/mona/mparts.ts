@@ -22,7 +22,7 @@ export const CITIZEN = (i: number): Outfit => {
 /** modern tourists (final shot) */
 export const TOURIST = (i: number): Outfit => {
   const k = i % 12, c = ["#e2453c", "#3b7dd8", "#f2c230", "#3fae6a", "#7b5ac9", "#f08a2c", "#2fb5b0", "#e87ab0"][k % 8];
-  return { jacket: c, pants: ["#3b5b9a", "#2b2f3a", "#6b4a2e"][k % 3], boots: "#3a2a20", hat: k % 4 === 1 ? "cap" : "hair", cap: "#2b2f3a", hair: HAIRS[k % 6], skin: SKINS[(k * 7) % 6], build: k % 5 === 2 ? "stout" : "adult" };
+  return { jacket: c, pants: ["#3b5b9a", "#2b2f3a", "#6b4a2e"][k % 3], boots: "#3a2a20", hat: k % 4 === 1 ? "cap" : "hair", cap: "#2b2f3a", hair: ["#a0683a", "#d9b06a", "#b5562e", "#7a5232", "#e0c890", "#5a3a22"][k % 6], skin: SKINS[(k * 7) % 6], build: k % 5 === 2 ? "stout" : "adult" };
 };
 
 // ---------------- overlays on the 600 x 1000 character cards (head centre 300,309; chest ~430..560) ----------------
