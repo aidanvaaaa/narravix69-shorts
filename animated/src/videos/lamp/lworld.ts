@@ -427,7 +427,7 @@ export class LWorld {
     const speech = (key: string, s2: string, _p: V3, _w: number, t0 = -1) => {
       if (t0 >= 0 && t < t0) return; const ml = Math.max(...s2.split("\n").map((l) => l.length));
       fxc.push({ key: "sp" + key, cw: 512, ch: 256, draw: (pp) => drawSpeech(pp, s2, ml > 14 ? 40 : 54), at: [0, 0, 0], w: 1, h: 1, hud: { sx: 0.04, sy: 0.56 - 0.3 * hudN++, fw: 0.82 } });
-    };    };
+    };
     const sparkle = (p: V3, size: number, t0: number) => { const u = (t - t0) * 2; if (u < 0 || u > 1.4) return; fxc.push({ key: "spk", cw: 128, ch: 128, draw: drawSparkle, at: p, w: size * (0.5 + 0.5 * Math.sin(u * 3)), h: size * (0.5 + 0.5 * Math.sin(u * 3)), rot: u }); };
     const burst = (p: V3, size: number, t0: number) => { const u = (t - t0) / 0.4; if (u > 0 && u < 1) fxc.push({ key: "burst" + q(u, 12), cw: 512, ch: 512, draw: (pp) => { pp.g.scale(512 / 600, 512 / 600); fxBurst(pp, q(u, 12)); }, at: p, w: size, h: size }); };
     const sweat = (p: V3, t0 = 0) => { const u = ((t - t0) * 1.4) % 1; fxc.push({ key: "sweat", cw: 128, ch: 128, draw: drawSweat, at: [p[0], p[1] - 0.12 * u, p[2]], w: 0.07, h: 0.07 }); };
