@@ -168,7 +168,7 @@ export class GWorld {
       box(surf(A, "herringbone_parquet", 0, "#f6dcbc"), X - 4, -0.02, -3, X + 4, 0, 3, 1.5);
       const kw = surf(A, "plastered_wall_02", 0, "#f6d28a");
       box(kw, X - 4, 0, -3.15, X + 4, 3.0, -3, 2); box(kw, X - 4.15, 0, -3, X - 4, 3.0, 3, 2); box(kw, X + 4, 0, -3, X + 4.15, 3.0, 3, 2);
-      { const cm = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), lam("gm_kceilP", () => ({ color: "#fbf6ec", side: THREE.DoubleSide }))); cm.rotation.x = Math.PI / 2; cm.position.set(X, 3.0, 0); R.add(cm); }
+      { const cm = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), new THREE.MeshBasicMaterial({ color: "#f7ead6", side: THREE.DoubleSide })); cm.rotation.x = Math.PI / 2; cm.position.set(X, 3.0, 0); R.add(cm); }
       const kcab = surf(A, "laminate_floor_02", 0, "#ffe6c8");
       box(kcab, X - 2.6, 0, -3, X + 1.0, 0.9, -2.4, 0.8);
       for (let k = 0; k <= 6; k++) { const xx = X - 2.6 + k * 0.6; box(lam("gm_seam", () => ({ color: "#5a3e2a" })), xx - 0.008, 0.06, -2.4, xx + 0.008, 0.86, -2.385);
