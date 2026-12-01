@@ -13,7 +13,7 @@ import { NOINK } from "../bridge/ink";
 import { SHOPPER, drawText, drawSpeech, drawSweat, drawSparkle, drawHeart, signTex, wallTex } from "../lamp/ltoon";
 import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, MOUTH, QUOTES, BED_X, BED_Z, BARRY_LAB, BOSS_LAB, BOARD, PEN, HOME, STAGE, ease, clamp01, lerp, lerp3 } from "./gstory";
 import { BARRY, BOSS, TECH, MOM, PRESENTER, PATIENT, DOC, stetho, tag, specs, cup, greenFace, medal, pillBottle, chili, clipboard, curlsHair,
-  drawScope, drawSplinter, drawStomach, drawStink, drawCricket, windowTex, stressPosterTex, binSignTex, pigSignTex, boardStateTex, curtainTex, prizeBannerTex, strawTex, kitchenFloorTex, makePig, woodFloorTex, twoToneTex } from "./gparts";
+  drawScope, drawSplinter, drawStomach, drawStink, drawCricket, windowTex, stressPosterTex, binSignTex, pigSignTex, boardStateTex, curtainTex, prizeBannerTex, strawTex, kitchenFloorTex, makePig, woodFloorTex, twoToneTex, drawPig } from "./gparts";
 
 const L = { ...LIGHTS.day, fog: "#dfe8f2", fogNear: 60, fogFar: 400 };
 const srgb = (hex: string, out: THREE.Color) => out.set(hex).convertLinearToSRGB();
@@ -27,8 +27,8 @@ const BD_CFG: Record<string, { h: number; r: number; tint?: string }> = {
 };
 /** per shot: which photographed room, and which part of it sits behind the action */
 const SHOT_BD: Record<number, [string, number]> = {
-  1: ["hospital_room", 0.2], 2: ["hospital_room_2", 0.9], 3: ["hospital_room", 0.3], 4: ["hospital_room", 0.47], 5: ["hospital_room", 0.9], 6: ["hayloft", 0.82], 7: ["hayloft", 0.38],
-  8: ["hospital_room", 0.2], 9: ["kiara_interior", 0.9], 10: ["hospital_room_2", 0.92], 11: ["hospital_room", 0.5], 12: ["hospital_room_2", 0.88], 13: ["hospital_room", 0.47], 14: ["music_hall_01", 0.0],
+  1: ["hospital_room_2", 0.5], 2: ["hospital_room_2", 0.9], 3: ["hospital_room_2", 0.36], 4: ["hospital_room_2", 0.62], 5: ["hospital_room_2", 0.44], 6: ["hayloft", 0.82], 7: ["hayloft", 0.38],
+  8: ["hospital_room_2", 0.52], 9: ["kiara_interior", 0.9], 10: ["hospital_room_2", 0.92], 11: ["hospital_room_2", 0.37], 12: ["hospital_room_2", 0.88], 13: ["hospital_room_2", 0.62], 14: ["music_hall_01", 0.0],
 };
 type Card = { key: string; draw: (p: Pen) => void; at: V3; scale?: number; mirror?: boolean; roll?: number };
 type FxCard = { key: string; cw: number; ch: number; draw: (p: Pen) => void; at: V3; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean;
@@ -155,8 +155,9 @@ export class GWorld {
     for (const sx of [-1, 1]) { box(metal, BOARD[0] + sx * 0.98 - 0.025, 0, -4.95, BOARD[0] + sx * 0.98 + 0.025, BOARD[1] + 0.6, -4.9); box(metal, BOARD[0] + sx * 0.98 - 0.03, 0, -5.25, BOARD[0] + sx * 0.98 + 0.03, 0.04, -4.6); }
     // ---- the lab: bench, microscope, dishes, beakers, sample rack (100), incubator, trash, shelves ----
     const benchTop = surf(A, "terrazzo_tiles", 0, "#d8dde2"), cab = surf(A, "white_planks_clean", 0, "#dde5ea");
-    box(cab, 1.4, 0, -4.9, 8.4, 0.9, -4.0, 0.9); box(benchTop, 1.35, 0.9, -4.92, 8.45, 0.96, -3.95, 1.2);
-    for (let k = 0; k < 7; k++) box(lam("gm_knob", () => ({ color: "#2b2f3a" })), 1.85 + k, 0.62, -3.99, 1.95 + k, 0.66, -3.97);
+    void cab; void benchTop;
+    for (const x of [2.6, 5.0, 7.4]) P("metal_office_desk", x, 0, -4.45, { h: 0.96 });                          // real lab benches
+    for (const x of [1.75, 2.4, 3.05, 6.75, 7.4, 8.05]) P("steel_frame_shelves_02", x, 0, -5.3, { h: 2.14 });   // shelving behind them
     // microscope
     P("vintage_microscope", 3.2, 0.96, -4.4, { h: 0.5, ry: Math.PI * 0.5 }); P("chemistry_set", 2.05, 0.96, -4.5, { h: 0.34 }); P("bunsen_burner", 4.15, 0.96, -4.55, { h: 0.2 });
     P("industrial_microscope", 7.95, 0.96, -4.55, { h: 0.45, ry: -0.4 }); P("book_encyclopedia_set_01", 6.15, 2.09, -4.83, { h: 0.26, shadow: false });
@@ -341,7 +342,10 @@ export class GWorld {
     const DOC_O = (p: Pen) => tag(p, "DR.", "#dbe8ff");
     const T0 = s.t0;
     // props per shot
-    this.pigs.forEach((pg, k) => { pg.position.y = Math.abs(Math.sin(t * 6 + k * 2)) * 0.06; pg.rotation.z = Math.sin(t * 9 + k) * 0.05; });
+    this.pigs.forEach((pg, k) => { pg.visible = false; pg.position.y = 0;
+      // hand-drawn cartoon pigs trotting about (Ricks draws animals in the same 2D ink style as the people)
+      const ph = q((t * 2.4 + k * 0.37) % 1, 8), happy = id >= 6 && t > at("fine"), hopY = happy ? Math.max(0, Math.sin(t * 9 + k * 2)) * 0.08 : 0;
+      fxc.push({ key: `pig${ph}${happy ? 1 : 0}`, cw: 512, ch: 384, draw: (pp) => drawPig(pp, ph, happy), at: [pg.position.x + Math.sin(t * 0.9 + k * 2.1) * 0.22, 0.26 + hopY, pg.position.z], w: (k === 1 ? -1 : 1) * 0.95, h: 0.71 }); });
     this.dish.visible = false; this.glowDish.visible = id >= 5;
     (this.glowDish.material as THREE.MeshBasicMaterial).color.set(id === 5 && t < at("slow") ? "#cfe9f2" : "#b8f06a");
     (this.board.material as THREE.MeshBasicMaterial).map = boardStateTex(id >= 11 ? (t >= at("germ3") || id > 11 ? 2 : 1) : 0);

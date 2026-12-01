@@ -64,7 +64,7 @@ const CAMS: Key[][] = [
   // 10 high wide in the ward: everyone stares and whispers
   [K(S[9], { pos: [-3.0, 1.25, 1.35], look: [-3.55, 1.4, -1.3], fov: 50, roll: 0.04 }, 0, true), K(S[9] + 0.02, { pos: [-3.15, 1.3, 0.85], look: [-3.55, 1.42, -1.3], fov: 48, roll: 0.06 }, 1.8)],
   // 11 "You see": Barry at the whiteboard explaining the splinter (diagram pops on screen)
-  glide2(10, { pos: [1.4, 1.05, 0.6], look: [-0.4, 1.15, -4.6], fov: 58 }, { pos: [0.8, 1.1, -0.1], look: [-0.4, 1.2, -4.7], fov: 56 }, KW.germ3 - 0.15,
+  glide2(10, { pos: [0.9, 1.1, -1.4], look: [-0.5, 1.2, -4.6], fov: 58 }, { pos: [0.55, 1.12, -1.9], look: [-0.5, 1.22, -4.7], fov: 56 }, KW.germ3 - 0.15,
     { pos: [-0.2, 1.3, -2.1], look: [-1.25, 1.5, -4.1], fov: 50, roll: 0.05 }, { pos: [-0.45, 1.3, -2.5], look: [-1.25, 1.5, -4.1], fov: 48, roll: 0.06 }),
   // 12 healed: glide back down the ward, patients sitting up happy
   glide2(11, { pos: [-5.5, 1.35, 0.4], look: [-6.6, 1.3, -1.4], fov: 48 }, { pos: [-5.8, 1.35, 0.0], look: [-6.6, 1.32, -1.4], fov: 46 }, KW.soon - 0.1,

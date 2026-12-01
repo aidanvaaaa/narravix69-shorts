@@ -166,3 +166,39 @@ export const twoToneTex = (key: string, upper: string, lower: string, trim: stri
   for (let x = 0; x < 512; x += 128) { g.fillStyle = "rgba(0,0,0,0.12)"; g.fillRect(x, low + 10, 4, H - low - 10); g.fillStyle = "rgba(255,255,255,0.08)"; g.fillRect(x + 4, low + 10, 3, H - low - 10); }
   g.fillStyle = trim; g.fillRect(0, low - 9, 512, 16); g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(0, low + 7, 512, 4);
 });
+
+/** a hand-drawn cartoon pig (same ink style as the cast), side view facing right, on a 512 x 384 card.
+ *  ph = trot phase 0..1 (legs swing, body bobs), happy = big smile + closed eyes */
+export const drawPig = (p: Pen, ph: number, happy = false) => {
+  const g = p.g, s = Math.sin(ph * Math.PI * 2), bob = Math.abs(s) * 6;
+  const PINK = "#f7a9b8", PINK_D = "#e4879a", PINK_L = "#ffd0da";
+  g.save(); g.lineJoin = "round"; g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = 9;
+  // legs (back pair darker, behind the body)
+  const leg = (x: number, a: number, col: string) => { g.save(); g.translate(x, 250 - bob); g.rotate(a); g.fillStyle = col;
+    g.beginPath(); g.roundRect(-17, 0, 34, 78, 12); g.fill(); g.stroke(); g.fillStyle = "#6b4a3a"; g.beginPath(); g.roundRect(-17, 62, 34, 18, 6); g.fill(); g.stroke(); g.restore(); };
+  leg(150, -s * 0.35, PINK_D); leg(330, s * 0.35, PINK_D);
+  // curly tail
+  g.beginPath(); g.moveTo(92, 190 - bob); g.bezierCurveTo(40, 170 - bob, 50, 120 - bob, 80, 135 - bob); g.bezierCurveTo(105, 148 - bob, 80, 175 - bob, 62, 160 - bob); g.stroke();
+  // body
+  g.fillStyle = PINK; g.beginPath(); g.ellipse(235, 200 - bob, 150, 92, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = PINK_L; g.beginPath(); g.ellipse(215, 168 - bob, 95, 38, -0.08, 0, Math.PI * 2); g.fill();          // soft top light
+  g.fillStyle = PINK_D; g.beginPath(); g.ellipse(240, 262 - bob, 112, 22, 0, 0, Math.PI * 2); g.fill();            // belly shade
+  g.beginPath(); g.ellipse(235, 200 - bob, 150, 92, 0, 0, Math.PI * 2); g.stroke();
+  leg(185, s * 0.35, PINK); leg(365, -s * 0.35, PINK);
+  // head
+  const hx = 385, hy = 150 - bob;
+  g.fillStyle = PINK; g.beginPath(); g.arc(hx, hy, 72, 0, Math.PI * 2); g.fill(); g.stroke();
+  // ears
+  g.fillStyle = PINK_D; for (const [ex, er] of [[352, -0.5], [404, 0.25]] as [number, number][]) { g.save(); g.translate(ex, hy - 58); g.rotate(er + s * 0.08);
+    g.beginPath(); g.moveTo(-22, 8); g.quadraticCurveTo(-8, -52, 22, -30); g.quadraticCurveTo(16, 0, 18, 10); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+  // snout
+  g.fillStyle = "#f58fa4"; g.beginPath(); g.ellipse(hx + 64, hy + 14, 30, 36, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = INK; for (const dy of [-1, 1]) { g.beginPath(); g.ellipse(hx + 70, hy + 14 + dy * 12, 6, 8, 0, 0, Math.PI * 2); g.fill(); }
+  // eye + cheek + mouth
+  if (happy) { g.lineWidth = 7; g.beginPath(); g.arc(hx + 14, hy - 8, 13, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+  else { g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(hx + 14, hy - 10, 15, 18, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 6; g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.arc(hx + 19, hy - 8, 8, 0, Math.PI * 2); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(hx + 22, hy - 11, 3, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "rgba(240,90,120,0.45)"; g.beginPath(); g.ellipse(hx + 2, hy + 26, 16, 10, 0, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 7; g.beginPath(); g.arc(hx + 34, hy + 34, happy ? 22 : 14, 0.25 * Math.PI, 0.85 * Math.PI); g.stroke();
+  g.restore();
+};
