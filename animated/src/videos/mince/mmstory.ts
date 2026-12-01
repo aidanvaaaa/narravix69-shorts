@@ -124,4 +124,3 @@ export const shakeAt = (f: number) => {
   if (id === 22) s += Math.sin(t * 33) * 0.01;                              // explosions
   return s;
 };
-export { ease };
