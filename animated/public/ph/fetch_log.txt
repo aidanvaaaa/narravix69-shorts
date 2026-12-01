@@ -310,3 +310,37 @@ backdrop jpg snowy_hillside 4204035
 backdrop hdr snowy_hillside
 backdrop jpg snowy_park_01 5124952
 backdrop hdr snowy_park_01
+model vintage_suitcase
+model desk_lamp_arm_01
+model vintage_radio_transceiver
+model WoodenTable_01
+model ship_pinnace
+model wooden_military_crate
+model ammo_box
+model Lantern_01
+model old_military_crate
+model cannon_01
+model life_jacket
+model mantel_clock_01
+model stationery_supplies
+model portable_searchlight
+model wooden_barrels_01
+model vintage_oil_lamp
+model WoodenChair_01
+model wooden_bookshelf_worn
+backdrop jpg combination_room 5285998
+backdrop hdr combination_room
+backdrop jpg church_meeting_room 55096568
+backdrop hdr church_meeting_room
+backdrop jpg qwantani_moonrise 53939855
+backdrop hdr qwantani_moonrise
+backdrop jpg blouberg_sunrise_1 3402399
+backdrop hdr blouberg_sunrise_1
+backdrop jpg spiaggia_di_mondello 3907991
+backdrop hdr spiaggia_di_mondello
+backdrop jpg castle_zavelstein_cellar 30204749
+backdrop hdr castle_zavelstein_cellar
+backdrop jpg farm_road 23107897
+backdrop hdr farm_road
+backdrop jpg roofless_ruins 6079919
+backdrop hdr roofless_ruins
