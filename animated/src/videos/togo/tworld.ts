@@ -12,6 +12,7 @@ import { NOINK } from "../bridge/ink";
 import { drawSparkle, drawSweat, drawHeart } from "../lamp/ltoon";
 import { Assets, surf, prop } from "../germs/gassets";
 import { FPS, KW, V3, at, shotAt, camAt, shakeAt, MOUTH, QUOTES, SHOT_BD, BD_CFG, STORM, TEAM, teamLead, teamDir, TOWN, HOSP, FIELD, TRAIL, HOUSE, ICE, SHORE, HILL, PARK, ease, clamp01, lerp } from "./tstory";
+import { BD_SPLIT, PLANE } from "./tstory";
 import { SEPPALA, MUSHER, SICKKID, DOCTOR, NEWSBOY, TOURIST, furHood, serumBox, newspaperBalto, camFlash, drawDog, drawShard, crackTex, DogCoat, TOGO_COAT, BALTO_COAT, COATS, BRONZE } from "./tparts";
 
 const L = LIGHTS.day;
@@ -81,7 +82,7 @@ export class TWorld {
         box(lam("tw_blanket" + x, () => ({ color: x < 0 ? "#7fa7d9" : x > 0 ? "#e8a0b0" : "#9ad0a0" })), X + x - 0.42, 0.5, z - 0.1, X + x + 0.42, 0.6, z + 0.9);
         box(metal, X + x - 0.44, 0, z - 0.95, X + x + 0.44, 0.95, z - 0.9); } }
     // ---- the frozen plane ----
-    { const [X] = FIELD, pl = new THREE.Group(); pl.position.set(X, 0, -1.6); pl.rotation.y = 0.5; R.add(pl); const red2 = lam("tw_plane", () => ({ color: "#a83a2e" })), snowC = lam("tw_snowcap", () => ({ color: "#ffffff" }));
+    { const [X] = PLANE, pl = new THREE.Group(); pl.position.set(X, 0, -1.6); pl.rotation.y = 0.5; R.add(pl); const red2 = lam("tw_plane", () => ({ color: "#a83a2e" })), snowC = lam("tw_snowcap", () => ({ color: "#ffffff" }));
       const add = (g: THREE.BufferGeometry, m: THREE.Material) => { const me = new THREE.Mesh(g, m); me.castShadow = true; pl.add(me); return me; };
       add(boxGeo(V(-1.6, 0.55, -0.32), V(1.4, 1.15, 0.32)), red2); add(boxGeo(V(-0.6, 1.55, -2.3), V(0.3, 1.62, 2.3)), red2); add(boxGeo(V(-0.6, 0.6, -2.1), V(0.3, 0.66, 2.1)), red2);
       add(boxGeo(V(-0.6, 1.62, -2.3), V(0.3, 1.72, 2.3)), snowC); add(boxGeo(V(-1.6, 1.15, -0.32), V(0.0, 1.25, 0.32)), snowC);
@@ -102,9 +103,9 @@ export class TWorld {
     { this.crack = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: crackTex(), transparent: true, depthWrite: false })); this.crack.rotation.x = -Math.PI / 2; this.crack.renderOrder = 3; this.crack.visible = false; R.add(this.crack); }
     // ---- the shore: black water under a sheet of ice slabs that will crack apart ----
     { const [X] = SHORE; const water = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), lam("tw_water", () => ({ color: "#1c2a36" }))); water.rotation.x = -Math.PI / 2; water.position.set(X, 0.005, -17); R.add(water);
-      const iceM = surf(A, "white_plaster_02", 0, "#e6f0fa", { nor: 0.5 });
+      const iceM = lam("tw_ice", () => ({ color: "#f2f7fc" }));
       for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) { const x = X - 14 + i * 3.5, z = -4.2 - j * 3.5, w = 3.5, d = 3.5;
-        const g = new THREE.BoxGeometry(w * (0.96 + hh(i * 9 + j) * 0.03), 0.16, d * (0.96 + hh(i * 7 + j, 3) * 0.03)); const m = new THREE.Mesh(g, iceM); m.position.set(x, 0.06, z); m.receiveShadow = true; R.add(m);
+        const g = new THREE.BoxGeometry(w * 1.002, 0.16, d * 1.002); const m = new THREE.Mesh(g, iceM); m.position.set(x, 0.06, z); m.receiveShadow = true; R.add(m);
         const cx = x - X, cz = z + 9; const n = Math.hypot(cx, cz) || 1; this.slabs.push({ m, x, z, dx: cx / n, dz: cz / n - 0.6, r: (hh(i, j) - 0.5) * 0.5 }); } }
     // ---- Central Park: Balto's statue (granite pedestal + plaque) ----
     { const [X] = PARK; box(surf(A, "marble_tiles", 0, "#9a9aa0", { nor: 0.8 }), X - 0.6, 0, -2.3, X + 0.6, 1.0, -1.7, 0.6); box(surf(A, "marble_tiles", 0, "#86868c", { nor: 0.8 }), X - 0.7, 0, -2.4, X + 0.7, 0.15, -1.6, 0.6);
@@ -124,7 +125,11 @@ export class TWorld {
     cam.fov = c.fov; cam.near = 0.03; cam.far = 200; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const focus = V(...c.look);
     // ---- the real room for this shot, oriented so the chosen part of the photo sits behind the action ----
-    { const [bn, u0, tint] = SHOT_BD[id]; const c0 = camAt(s.a), ang = Math.atan2(c0.look[2] - c0.pos[2], c0.look[0] - c0.pos[0]);
+    { let [bn, u0, tint] = SHOT_BD[id]; let sa = s.t0, sb = s.b / FPS;
+      const sp = BD_SPLIT[id]; if (sp) { if (t >= sp[0]) { sa = sp[0]; [bn, u0, tint] = [sp[1], sp[2], sp[3]]; } else sb = sp[0]; }
+      if (id === 10) { if (t >= KW.wind - 0.12) sa = KW.wind - 0.12; else sb = KW.wind - 0.12; }
+      if (id === 12) { const cuts = [KW.screamed - 0.18, KW.pulling - 0.45]; for (const c2 of cuts) { if (t >= c2) sa = c2; else { sb = Math.min(sb, c2); break; } } }
+      const c0 = camAt(Math.round(((sa + sb) / 2) * FPS)), ang = Math.atan2(c0.look[2] - c0.pos[2], c0.look[0] - c0.pos[0]);
       for (const [n, m] of Object.entries(this.bds)) { m.visible = n === bn; if (!m.visible) continue;
         m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang; (m.material as THREE.MeshBasicMaterial).color.set(tint ?? "#ffffff").multiplyScalar(n === "blinds" ? 1.4 : 1); }
       this.catcher.position.set(c0.pos[0], 0.003, c0.pos[2]); }
@@ -219,7 +224,7 @@ export class TWorld {
       person("doc", DOCTOR, HOSP[0] + 0.62, -1.2, ok ? "laugh" : t > at("away") - 0.2 ? "pained" : "nervous", { seed: 60, over: ok ? serumBox : undefined, overKey: ok ? "sb" : "", pose: ok ? { r: [1.6, -0.75], l: [1.3, 0.9, true] } : { l: [0.4, 0.62, true], r: [0.35, -0.5, true] }, headTilt: !ok && t > at("away") - 0.2 ? Math.sin(t * 7) * 8 : 0 });
       if (ok) for (let k = 0; k < 3; k++) heart([HOSP[0] - 1.15 + k * 1.15, 1.75, -1.6], at("stopped") - 0.3 + k * 0.15);
     } else if (id === 3) { // flying was too risky in that cold
-      person("pilot", MUSHER(3), FIELD[0] - 1.5, -0.3, "pained", { seed: 61, pose: { l: [-0.35, 0.62, true], r: [-0.35, 0.66, true] }, headTilt: t > at("risky") ? Math.sin(t * 7) * 8 : 0, lean: Math.sin(t * 30) * 0.02, over: HOOD, overKey: "h" });
+      person("pilot", MUSHER(3), PLANE[0] - 1.5, -0.3, "pained", { seed: 61, pose: { l: [-0.35, 0.62, true], r: [-0.35, 0.66, true] }, headTilt: t > at("risky") ? Math.sin(t * 7) * 8 : 0, lean: Math.sin(t * 30) * 0.02, over: HOOD, overKey: "h" });
     } else if (id === 4) { // by dog sled: twenty teams, a relay
       team(4, { musher: MUSHER(2), mushKey: "m2", old: false, moodLead: "happy" });
       const handed = t > at("relay");
@@ -233,13 +238,13 @@ export class TWorld {
       dog("togo", TOGO_COAT, TRAIL[0] + 0.05, -1.45, { scale: 0.72, mood: "brave", old: true, hop: Math.max(0, Math.sin(t * 6)) * 0.03 });
     } else if (id === 7) { // a puppy so wild his owner gave him away
       const gave = t > at("gave") - 0.1;
-      person("sepp", SEPPALA, HOUSE[0] - 0.75, -1.8, gave ? "nervous" : "pained", { seed: 1, pose: gave ? { r: [1.3, 0.2], l: [1.3, 0.9, true] } : HORROR, headTilt: Math.sin(t * 5) * 6 });
-      person("nb", MUSHER(1), HOUSE[0] + 0.85, -1.9, gave ? "smile" : "neutral", { seed: 63, pose: gave ? { l: [0.9, 0.45], r: [0.9, 0.45] } : undefined });
-      const px = gave ? lerp(HOUSE[0] - 0.1, HOUSE[0] + 0.55, clamp01((t - at("gave")) / 0.4)) : HOUSE[0] - 0.1 + Math.sin(t * 5) * 0.55, hopY = Math.abs(Math.sin(t * 9)) * (gave ? 0.02 : 0.22);
+      person("sepp", SEPPALA, HOUSE[0] - 0.5, -1.8, gave ? "nervous" : "pained", { seed: 1, pose: gave ? { r: [1.3, 0.2], l: [1.3, 0.9, true] } : HORROR, headTilt: Math.sin(t * 5) * 6 });
+      person("nb", MUSHER(1), HOUSE[0] + 0.6, -1.9, gave ? "smile" : "neutral", { seed: 63, pose: gave ? { l: [0.9, 0.45], r: [0.9, 0.45] } : undefined });
+      const px = gave ? lerp(HOUSE[0] + 0.05, HOUSE[0] + 0.45, clamp01((t - at("gave")) / 0.4)) : HOUSE[0] + 0.05 + Math.sin(t * 5) * 0.35, hopY = Math.abs(Math.sin(t * 9)) * (gave ? 0.02 : 0.22);
       dog("pup", TOGO_COAT, px, -1.3, { pup: true, scale: 0.55, mood: "happy", run: !gave, ph: (t * 3) % 1, faceLeft: Math.cos(t * 5) < 0, hop: hopY });
     } else if (id === 8) { // People laughed: "That dog? Pulling a sled?"
       const qq = inQuote();
-      [[-0.85, -2.0], [0.05, -2.25], [0.9, -2.0]].forEach(([x, z], k) => person("lp" + k, MUSHER(k + 1), TOWN[0] + x, z, k === 1 && qq ? (talking() ? "laugh" : "grin") : "laugh", { seed: 64 + k, over: HOOD, overKey: "h", pose: k === 1 ? { r: [1.3, 0.55], l: [0.4, 0.62, true] } : { l: [0.4, 0.66, true], r: [0.4, 0.62, true] }, hop: Math.max(0, Math.sin(t * 11 + k * 2)) * 0.03, headTilt: Math.sin(t * 13 + k) * 6 - 4 }));
+      [[-0.55, -2.0], [0.02, -2.3], [0.58, -2.0]].forEach(([x, z], k) => person("lp" + k, MUSHER(k + 1), TOWN[0] + x, z, k === 1 && qq ? (talking() ? "laugh" : "grin") : "laugh", { seed: 64 + k, over: HOOD, overKey: "h", pose: k === 1 ? { r: [1.3, 0.55], l: [0.4, 0.62, true] } : { l: [0.4, 0.66, true], r: [0.4, 0.62, true] }, hop: Math.max(0, Math.sin(t * 11 + k * 2)) * 0.03, headTilt: Math.sin(t * 13 + k) * 6 - 4 }));
       dog("pup", TOGO_COAT, TOWN[0] + 0.15, -1.15, { pup: true, scale: 0.55, mood: "sad" });
     } else if (id === 9) { // through the glass window... and miles back home
       if (t < KW.ran - 0.12) {
@@ -264,17 +269,17 @@ export class TWorld {
       const cr = clamp01((t - at("cracked")) / 2.6), dr = cr * cr;
       for (const sl of this.slabs) { sl.m.position.set(sl.x + sl.dx * dr * 2.2, 0.06 - dr * 0.05 * (1 + sl.r), sl.z + sl.dz * dr * 3.2 - dr * 2.0); sl.m.rotation.set(sl.r * dr * 0.15, sl.r * dr * 1.2, -sl.r * dr * 0.1); }
       const sh2 = t > at("cracked") - 0.1;
-      person("sepp", SEPPALA, SHORE[0] - 0.55, 0.6, sh2 ? "shock" : "relief", { seed: 1, over: (pp) => furHood(pp, 0.3), overKey: "fh", pose: sh2 ? HORROR : { l: [1.3, 0.9, true], r: [1.3, 0.9, true] }, hop: hop(at("cracked"), 0.08) });
-      dog("togo", TOGO_COAT, SHORE[0] + 0.4, 0.5, { mood: sh2 ? "alert" : "happy", old: true, frost: 0.3, faceLeft: true });
+      person("sepp", SEPPALA, SHORE[0] - 0.45, 0.45, sh2 ? "shock" : "relief", { seed: 1, over: (pp) => furHood(pp, 0.3), overKey: "fh", pose: sh2 ? HORROR : { l: [1.3, 0.9, true], r: [1.3, 0.9, true] }, hop: hop(at("cracked"), 0.08) });
+      dog("togo", TOGO_COAT, SHORE[0] + 0.45, 0.35, { mood: sh2 ? "alert" : "happy", old: true, frost: 0.3, faceLeft: true });
     } else if (id === 15) { // 260 miles: the long run at sunrise
       team(15, { moodLead: "happy", old: true, seppExpr: "grin" });
     } else if (id === 17) { // the statue in Central Park... went to Balto
       dog("statue", BRONZE, PARK[0], -2.0, { y: 1.0, scale: 1.05, mood: "alert", faceLeft: false });
-      for (let k = 0; k < 3; k++) person("tour" + k, TOURIST(k + 3), PARK[0] - 1.25 + k * 1.25, -0.6 + (k % 2) * 0.35, "grin", { seed: 70 + k, back: true, over: camFlash, overKey: "cf", pose: { r: [1.0, -0.85], l: [0.4, 0.66, true] } });
+      for (let k = 0; k < 3; k++) person("tour" + k, TOURIST(k + 3), PARK[0] + (k - 1) * 1.6, -0.5 + (k % 2) * 0.3, "grin", { seed: 70 + k, back: true, over: camFlash, overKey: "cf", pose: { r: [1.0, -0.85], l: [0.4, 0.66, true] } });
       if (hh(f, 3) > 0.82) flash([PARK[0] - 1.25 + Math.floor(hh(f, 4) * 3) * 1.25, 2.05, -0.5], 0.5);
       if (t > at("balto")) dog("togo", TOGO_COAT, PARK[0] + 1.25, -1.6, { mood: "sad", old: true, faceLeft: true, scale: 0.9 });
     } else if (id === 18) { // the newspapers made him the hero
-      person("nb", NEWSBOY, TOWN[0] - 0.75, -1.6, "laugh", { seed: 72, over: newspaperBalto, overKey: "np", pose: { r: mixP([1.6, -0.75], [1.3, -0.5], osc(12)), l: [0.9, 0.2] }, hop: Math.max(0, Math.sin(t * 9)) * 0.05 });
+      person("nb", NEWSBOY, TOWN[0] - 0.42, -1.6, "laugh", { seed: 72, over: newspaperBalto, overKey: "np", pose: { r: mixP([1.6, -0.75], [1.3, -0.5], osc(12)), l: [0.9, 0.2] }, hop: Math.max(0, Math.sin(t * 9)) * 0.05 });
       dog("balto", BALTO_COAT, TOWN[0] + 0.35, -1.7, { mood: "happy", faceLeft: true, hop: hop(at("hero"), 0.08) });
       person("ph", MUSHER(2), TOWN[0] + 1.15, -2.3, "grin", { seed: 73, over: camFlash, overKey: "cf", pose: { r: [1.0, -0.85], l: [0.4, 0.66, true] } });
       if (hh(f, 5) > 0.8) flash([TOWN[0] + 1.3, 2.0, -2.2], 0.6);
