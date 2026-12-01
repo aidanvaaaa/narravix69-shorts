@@ -215,3 +215,23 @@ backdrop jpg lythwood_room 4190278
 backdrop hdr lythwood_room
 backdrop jpg quattro_canti 5975266
 backdrop hdr quattro_canti
+hdri ballroom
+hdri royal_esplanade
+hdri entrance_hall
+hdri mirrored_hall
+hdri gothic_manor_01
+hdri gothic_manor_02
+hdri ladybrand_heritage_house
+hdri little_paris_under_tower
+hdri construction_yard
+hdri factory_yard
+hdri brick_factory_01
+hdri warm_bar
+hdri medieval_cafe
+hdri comfy_cafe
+hdri warm_restaurant
+hdri alte_veste_station
+hdri freight_station
+hdri vintage_measuring_lab
+hdri old_hall
+hdri marry_hall
