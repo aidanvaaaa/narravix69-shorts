@@ -177,13 +177,12 @@ export class EWorld {
       const qq = inQuote(), gasp = id === 7 && t > at("tell") - 0.1;
       person("lus", LUSTIG, SUITE[0], -2.5, qq ? (talking() ? "grin" : "smile") : "smile", { seed: 1, over: LO, overKey: "m", lean: id === 7 ? 0.05 : 0,
         pose: t > at("tell") - 0.2 ? { r: [0.15, -0.62, true], l: [0.9, 0.3] } : qq ? { r: mixP([1.2, -0.2], [1.1, 0.1], osc(6)), l: [0.9, 0.35] } : { r: [0.9, 0.35], l: [0.9, 0.35] }, headTilt: qq ? Math.sin(t * 4) * 5 : 3 });
-      const D: [number, number, number][] = [[-0.92, -2.1, 0], [-0.98, -1.45, 1], [-1.02, -0.8, 2], [0.92, -2.1, 3], [0.97, -1.55, 4]];
+      const D: [number, number, number][] = [[-0.92, -2.1, 0], [-0.98, -1.45, 1], [-1.02, -0.8, 2], [0.92, -2.1, 3], [-1.05, -0.15, 4]];
       for (const [x, z, k] of D) person("dl" + k, CITIZEN(k + 1), SUITE[0] + x, z, gasp ? "shock" : id === 6 && t < at("secret") ? "neutral" : "nervous", { seed: 50 + k, pose: gasp ? HORROR : undefined, hop: gasp ? hop(at("tell") + k * 0.05, 0.06) : 0, headTilt: (hh(k) - 0.5) * 14 });
-      person("poi", POISSON, SUITE[0] + 1.0, -0.95, gasp ? "laugh" : "smile", { seed: 2, over: gasp ? sparkleEyes : undefined, overKey: gasp ? "se" : "", pose: gasp ? { l: [0.4, 0.62, true], r: [0.4, 0.66, true] } : undefined });
-      if (id === 6) for (let k = 0; k < 2; k++) { const u = clamp01((t - T0 - k * 0.4) / 1.4); if (u < 1) person("arr" + k, CITIZEN(7 + k), lerp(SUITE[0] + 2.6, SUITE[0] + 1.4, u), -0.2 - k * 0.5, "neutral", { seed: 58 + k, side: true, mode: "march", mirror: true, phase: (t * 1.3) % 1 }); }
+      person("poi", POISSON, SUITE[0] + 1.0, -1.45, gasp ? "laugh" : "smile", { seed: 2, over: gasp ? sparkleEyes : undefined, overKey: gasp ? "se" : "", pose: gasp ? { l: [0.4, 0.62, true], r: [0.4, 0.66, true] } : undefined });
     } else if (id === 8) { // André Poisson wanted it badly
-      person("poi", POISSON, SUITE[0] + 1.0, -0.95, t > at("badly") ? "laugh" : "grin", { seed: 2, over: sparkleEyes, overKey: "se", pose: { l: mixP([0.35, 0.6, true], [0.45, 0.55, true], osc(14)), r: mixP([0.45, 0.55, true], [0.35, 0.6, true], osc(14)) }, hop: Math.max(0, Math.sin(t * 8)) * 0.03 });
-      sparkle([SUITE[0] + 1.2, 1.85, -1.05], 0.25, at("poisson"));
+      person("poi", POISSON, SUITE[0] + 1.0, -1.45, t > at("badly") ? "laugh" : "grin", { seed: 2, over: sparkleEyes, overKey: "se", pose: { l: mixP([0.35, 0.6, true], [0.45, 0.55, true], osc(14)), r: mixP([0.45, 0.55, true], [0.35, 0.6, true], osc(14)) }, hop: Math.max(0, Math.sin(t * 8)) * 0.03 });
+      sparkle([SUITE[0] + 1.2, 1.85, -1.55], 0.25, at("poisson"));
     } else if (id === 9) { // his wife wasn't buying it: "A secret government sale? In a hotel room? Sure."
       const qq = inQuote(), sure = t > at("sure") - 0.1;
       person("wife", WIFE, HOME[0] - 0.25, -1.6, sure ? "smile" : qq ? (talking() ? "laugh" : "stern") : "stern", { seed: 3, pose: CROSSED, headTilt: sure ? -12 : qq ? Math.sin(t * 5) * 4 : -4, blink: sure && t < at("sure") + 0.5, hop: hop(at("sure"), 0.04) });

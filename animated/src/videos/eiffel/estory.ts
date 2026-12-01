@@ -62,7 +62,7 @@ const CAMS: Key[][] = [
   glide2(6, cam(SUITE, [0.3, 1.3, -0.6], [-0.05, 1.5, -2.55], 44, 0.03), cam(SUITE, [0.2, 1.32, -0.9], [-0.05, 1.5, -2.55], 42, 0.04), KW.tell - 0.1,
     cam(SUITE, [-0.2, 1.45, -2.2], [0, 1.2, 0.0], 56, -0.02), cam(SUITE, [-0.2, 1.42, -1.9], [0, 1.2, 0.0], 54, -0.03)),
   // 8 André Poisson wanted it badly
-  glide(7, cam(SUITE, [1.35, 1.3, 0.45], [1.0, 1.45, -0.95], 42, -0.03), cam(SUITE, [1.3, 1.33, 0.2], [1.0, 1.47, -0.95], 38, -0.05)),
+  glide(7, cam(SUITE, [1.4, 1.3, -0.05], [1.0, 1.45, -1.45], 42, -0.03), cam(SUITE, [1.35, 1.33, -0.3], [1.0, 1.47, -1.45], 38, -0.05)),
   // 9 his wife wasn't buying it (lip-synced, arms crossed)
   glide(8, cam(HOME, [0.4, 1.25, 0.6], [-0.2, 1.45, -1.6], 48, 0.02), cam(HOME, [0.25, 1.3, 0.2], [-0.25, 1.48, -1.6], 44, 0.04)),
   // 10 so Lustig did something genius (smirk close-up)
