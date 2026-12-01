@@ -201,3 +201,17 @@ hdri lythwood_room
 hdri industrial_wooden_attic
 hdri palermo_square
 hdri leadenhall_market
+backdrop jpg old_room 4760052
+backdrop hdr old_room
+backdrop jpg creepy_bathroom 44220934
+backdrop hdr creepy_bathroom
+backdrop jpg cobblestone_parish_road 29714623
+backdrop hdr cobblestone_parish_road
+backdrop jpg dresden_station_night 5603105
+backdrop hdr dresden_station_night
+backdrop jpg artist_workshop 5156645
+backdrop hdr artist_workshop
+backdrop jpg lythwood_room 4190278
+backdrop hdr lythwood_room
+backdrop jpg quattro_canti 5975266
+backdrop hdr quattro_canti
