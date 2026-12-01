@@ -267,10 +267,10 @@ export class TWorld {
       dog("togo", TOGO_COAT, TRAIL[0] + 0.05, -1.45, { scale: 0.72, mood: "brave", old: true, hop: Math.max(0, Math.sin(t * 6)) * 0.03 });
     } else if (id === 7) { // a puppy so wild his owner gave him away
       const gave = t > at("gave") - 0.1;
-      person("sepp", SEPPALA, ROOM[0] - 0.42, -0.95, gave ? "nervous" : "pained", { seed: 1, pose: gave ? { r: [1.3, 0.2], l: [1.3, 0.9, true] } : HORROR, headTilt: Math.sin(t * 5) * 6 });
-      person("nb", MUSHER(1), ROOM[0] + 0.5, -1.05, gave ? "smile" : "neutral", { seed: 63, pose: gave ? { l: [0.9, 0.45], r: [0.9, 0.45] } : undefined });
+      person("sepp", SEPPALA, ROOM[0] - 0.55, -1.6, gave ? "nervous" : "pained", { seed: 1, pose: gave ? { r: [1.3, 0.2], l: [1.3, 0.9, true] } : HORROR, headTilt: Math.sin(t * 5) * 6 });
+      person("nb", MUSHER(1), ROOM[0] + 0.6, -1.7, gave ? "smile" : "neutral", { seed: 63, pose: gave ? { l: [0.9, 0.45], r: [0.9, 0.45] } : undefined });
       const px = gave ? lerp(ROOM[0] + 0.05, ROOM[0] + 0.45, clamp01((t - at("gave")) / 0.4)) : ROOM[0] + 0.05 + Math.sin(t * 5) * 0.35, hopY = Math.abs(Math.sin(t * 9)) * (gave ? 0.02 : 0.22);
-      dog("pup", TOGO_COAT, px, -0.7, { pup: true, scale: 0.55, mood: "happy", run: !gave, ph: (t * 3) % 1, faceLeft: Math.cos(t * 5) < 0, hop: hopY });
+      dog("pup", TOGO_COAT, px, -1.15, { pup: true, scale: 0.55, mood: "happy", run: !gave, ph: (t * 3) % 1, faceLeft: Math.cos(t * 5) < 0, hop: hopY });
     } else if (id === 8) { // People laughed: "That dog? Pulling a sled?"
       const qq = inQuote();
       [[-0.55, -2.0], [0.02, -2.3], [0.58, -2.0]].forEach(([x, z], k) => person("lp" + k, MUSHER(k + 1), TOWN[0] + x, z, k === 1 && qq ? (talking() ? "laugh" : "grin") : "laugh", { seed: 64 + k, over: HOOD, overKey: "h", pose: k === 1 ? { r: [1.3, 0.55], l: [0.4, 0.62, true] } : { l: [0.4, 0.66, true], r: [0.4, 0.62, true] }, hop: Math.max(0, Math.sin(t * 11 + k * 2)) * 0.03, headTilt: Math.sin(t * 13 + k) * 6 - 4 }));

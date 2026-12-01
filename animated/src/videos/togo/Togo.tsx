@@ -10,7 +10,7 @@ import { Assets, loadAssets } from "../germs/gassets";
 import { TOTAL, FPS, KW } from "./tstory";
 
 export const TOGO_FRAMES = TOTAL;
-const ROOMS = ["winter_evening", "childrens_hospital", "snow_field", "snowy_forest_path_01", "lythwood_room", "winter_lake_01", "winter_river", "snowy_hillside", "snowy_park_01"] as const;
+const ROOMS = ["winter_evening", "childrens_hospital", "snow_field", "snowy_forest_path_01", "fireplace", "winter_lake_01", "winter_river", "snowy_hillside", "snowy_park_01"] as const;
 
 const useAssets = () => {
   const [a, setA] = useState<Assets | null>(null);
