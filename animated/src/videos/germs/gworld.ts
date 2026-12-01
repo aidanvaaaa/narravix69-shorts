@@ -27,8 +27,8 @@ const BD_CFG: Record<string, { h: number; r: number; tint?: string }> = {
 };
 /** per shot: which photographed room, and which part of it sits behind the action */
 const SHOT_BD: Record<number, [string, number]> = {
-  1: ["hospital_room", 0.2], 2: ["hospital_room_2", 0.9], 3: ["hospital_room", 0.3], 4: ["hospital_room", 0.12], 5: ["hospital_room", 0.22], 6: ["hayloft", 0.82], 7: ["hayloft", 0.38],
-  8: ["hospital_room", 0.2], 9: ["kiara_interior", 0.9], 10: ["hospital_room_2", 0.92], 11: ["hospital_room", 0.5], 12: ["hospital_room_2", 0.88], 13: ["hospital_room", 0.12], 14: ["music_hall_01", 0.0],
+  1: ["hospital_room", 0.86], 2: ["hospital_room_2", 0.9], 3: ["hospital_room", 0.55], 4: ["hospital_room", 0.47], 5: ["hospital_room", 0.9], 6: ["hayloft", 0.82], 7: ["hayloft", 0.38],
+  8: ["hospital_room", 0.86], 9: ["kiara_interior", 0.9], 10: ["hospital_room_2", 0.92], 11: ["hospital_room", 0.5], 12: ["hospital_room_2", 0.88], 13: ["hospital_room", 0.47], 14: ["music_hall_01", 0.0],
 };
 type Card = { key: string; draw: (p: Pen) => void; at: V3; scale?: number; mirror?: boolean; roll?: number };
 type FxCard = { key: string; cw: number; ch: number; draw: (p: Pen) => void; at: V3; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean;
@@ -101,7 +101,7 @@ export class GWorld {
     const counterM = lam("lp_counter", () => ({ color: "#3d6e8f" })), topM = lam("lp_top", () => ({ color: "#f2efe6" }));
     const panel = new THREE.MeshBasicMaterial({ color: "#fffaf0" });
     const glowM = new THREE.MeshBasicMaterial({ color: "#fff6d8" });
-    const pastel = (k: number) => lam("gm_pastel" + k, () => ({ color: ["#f08a5a", "#9b7ad8", "#f2c230", "#e85a8a", "#4f8fe0"][k % 5] }));
+    const pastel = (k: number) => lam("gm_pastel" + k, () => ({ color: ["#6f97cf", "#7fa9d6", "#5f8cc4", "#8bb3dc", "#6a93c9"][k % 5] }));
     S();
     // ================= hospital wing: x -12..14, z -5..5, ceiling 3.4 =================
     box(surf(A, "interior_tiles", 0, "#fff1de"), -12, -0.02, -5, -0.6, 0, 5, 1.3); box(surf(A, "floor_tiles_06", 0, "#f6f8fc"), -0.6, -0.02, -5, 14, 0, 5, 1.6);
@@ -154,7 +154,7 @@ export class GWorld {
     box(metal, BOARD[0] - 0.9, BOARD[1] - 0.72, -4.9, BOARD[0] + 0.9, BOARD[1] - 0.68, -4.8);
     for (const sx of [-1, 1]) { box(metal, BOARD[0] + sx * 0.98 - 0.025, 0, -4.95, BOARD[0] + sx * 0.98 + 0.025, BOARD[1] + 0.6, -4.9); box(metal, BOARD[0] + sx * 0.98 - 0.03, 0, -5.25, BOARD[0] + sx * 0.98 + 0.03, 0.04, -4.6); }
     // ---- the lab: bench, microscope, dishes, beakers, sample rack (100), incubator, trash, shelves ----
-    const benchTop = surf(A, "terrazzo_tiles", 0, "#fff8ea"), cab = surf(A, "white_planks_clean", 0, "#f39a70");
+    const benchTop = surf(A, "terrazzo_tiles", 0, "#d8dde2"), cab = surf(A, "white_planks_clean", 0, "#dde5ea");
     box(cab, 1.4, 0, -4.9, 8.4, 0.9, -4.0, 0.9); box(benchTop, 1.35, 0.9, -4.92, 8.45, 0.96, -3.95, 1.2);
     for (let k = 0; k < 7; k++) box(lam("gm_knob", () => ({ color: "#2b2f3a" })), 1.85 + k, 0.62, -3.99, 1.95 + k, 0.66, -3.97);
     // microscope
@@ -230,7 +230,7 @@ export class GWorld {
       plane("gm_prizeB", prizeBannerTex(), 4.4, 1.1, X, 3.05, -3.95); H();
       box(surf(A, "dark_paneled_wood", 0, "#ffffff"), X + 1.2, 0.6, -2.2, X + 1.9, 1.75, -1.7, 0.6); box(lam("gm_podTop", () => ({ color: "#f2c230" })), X + 1.15, 1.75, -2.25, X + 1.95, 1.8, -1.65);
       // a packed, tiered theatre of red velvet seats; the audience (bean-head cards, everyone dressed up) is added per frame
-      const seatM = surf(A, "velour_velvet", 0, "#ffffff", { nor: 0.8 }), tierM = surf(A, "velour_velvet", 0, "#5a2a36", { nor: 0.4 }), goldM = lam("gm_gold", () => ({ color: "#d9a520" }));
+      const seatM = surf(A, "velour_velvet", 0, "#ffb070", { nor: 0.8 }), tierM = surf(A, "velour_velvet", 0, "#c0504a", { nor: 0.4 }), goldM = lam("gm_gold", () => ({ color: "#d9a520" }));
       for (let row = 0; row < 9; row++) { const z = 2.0 + row * 1.0, y0 = row * 0.22; box(tierM, X - 8.5, 0, z - 0.5, X + 8.5, y0 + 0.02, z + 0.5, 1.5);
         for (let k = 0; k < 15; k++) { const x = X - 7.0 + k * 1.0 + (row % 2) * 0.5;
           box(seatM, x - 0.3, y0 + 0.4, z - 0.1, x + 0.3, y0 + 0.5, z + 0.32, 0.6); box(seatM, x - 0.3, y0 + 0.45, z + 0.3, x + 0.3, y0 + 1.15, z + 0.4, 0.6);
