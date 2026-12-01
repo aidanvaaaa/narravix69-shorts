@@ -15,7 +15,8 @@ export const MODELS = ["vintage_microscope", "industrial_microscope", "chemistry
   "wooden_crate_01", "Shelf_01", "ArmChair_01", "Camera_01", "book_encyclopedia_set_01", "wicker_basket_01", "planter_box_01", "clipboard"] as const;
 export type TexName = (typeof TEX)[number];
 export type ModelName = (typeof MODELS)[number];
-export type Assets = { tex: Record<string, { diff: THREE.Texture; nor: THREE.Texture | null }>; models: Record<string, THREE.Group> };
+export const BACKDROPS = ["hospital_room_2", "hospital_room", "hayloft", "kiara_interior", "music_hall_01"] as const;
+export type Assets = { tex: Record<string, { diff: THREE.Texture; nor: THREE.Texture | null }>; models: Record<string, THREE.Group>; bd: Record<string, THREE.Texture> };
 
 let P: Promise<Assets> | null = null;
 export const loadAssets = () => {
@@ -30,7 +31,9 @@ export const loadAssets = () => {
     return [n, { diff: d, nor: nr }] as const;
   }).catch(() => [n, null] as const);
   const mod = (n: string) => gl.loadAsync(staticFile(`ph/models/${n}/${n}.gltf`)).then((g) => [n, g.scene] as const).catch(() => [n, null] as const);
-  P = Promise.all([Promise.all(TEX.map(tex)), Promise.all(MODELS.map(mod))]).then(([t, m]) => ({
+  const bdl = (n: string) => tl.loadAsync(staticFile(`ph/backdrop/${n}.jpg`)).then((x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; return [n, x] as const; }).catch(() => [n, null] as const);
+  P = Promise.all([Promise.all(TEX.map(tex)), Promise.all(MODELS.map(mod)), Promise.all(BACKDROPS.map(bdl))]).then(([t, m, bd]) => ({
+    bd: Object.fromEntries(bd.filter((e) => e[1])) as Assets["bd"],
     tex: Object.fromEntries(t.filter((e) => e[1])) as Assets["tex"],
     models: Object.fromEntries(m.filter((e) => e[1])) as Assets["models"],
   }));

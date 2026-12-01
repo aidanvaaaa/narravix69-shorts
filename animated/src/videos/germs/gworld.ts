@@ -6,6 +6,7 @@ import { Pool, Actor, Fx } from "../bridge/cast";
 import { lam, boxGeo, Batch, V } from "../bridge/build";
 import { cloudHD, CLOUD_DAY, ctex } from "../bridge/paint";
 import { Assets, surf, prop } from "./gassets";
+import { GroundedSkybox } from "three/examples/jsm/objects/GroundedSkybox.js";
 import { TONE, CHAR } from "../bridge/shade";
 import { LIGHTS, LOOK } from "../bridge/lights";
 import { NOINK } from "../bridge/ink";
@@ -20,6 +21,15 @@ const tier = (d: number): [number, number, number] => (d < 1.6 ? [1800, 3000, 3.
 const q = (v: number, n = 12) => Math.round(v * n) / n;
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 
+/** backdrop photos: capture height h (m), projection radius r (m), and u = which column of the photo goes behind the action */
+const BD_CFG: Record<string, { h: number; r: number; tint?: string }> = {
+  hospital_room_2: { h: 1.75, r: 14 }, hospital_room: { h: 1.75, r: 12 }, hayloft: { h: 1.8, r: 16 }, kiara_interior: { h: 1.7, r: 12 }, music_hall_01: { h: 1.9, r: 22 },
+};
+/** per shot: which photographed room, and which part of it sits behind the action */
+const SHOT_BD: Record<number, [string, number]> = {
+  1: ["hospital_room", 0.2], 2: ["hospital_room_2", 0.9], 3: ["hospital_room", 0.3], 4: ["hospital_room", 0.12], 5: ["hospital_room", 0.22], 6: ["hayloft", 0.82], 7: ["hayloft", 0.38],
+  8: ["hospital_room", 0.2], 9: ["kiara_interior", 0.9], 10: ["hospital_room_2", 0.92], 11: ["hospital_room", 0.5], 12: ["hospital_room_2", 0.88], 13: ["hospital_room", 0.12], 14: ["music_hall_01", 0.0],
+};
 type Card = { key: string; draw: (p: Pen) => void; at: V3; scale?: number; mirror?: boolean; roll?: number };
 type FxCard = { key: string; cw: number; ch: number; draw: (p: Pen) => void; at: V3; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean;
   /** screen-locked: x,y in -1..1 of the frame, width as a fraction of the frame width */ hud?: { sx: number; sy: number; fw: number } };
@@ -38,16 +48,28 @@ export class GWorld {
   private fog = new THREE.Fog(L.fog, L.fogNear, L.fogFar);
   private pigs: THREE.Group[] = []; private dish!: THREE.Mesh; private glowDish!: THREE.Mesh; private board!: THREE.Mesh; private spot!: THREE.SpotLight; private beam!: THREE.Mesh; private flashes: THREE.Mesh[] = [];
   private v = new THREE.Vector3();
+  private shell!: THREE.Group;
+  private bds: Record<string, THREE.Mesh> = {}; private catcher!: THREE.Mesh;
   private seats: { x: number; y: number; z: number; v: number }[] = [];
 
   constructor(A: Assets) {
     const R = this.root;
-    const P = (n: Parameters<typeof prop>[1], x: number, y: number, z: number, o: Parameters<typeof prop>[5] = {}) => { const g = prop(A, n, x, y, z, o); R.add(g); return g; };
+    // "shell" = the hand-built walls/floors/ceilings: hidden now that every location is a real photographed 360 room
+    // (grounded backdrop). Hero props that the cast touches stay as real 3D objects on top of the photo floor.
+    const SHELL = new THREE.Group(); SHELL.visible = false; R.add(SHELL); this.shell = SHELL;
+    let RR: THREE.Object3D = R;
+    // real photographed 360 rooms, projected onto a ground so the cast can stand in them (one per location)
+    for (const [n, tx] of Object.entries(A.bd)) { const cfg = BD_CFG[n]; const m = new GroundedSkybox(tx, cfg.h, cfg.r, 96);
+      (m.material as THREE.MeshBasicMaterial).depthWrite = true; (m.material as THREE.MeshBasicMaterial).fog = false; (m.material as THREE.MeshBasicMaterial).color.set(cfg.tint ?? "#ffffff");
+      m.layers.set(NOINK); m.visible = false; m.frustumCulled = false; R.add(m); this.bds[n] = m; }
+    this.catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: "#2a1d3a", opacity: 0.32, depthWrite: false }));
+    this.catcher.rotation.x = -Math.PI / 2; this.catcher.receiveShadow = true; this.catcher.renderOrder = 1; R.add(this.catcher);
+    const P = (n: Parameters<typeof prop>[1], x: number, y: number, z: number, o: Parameters<typeof prop>[5] = {}) => { const g = prop(A, n, x, y, z, o); RR.add(g); return g; };
     /** a hanging drape with real folds (velvet), facing +z, centred at x,y,z */
     const drape = (w: number, h: number, x: number, y: number, z: number, folds: number, amp: number, tint = "#ffffff") => {
       const g = new THREE.PlaneGeometry(w, h, folds * 10, 1), pa = g.attributes.position, uv = g.attributes.uv;
       for (let i = 0; i < pa.count; i++) { const u = pa.getX(i) / w + 0.5; pa.setZ(i, amp * Math.sin(u * folds * Math.PI * 2) + amp * 0.35 * Math.sin(u * folds * 4.7)); uv.setXY(i, uv.getX(i) * w / 1.2, uv.getY(i) * h / 1.2); }
-      g.computeVertexNormals(); const m = new THREE.Mesh(g, surf(A, "velour_velvet", 0, tint, { side: THREE.DoubleSide, nor: 0.6 })); m.position.set(x, y, z); m.receiveShadow = true; R.add(m); return m;
+      g.computeVertexNormals(); const m = new THREE.Mesh(g, surf(A, "velour_velvet", 0, tint, { side: THREE.DoubleSide, nor: 0.6 })); m.position.set(x, y, z); m.receiveShadow = true; RR.add(m); return m;
     };
     this.skyMat = new THREE.ShaderMaterial({
       uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
@@ -67,10 +89,10 @@ export class GWorld {
 
     const r = (() => { let s = 11; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
     const b = new Batch();
-    const box = (m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
+    const box = (m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => B.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
     const plane = (key: string, map: THREE.Texture, w: number, h: number, x: number, y: number, z: number, ry = 0, unlit = true) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), unlit ? new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, transparent: false }) : lam(key, () => ({ map, side: THREE.DoubleSide })));
-      m.position.set(x, y, z); m.rotation.y = ry; R.add(m); return m;
+      m.position.set(x, y, z); m.rotation.y = ry; RR.add(m); return m;
     };
     const white = lam("lp_white", () => ({ color: "#f4f1ea" })), dark = lam("lp_dark", () => ({ color: "#2b2f3a" })), metal = lam("lp_metal", () => ({ color: "#a9adb5" }));
     const wood = lam("lp_wood", () => ({ color: "#b8875a" })), woodD = lam("lp_woodD", () => ({ color: "#7a5636" })), red = lam("lp_red", () => ({ color: "#c8322e" }));
@@ -79,6 +101,7 @@ export class GWorld {
     const panel = new THREE.MeshBasicMaterial({ color: "#fffaf0" });
     const glowM = new THREE.MeshBasicMaterial({ color: "#fff6d8" });
     const pastel = (k: number) => lam("gm_pastel" + k, () => ({ color: ["#f08a5a", "#9b7ad8", "#f2c230", "#e85a8a", "#4f8fe0"][k % 5] }));
+    S();
     // ================= hospital wing: x -12..14, z -5..5, ceiling 3.4 =================
     box(surf(A, "interior_tiles", 0, "#fff1de"), -12, -0.02, -5, -0.6, 0, 5, 1.3); box(surf(A, "floor_tiles_06", 0, "#f6f8fc"), -0.6, -0.02, -5, 14, 0, 5, 1.6);
     const wallW = lam("gm_wallW", () => ({ map: wallTex("#4fb3a0", "#f29a4a") })), wallL = lam("gm_wallL", () => ({ map: wallTex("#6f9be6", "#f2c230") }));
@@ -92,18 +115,19 @@ export class GWorld {
     wallSet(WARD_LO, WARD_UP, -12.1, -5, -12.0, 5); wallSet(LAB_LO, LAB_UP, 14.0, -5, 14.1, 5);
     { const ct = ctex("gm_ceilT", 256, 256, (g) => { g.fillStyle = "#fbf4e8"; g.fillRect(0, 0, 256, 256); for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(150,130,110,${0.05 + Math.random() * 0.06})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } g.strokeStyle = "#d9cbb6"; g.lineWidth = 6; g.strokeRect(0, 0, 256, 256); }).clone();
       ct.needsUpdate = true; ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(21, 8);
-      const cm = new THREE.Mesh(new THREE.PlaneGeometry(26.2, 10), new THREE.MeshBasicMaterial({ color: "#fff2df", map: ct, side: THREE.DoubleSide })); cm.rotation.x = Math.PI / 2; cm.position.set(1, 3.4, 0); R.add(cm); }
-    for (let x = -10; x <= 12; x += 3.2) for (const z of [-2.8, 1.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ color: "#fffbef" })); m.rotation.x = Math.PI / 2; m.position.set(x, 3.39, z); m.layers.set(NOINK); R.add(m); }
+      const cm = new THREE.Mesh(new THREE.PlaneGeometry(26.2, 10), new THREE.MeshBasicMaterial({ color: "#fff2df", map: ct, side: THREE.DoubleSide })); cm.rotation.x = Math.PI / 2; cm.position.set(1, 3.4, 0); RR.add(cm); }
+    for (let x = -10; x <= 12; x += 3.2) for (const z of [-2.8, 1.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ color: "#fffbef" })); m.rotation.x = Math.PI / 2; m.position.set(x, 3.39, z); m.layers.set(NOINK); RR.add(m); }
     
     // windows along the back wall: warm late-afternoon light outside
     for (const x of [-9.15, -6.65, -4.15, 2.0, 5.6, 9.2]) {
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({ map: windowTex() })); w.position.set(x, 2.15, -4.93); w.layers.set(NOINK); R.add(w);
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({ map: windowTex() })); w.position.set(x, 2.15, -4.93); w.layers.set(NOINK); RR.add(w);
       box(white, x - 0.8, 1.5, -4.95, x + 0.8, 1.56, -4.85); box(white, x - 0.8, 2.75, -4.95, x + 0.8, 2.8, -4.88); box(white, x - 0.03, 1.55, -4.94, x + 0.03, 2.76, -4.9);
       box(white, x - 0.8, 1.55, -4.94, x - 0.75, 2.76, -4.9); box(white, x + 0.75, 1.55, -4.94, x + 0.8, 2.76, -4.9);
     }
     { const beamTex = ctex("gm_beamT", 64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(255,180,90,0.42)"); gr.addColorStop(1, "rgba(255,180,90,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 256); });
       for (const x of [-9.15, -6.65, -4.15, 2.0, 5.6, 9.2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 4.6), new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, opacity: 0.32 }));
-        m.position.set(x + 0.9, 1.3, -3.0); m.rotation.set(-1.0, 0.35, 0); m.layers.set(NOINK); R.add(m); } }
+        m.position.set(x + 0.9, 1.3, -3.0); m.rotation.set(-1.0, 0.35, 0); m.layers.set(NOINK); RR.add(m); } }
+    H();
     // ---- the ward: 4 beds with curtains, side tables, IV stands, charts ----
     BED_X.forEach((x, i) => {
       box(metal, x - 0.5, 0.0, -4.85, x - 0.46, 1.1, -4.8); box(metal, x + 0.46, 0.0, -4.85, x + 0.5, 1.1, -4.8); box(metal, x - 0.5, 0.95, -4.85, x + 0.5, 1.0, -4.8);
@@ -113,18 +137,21 @@ export class GWorld {
       box(pastel(i), x - 0.48, 0.48, -3.3, x + 0.48, 0.66, -2.48);                               // blanket over the legs
       box(metal, x + 0.47, 0.5, -2.52, x + 0.5, 0.95, -2.48); box(white, x + 0.3, 0.62, -2.48, x + 0.62, 0.86, -2.46); // chart at the foot
       P("drawer_cabinet", x + 0.8, 0, -4.5, { h: 0.7 }); if (i % 2 === 0) P("medical_box", x + 0.9, 0.7, -4.45, { h: 0.12, ry: 0.4 });
-      b.add(new THREE.CylinderGeometry(0.04, 0.035, 0.12, 10).translate(x + 0.7, 0.76, -4.5), glass);
-      b.add(new THREE.CylinderGeometry(0.05, 0.04, 0.14, 10).translate(x + 0.88, 0.77, -4.55), pastel(i + 2));
+      B.add(new THREE.CylinderGeometry(0.04, 0.035, 0.12, 10).translate(x + 0.7, 0.76, -4.5), glass);
+      B.add(new THREE.CylinderGeometry(0.05, 0.04, 0.14, 10).translate(x + 0.88, 0.77, -4.55), pastel(i + 2));
 
     });
+    S();
     plane("gm_stressP", stressPosterTex(), 0.75, 1.0, -11.0, 1.95, -4.92); plane("gm_stressP2", stressPosterTex(), 0.6, 0.8, -1.6, 1.9, -4.92);
     plane("gm_wardSign", signTex("gm_wardSignT", [["WARD 3", 90]], "#2f6b5a", "#ffffff", "#ffffff", 512, 192), 1.1, 0.4, -6.6, 3.05, -4.92);
     P("potted_plant_02", -11.5, 0, 3.5, { h: 1.3 }); P("potted_plant_04", -1.05, 0, -4.45, { h: 1.15 }); P("potted_plant_02", 13.4, 0, 3.6, { h: 1.3, ry: 1 }); P("potted_plant_04", -11.55, 0, -4.4, { h: 1.1 });
     P("wall_clock", -11.0, 2.62, -4.93, { h: 0.42, shadow: false }); P("wheelchair_01", -6.45, 0, -4.15, { h: 0.95, ry: 0.35 });
+    H();
     // ---- whiteboard between ward and lab ----
     box(lam("gm_boardFrame", () => ({ color: "#9aa3ad" })), BOARD[0] - 1.0, BOARD[1] - 0.66, -4.95, BOARD[0] + 1.0, BOARD[1] + 0.66, -4.9);
-    this.board = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.2), new THREE.MeshBasicMaterial({ map: boardStateTex(0) })); this.board.position.set(BOARD[0], BOARD[1], -4.89); this.board.layers.set(NOINK); R.add(this.board);
+    this.board = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.2), new THREE.MeshBasicMaterial({ map: boardStateTex(0) })); this.board.position.set(BOARD[0], BOARD[1], -4.89); this.board.layers.set(NOINK); RR.add(this.board);
     box(metal, BOARD[0] - 0.9, BOARD[1] - 0.72, -4.9, BOARD[0] + 0.9, BOARD[1] - 0.68, -4.8);
+    for (const sx of [-1, 1]) { box(metal, BOARD[0] + sx * 0.98 - 0.025, 0, -4.95, BOARD[0] + sx * 0.98 + 0.025, BOARD[1] + 0.6, -4.9); box(metal, BOARD[0] + sx * 0.98 - 0.03, 0, -5.25, BOARD[0] + sx * 0.98 + 0.03, 0.04, -4.6); }
     // ---- the lab: bench, microscope, dishes, beakers, sample rack (100), incubator, trash, shelves ----
     const benchTop = surf(A, "terrazzo_tiles", 0, "#fff8ea"), cab = surf(A, "white_planks_clean", 0, "#f39a70");
     box(cab, 1.4, 0, -4.9, 8.4, 0.9, -4.0, 0.9); box(benchTop, 1.35, 0.9, -4.92, 8.45, 0.96, -3.95, 1.2);
@@ -133,24 +160,26 @@ export class GWorld {
     P("vintage_microscope", 3.2, 0.96, -4.4, { h: 0.5, ry: Math.PI * 0.5 }); P("chemistry_set", 2.05, 0.96, -4.5, { h: 0.34 }); P("bunsen_burner", 4.15, 0.96, -4.55, { h: 0.2 });
     P("industrial_microscope", 7.95, 0.96, -4.55, { h: 0.45, ry: -0.4 }); P("book_encyclopedia_set_01", 6.15, 2.09, -4.83, { h: 0.26, shadow: false });
     // petri dishes, beakers with coloured liquids, flasks
-    for (let k = 0; k < 8; k++) b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.018, 16).translate(4.6 + (k % 4) * 0.16, 0.97, -4.45 + Math.floor(k / 4) * 0.16), glass);
-    for (let k = 0; k < 5; k++) { const x = 6.6 + k * 0.28; b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 14).translate(x, 1.06, -4.5), glass);
-      b.add(new THREE.CylinderGeometry(0.055, 0.055, 0.1 + (k % 3) * 0.04, 14).translate(x, 1.0 + (k % 3) * 0.02, -4.5), lam("gm_liq" + k, () => ({ color: ["#7fbf3a", "#e87ab0", "#3b7dd8", "#f2c230", "#e2453c"][k] }))); }
+    for (let k = 0; k < 8; k++) B.add(new THREE.CylinderGeometry(0.06, 0.06, 0.018, 16).translate(4.6 + (k % 4) * 0.16, 0.97, -4.45 + Math.floor(k / 4) * 0.16), glass);
+    for (let k = 0; k < 5; k++) { const x = 6.6 + k * 0.28; B.add(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 14).translate(x, 1.06, -4.5), glass);
+      B.add(new THREE.CylinderGeometry(0.055, 0.055, 0.1 + (k % 3) * 0.04, 14).translate(x, 1.0 + (k % 3) * 0.02, -4.5), lam("gm_liq" + k, () => ({ color: ["#7fbf3a", "#e87ab0", "#3b7dd8", "#f2c230", "#e2453c"][k] }))); }
     // the sample rack: 100 tubes
     box(lam("gm_rack", () => ({ color: "#4f8fe0" })), 5.35, 0.96, -4.7, 6.35, 1.02, -4.2);
-    for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6).translate(5.4 + i * 0.1, 1.08, -4.66 + j * 0.05), lam("gm_tube" + ((i + j) % 3), () => ({ color: ["#f29aa8", "#fbe3a0", "#cfe9f2"][(i + j) % 3] })));
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) B.add(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6).translate(5.4 + i * 0.1, 1.08, -4.66 + j * 0.05), lam("gm_tube" + ((i + j) % 3), () => ({ color: ["#f29aa8", "#fbe3a0", "#cfe9f2"][(i + j) % 3] })));
     plane("gm_100", signTex("gm_100T", [["100", 110]], "#ffffff", "#c8322e", "#c8322e", 256, 160), 0.3, 0.19, 5.85, 1.18, -4.15);
     // incubator + trash bin with its sign
     box(lam("gm_incub", () => ({ color: "#9b7ad8" })), 8.5, 0, -4.9, 9.4, 1.6, -4.1); box(glass, 8.6, 0.5, -4.1, 9.3, 1.4, -4.08);
     plane("gm_incT", signTex("gm_incTT", [["INCUBATOR", 60]], "#ffffff", "#1c1c22", "#3b7dd8", 512, 128), 0.8, 0.2, 8.95, 1.5, -4.08);
-    b.add(new THREE.CylinderGeometry(0.24, 0.21, 0.6, 16).translate(7.0, 0.3, -3.25), lam("gm_bin", () => ({ color: "#c8322e" })));
+    B.add(new THREE.CylinderGeometry(0.24, 0.21, 0.6, 16).translate(7.0, 0.3, -3.25), lam("gm_bin", () => ({ color: "#c8322e" })));
     plane("gm_binS", binSignTex(), 0.5, 0.25, 7.0, 0.72, -3.0);
+    S();
     // shelves of bottles + a GERMS? poster + lab sign
-    box(woodD, 3.6, 2.05, -4.95, 6.6, 2.09, -4.7); for (let k = 0; k < 5; k++) b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.22 + (k % 2) * 0.06, 12).translate(3.9 + k * 0.6, 2.2, -4.82), lam("gm_bottle" + (k % 4), () => ({ color: ["#ff9a3c", "#ffffff", "#ffc23d", "#e85a8a"][k % 4] })));
+    box(woodD, 3.6, 2.05, -4.95, 6.6, 2.09, -4.7); for (let k = 0; k < 5; k++) B.add(new THREE.CylinderGeometry(0.06, 0.06, 0.22 + (k % 2) * 0.06, 12).translate(3.9 + k * 0.6, 2.2, -4.82), lam("gm_bottle" + (k % 4), () => ({ color: ["#ff9a3c", "#ffffff", "#ffc23d", "#e85a8a"][k % 4] })));
     plane("gm_labSign", signTex("gm_labSignT", [["LAB", 110]], "#3b7dd8", "#ffffff", "#ffffff", 512, 192), 1.0, 0.38, 5.0, 3.05, -4.92);
+    H();
     // ---- the pig pen (lab corner): straw, fence, trough, sign, 3 pigs ----
-    { box(surf(A, "dirt_floor", 0, "#f0d2a0"), PEN[0] - 1.7, 0, PEN[2] - 1.6, PEN[0] + 1.7, 0.012, PEN[2] + 1.6, 1.1);
-      { const s = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.4), lam("gm_strawM", () => ({ map: strawTex(), transparent: true, opacity: 0.85 }))); s.rotation.x = -Math.PI / 2; s.position.set(PEN[0] - 0.5, 0.016, PEN[2] - 0.6); R.add(s); }
+    { S(); box(surf(A, "dirt_floor", 0, "#f0d2a0"), PEN[0] - 1.7, 0, PEN[2] - 1.6, PEN[0] + 1.7, 0.012, PEN[2] + 1.6, 1.1); H();
+      { const s = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.4), lam("gm_strawM", () => ({ map: strawTex(), transparent: true, opacity: 0.85 }))); s.rotation.x = -Math.PI / 2; s.position.set(PEN[0] - 0.5, 0.016, PEN[2] - 0.6); RR.add(s); }
       const fence = surf(A, "wood_planks_dirt", 0, "#ffe2c0");
       P("wooden_crate_01", PEN[0] + 1.15, 0.012, PEN[2] + 0.95, { h: 0.55, ry: 0.3 });
       for (let k = 0; k <= 8; k++) { const x = PEN[0] - 1.7 + k * 0.425; box(fence, x - 0.04, 0, PEN[2] + 1.55, x + 0.04, 0.85, PEN[2] + 1.63); }
@@ -158,17 +187,18 @@ export class GWorld {
       for (const y of [0.35, 0.7]) { box(fence, PEN[0] - 1.7, y, PEN[2] + 1.56, PEN[0] + 1.7, y + 0.06, PEN[2] + 1.62); box(fence, PEN[0] - 1.73, y, PEN[2] - 1.6, PEN[0] - 1.67, y + 0.06, PEN[2] + 1.6); }
       box(woodD, PEN[0] + 0.4, 0, PEN[2] - 1.4, PEN[0] + 1.4, 0.25, PEN[2] - 1.1); box(lam("gm_slop", () => ({ color: "#9a7a3a" })), PEN[0] + 0.45, 0.2, PEN[2] - 1.36, PEN[0] + 1.35, 0.24, PEN[2] - 1.14);
       plane("gm_pigS", pigSignTex(), 0.8, 0.4, PEN[0] - 1.1, 0.58, PEN[2] + 1.66);
-      for (let k = 0; k < 3; k++) { const pg = makePig(k); pg.position.set(PEN[0] - 0.8 + k * 0.85, 0, PEN[2] - 0.3 + (k % 2) * 0.6); pg.rotation.y = [0.6, -0.4, 2.4][k]; R.add(pg); this.pigs.push(pg); } }
+      for (let k = 0; k < 3; k++) { const pg = makePig(k); pg.position.set(PEN[0] - 0.8 + k * 0.85, 0, PEN[2] - 0.3 + (k % 2) * 0.6); pg.rotation.y = [0.6, -0.4, 2.4][k]; RR.add(pg); this.pigs.push(pg); } }
     // the dish that gets tossed + the slow dish that finally glows
-    this.dish = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16), glass); R.add(this.dish);
-    this.glowDish = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.025, 16), new THREE.MeshBasicMaterial({ color: "#b8f06a" })); this.glowDish.position.set(6.3, 0.975, -4.2); this.glowDish.layers.set(NOINK); R.add(this.glowDish);
+    this.dish = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16), glass); RR.add(this.dish);
+    this.glowDish = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.025, 16), new THREE.MeshBasicMaterial({ color: "#b8f06a" })); this.glowDish.position.set(6.3, 0.975, -4.2); this.glowDish.layers.set(NOINK); RR.add(this.glowDish);
 
+    S();
     // ================= Barry's kitchen: x 37..45, z -3..3 =================
     { const X = HOME[0];
       box(surf(A, "herringbone_parquet", 0, "#f6dcbc"), X - 4, -0.02, -3, X + 4, 0, 3, 1.5);
       const kw = surf(A, "plastered_wall_02", 0, "#f6d28a");
       box(kw, X - 4, 0, -3.15, X + 4, 3.0, -3, 2); box(kw, X - 4.15, 0, -3, X - 4, 3.0, 3, 2); box(kw, X + 4, 0, -3, X + 4.15, 3.0, 3, 2);
-      { const cm = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), new THREE.MeshBasicMaterial({ color: "#f7ead6", side: THREE.DoubleSide })); cm.rotation.x = Math.PI / 2; cm.position.set(X, 3.0, 0); R.add(cm); }
+      { const cm = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), new THREE.MeshBasicMaterial({ color: "#f7ead6", side: THREE.DoubleSide })); cm.rotation.x = Math.PI / 2; cm.position.set(X, 3.0, 0); RR.add(cm); }
       const kcab = surf(A, "laminate_floor_02", 0, "#ffe6c8");
       box(kcab, X - 2.6, 0, -3, X + 1.0, 0.9, -2.4, 0.8);
       for (let k = 0; k <= 6; k++) { const xx = X - 2.6 + k * 0.6; box(lam("gm_seam", () => ({ color: "#5a3e2a" })), xx - 0.008, 0.06, -2.4, xx + 0.008, 0.86, -2.385);
@@ -177,26 +207,26 @@ export class GWorld {
         for (let xx = a0 + 0.475; xx < a1 - 0.1; xx += 0.475) box(lam("gm_seam", () => ({ color: "#5a3e2a" })), X + xx - 0.008, 1.64, -2.65, X + xx + 0.008, 2.36, -2.635); } box(surf(A, "rounded_square_tiled_wall", 0, "#e2f1f8"), X - 3.9, 0.9, -3.0, X + 1.0, 1.6, -2.985, 0.7);
       P("electric_stove", X - 3.25, 0, -2.66, { h: 0.95 }); P("vintage_microwave", X + 0.45, 0.96, -2.72, { h: 0.32 }); P("vintage_electric_kettle", X - 2.25, 0.96, -2.7, { h: 0.24, ry: 0.5 });
       P("potted_plant_04", X + 3.65, 0, -2.5, { h: 1.15 }); P("tea_set_01", X + 2.75, 0.76, 0.2, { h: 0.14, ry: 0.4 });
-      box(metal, X - 1.6, 0.9, -2.9, X - 0.8, 0.94, -2.5); b.add(new THREE.CylinderGeometry(0.02, 0.02, 0.35, 8).translate(X - 1.2, 1.12, -2.9), metal);
+      box(metal, X - 1.6, 0.9, -2.9, X - 0.8, 0.94, -2.5); B.add(new THREE.CylinderGeometry(0.02, 0.02, 0.35, 8).translate(X - 1.2, 1.12, -2.9), metal);
       box(white, X + 1.3, 0, -3, X + 2.1, 1.9, -2.3); box(metal, X + 1.95, 0.9, -2.31, X + 1.99, 1.4, -2.28);    // fridge
-      const kwin = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), new THREE.MeshBasicMaterial({ map: windowTex() })); kwin.position.set(X - 1.2, 1.95, -2.99); kwin.layers.set(NOINK); R.add(kwin);
+      const kwin = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9), new THREE.MeshBasicMaterial({ map: windowTex() })); kwin.position.set(X - 1.2, 1.95, -2.99); kwin.layers.set(NOINK); RR.add(kwin);
       for (const dx of [-0.85, 0.45]) box(lam("gm_kcurt", () => ({ color: "#f29aa8" })), X - 1.2 + dx, 1.4, -2.98, X - 1.2 + dx + 0.4, 2.5, -2.95);
       P("dining_table", X + 3.0, 0, -0.1, { h: 0.76, ry: Math.PI / 2 }); P("dining_chair_02", X + 3.0, 0, 0.85, { h: 0.95, ry: Math.PI }); P("dining_chair_02", X + 3.0, 0, -1.05, { h: 0.95 });
-      b.add(new THREE.SphereGeometry(0.16, 16, 10).scale(1, 0.5, 1).translate(X + 3.0, 0.8, -0.3), lam("gm_bowl", () => ({ color: "#f2c230" })));
-      for (let k = 0; k < 3; k++) b.add(new THREE.SphereGeometry(0.06, 10, 8).translate(X + 2.95 + k * 0.06, 0.88, -0.3 + (k % 2) * 0.05), lam("gm_fruit" + k, () => ({ color: ["#e2453c", "#3fae6a", "#f08a2c"][k] })));
+      B.add(new THREE.SphereGeometry(0.16, 16, 10).scale(1, 0.5, 1).translate(X + 3.0, 0.8, -0.3), lam("gm_bowl", () => ({ color: "#f2c230" })));
+      for (let k = 0; k < 3; k++) B.add(new THREE.SphereGeometry(0.06, 10, 8).translate(X + 2.95 + k * 0.06, 0.88, -0.3 + (k % 2) * 0.05), lam("gm_fruit" + k, () => ({ color: ["#e2453c", "#3fae6a", "#f08a2c"][k] })));
       plane("gm_photo", signTex("gm_photoT", [["#1 SON", 80]], "#ffffff", "#c8322e", "#7a5636", 384, 256), 0.6, 0.4, X + 2.9, 1.8, -2.98);
-      b.add(new THREE.CylinderGeometry(0.2, 0.17, 0.35, 16, 1, true).translate(X - 0.4, 0.175, -1.25), lam("gm_bucket", () => ({ color: "#3b7dd8", side: THREE.DoubleSide })));
-      b.add(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 16).translate(X - 0.4, 0.06, -1.25), lam("gm_bucketIn", () => ({ color: "#2f5fb3" })));
+      H(); B.add(new THREE.CylinderGeometry(0.2, 0.17, 0.35, 16, 1, true).translate(X - 0.4, 0.175, -1.25), lam("gm_bucket", () => ({ color: "#3b7dd8", side: THREE.DoubleSide })));
+      B.add(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 16).translate(X - 0.4, 0.06, -1.25), lam("gm_bucketIn", () => ({ color: "#2f5fb3" })));
     }
 
     // ================= the prize stage: x 74..86, z -4..7 (a dark hall) =================
     { const X = STAGE[0];
-      box(surf(A, "velour_velvet", 0, "#9a4a58", { nor: 0.4 }), X - 9, -0.02, -4, X + 9, 0, 12.4, 2.0);                     // red carpet hall
+      S(); box(surf(A, "velour_velvet", 0, "#9a4a58", { nor: 0.4 }), X - 9, -0.02, -4, X + 9, 0, 12.4, 2.0); H();                // red carpet hall
       box(surf(A, "laminate_floor_02", 0, "#d7a274"), X - 5, 0, -4, X + 5, 0.6, 0.4, 1.6); box(surf(A, "dark_paneled_wood", 0, "#ffffff"), X - 5, 0, 0.38, X + 5, 0.55, 0.42, 0.9);
       box(lam("gm_stageEdge", () => ({ color: "#f2c230" })), X - 5, 0.55, 0.38, X + 5, 0.6, 0.44);
-      drape(12, 6, X, 3, -4.14, 30, 0.09); drape(12.4, 0.9, X, 4.05, -3.78, 44, 0.05, "#e8d0d0");
+      S(); drape(12, 6, X, 3, -4.14, 30, 0.09); drape(12.4, 0.9, X, 4.05, -3.78, 44, 0.05, "#e8d0d0");
       for (const sx of [-1, 1]) drape(1.7, 6, X + sx * 4.6, 3, -3.35, 5, 0.14);
-      plane("gm_prizeB", prizeBannerTex(), 4.4, 1.1, X, 3.05, -3.95);
+      plane("gm_prizeB", prizeBannerTex(), 4.4, 1.1, X, 3.05, -3.95); H();
       box(surf(A, "dark_paneled_wood", 0, "#ffffff"), X + 1.2, 0.6, -2.2, X + 1.9, 1.75, -1.7, 0.6); box(lam("gm_podTop", () => ({ color: "#f2c230" })), X + 1.15, 1.75, -2.25, X + 1.95, 1.8, -1.65);
       // a packed, tiered theatre of red velvet seats; the audience (bean-head cards, everyone dressed up) is added per frame
       const seatM = surf(A, "velour_velvet", 0, "#ffffff", { nor: 0.8 }), tierM = surf(A, "velour_velvet", 0, "#5a2a36", { nor: 0.4 }), goldM = lam("gm_gold", () => ({ color: "#d9a520" }));
@@ -206,28 +236,29 @@ export class GWorld {
           box(goldM, x - 0.34, y0 + 0.02, z + 0.0, x - 0.3, y0 + 0.7, z + 0.36);
           if (row === 0 && k === 4) continue; this.seats.push({ x: x + (r() - 0.5) * 0.06, y: y0, z, v: Math.floor(r() * 1000) }); } }
       // the theatre shell: dark walls + ceiling with a few warm wall sconces
-      { const dk = new THREE.MeshBasicMaterial({ color: "#050407", side: THREE.DoubleSide });
+      { S(); const dk = new THREE.MeshBasicMaterial({ color: "#050407", side: THREE.DoubleSide });
         box(dk, X - 9.2, 0, -4.2, X - 9.0, 8, 12.6); box(dk, X + 9.0, 0, -4.2, X + 9.2, 8, 12.6); box(dk, X - 9.2, 0, 12.4, X + 9.2, 8, 12.6); box(dk, X - 9.2, 5.9, -4.45, X + 9.2, 8.05, -4.25);
-        const cl = new THREE.Mesh(new THREE.PlaneGeometry(18.4, 17), new THREE.MeshBasicMaterial({ color: "#1c1428", side: THREE.DoubleSide })); cl.rotation.x = Math.PI / 2; cl.position.set(X, 8, 4.2); R.add(cl);
-        for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) { const sc = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffcf7a" })); sc.position.set(X + sx * 8.95, 3.2, 1.0 + k * 3.0); sc.layers.set(NOINK); R.add(sc); } }
+        const cl = new THREE.Mesh(new THREE.PlaneGeometry(18.4, 17), new THREE.MeshBasicMaterial({ color: "#1c1428", side: THREE.DoubleSide })); cl.rotation.x = Math.PI / 2; cl.position.set(X, 8, 4.2); RR.add(cl);
+        for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) { const sc = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffcf7a" })); sc.position.set(X + sx * 8.95, 3.2, 1.0 + k * 3.0); sc.layers.set(NOINK); RR.add(sc); } }
+      H();
       // the microphone stand at centre stage
-      b.add(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 16).translate(X + 0.3, 0.62, STAGE[2] + 0.45), dark);
-      b.add(new THREE.CylinderGeometry(0.016, 0.016, 1.2, 8).translate(X + 0.3, 1.2, STAGE[2] + 0.45), metal);
-      b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 8).rotateX(-0.9).rotateY(0.5).translate(X + 0.27, 1.8, STAGE[2] + 0.33), metal);
-      b.add(new THREE.CylinderGeometry(0.035, 0.03, 0.13, 12).rotateX(-0.9).translate(X + 0.22, 1.84, STAGE[2] + 0.22), dark);
-      b.add(new THREE.SphereGeometry(0.042, 12, 8).translate(X + 0.2, 1.88, STAGE[2] + 0.17), lam("gm_micHead", () => ({ color: "#5a5f6a" })));
+      B.add(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 16).translate(X + 0.3, 0.62, STAGE[2] + 0.45), dark);
+      B.add(new THREE.CylinderGeometry(0.016, 0.016, 1.2, 8).translate(X + 0.3, 1.2, STAGE[2] + 0.45), metal);
+      B.add(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 8).rotateX(-0.9).rotateY(0.5).translate(X + 0.27, 1.8, STAGE[2] + 0.33), metal);
+      B.add(new THREE.CylinderGeometry(0.035, 0.03, 0.13, 12).rotateX(-0.9).translate(X + 0.22, 1.84, STAGE[2] + 0.22), dark);
+      B.add(new THREE.SphereGeometry(0.042, 12, 8).translate(X + 0.2, 1.88, STAGE[2] + 0.17), lam("gm_micHead", () => ({ color: "#5a5f6a" })));
       // marquee bulbs along the stage edge + gold proscenium
-      for (let k = 0; k < 24; k++) { const bl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: "#fff3c2" })); bl.position.set(X - 4.8 + k * 0.42, 0.62, 0.46); bl.layers.set(NOINK); R.add(bl); }
-      for (const sx of [-1, 1]) box(lam("gm_gold", () => ({ color: "#d9a520" })), X + sx * 6.2 - 0.25, 0, -4.0, X + sx * 6.2 + 0.25, 6.2, -3.6);
-      box(lam("gm_gold", () => ({ color: "#d9a520" })), X - 6.4, 5.6, -4.0, X + 6.4, 6.2, -3.6);
+      for (let k = 0; k < 24; k++) { const bl = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: "#fff3c2" })); bl.position.set(X - 4.8 + k * 0.42, 0.62, 0.46); bl.layers.set(NOINK); RR.add(bl); }
+      S(); for (const sx of [-1, 1]) box(lam("gm_gold", () => ({ color: "#d9a520" })), X + sx * 6.2 - 0.25, 0, -4.0, X + sx * 6.2 + 0.25, 6.2, -3.6);
+      box(lam("gm_gold", () => ({ color: "#d9a520" })), X - 6.4, 5.6, -4.0, X + 6.4, 6.2, -3.6); H();
       // camera flashes popping in the crowd
       for (let k = 0; k < 16; k++) { const fl = new THREE.Mesh(new THREE.CircleGeometry(0.12, 12), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-        const row = k % 8; fl.position.set(X - 6.5 + ((k * 5) % 14), row * 0.22 + 1.45, 2.0 + row * 1.0 - 0.15); fl.layers.set(NOINK); fl.visible = false; R.add(fl); this.flashes.push(fl); }
-      this.spot = new THREE.SpotLight("#fff1d0", 0, 18, 0.38, 0.5, 1.2); this.spot.position.set(X, 7.5, 3.0); this.spot.target.position.set(X, 0.6, -1.5); R.add(this.spot, this.spot.target);
+        const row = k % 8; fl.position.set(X - 6.5 + ((k * 5) % 14), row * 0.22 + 1.45, 2.0 + row * 1.0 - 0.15); fl.layers.set(NOINK); fl.visible = false; RR.add(fl); this.flashes.push(fl); }
+      this.spot = new THREE.SpotLight("#fff1d0", 0, 18, 0.38, 0.5, 1.2); this.spot.position.set(X, 7.5, 3.0); this.spot.target.position.set(X, 0.6, -1.5); RR.add(this.spot, this.spot.target);
       this.beam = new THREE.Mesh(new THREE.ConeGeometry(1.25, 6.8, 32, 1, true), new THREE.MeshBasicMaterial({ color: "#fff3d6", transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
-      this.beam.position.set(X, 4.0, 0.7); this.beam.rotation.x = 0.66; this.beam.layers.set(NOINK); R.add(this.beam);
+      this.beam.position.set(X, 4.0, 0.7); this.beam.rotation.x = 0.66; this.beam.layers.set(NOINK); RR.add(this.beam);
     }
-    b.build(R);
+    b.build(R); bs.build(SHELL);
 
   }
 
@@ -240,6 +271,11 @@ export class GWorld {
     cam.position.set(c.pos[0] + sh * 0.3, c.pos[1] + sh * 0.2, c.pos[2]); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ((c.roll ?? 0) + sh * 0.4);
     cam.fov = c.fov; cam.near = 0.03; cam.far = 1200; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const focus = V(...c.look);
+    { const [bn, u0a] = SHOT_BD[id] ?? ["hospital_room", 0.2]; const u0 = id === 14 && t >= KW.nobel - 0.12 ? 0.5 : u0a;
+      const c0 = camAt(s.a), ang = Math.atan2(c0.look[2] - c0.pos[2], c0.look[0] - c0.pos[0]);
+      for (const [n, m] of Object.entries(this.bds)) { m.visible = n === bn; if (!m.visible) continue;
+        m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * u0 - Math.PI - ang; }
+      this.catcher.position.set(c0.pos[0], id === 14 && t >= KW.nobel - 0.12 ? 0.603 : 0.003, c0.pos[2]); }
     const outside = false, night = false, hall = id === 14;
     const sunDir = (id === 9 ? V(0.15, 0.45, 1) : V(-0.62, 0.42, 0.66)).normalize(); // kitchen: sun pours in through the open front // warm, low, late-afternoon sun
     this.hemi.intensity = hall ? 0.35 : 0.5; this.hemi.color.set("#ffe7c8"); this.hemi.groundColor.set("#7f78c8"); this.sun.color.set("#ffc890"); this.sun.intensity = hall ? 1.0 : 2.5;
@@ -457,7 +493,7 @@ export class GWorld {
       a.r = this.pool.req(p.key, w, h, k, p.draw);
       a.mesh.visible = true; a.mesh.position.set(...p.at);
       a.mesh.rotation.set(0, Math.atan2(cam.position.x - p.at[0], cam.position.z - p.at[2]), p.roll ?? 0);
-      const s2 = p.scale ?? 1; a.mesh.scale.set(p.mirror ? -s2 : s2, s2, s2); a.mesh.castShadow = false;
+      const s2 = p.scale ?? 1; a.mesh.scale.set(p.mirror ? -s2 : s2, s2, s2); a.mesh.castShadow = true;
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
     let fi = 0;
