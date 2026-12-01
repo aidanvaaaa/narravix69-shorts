@@ -224,7 +224,7 @@ export class TWorld {
       person("doc", DOCTOR, HOSP[0] + 0.62, -1.2, ok ? "laugh" : t > at("away") - 0.2 ? "pained" : "nervous", { seed: 60, over: ok ? serumBox : undefined, overKey: ok ? "sb" : "", pose: ok ? { r: [1.6, -0.75], l: [1.3, 0.9, true] } : { l: [0.4, 0.62, true], r: [0.35, -0.5, true] }, headTilt: !ok && t > at("away") - 0.2 ? Math.sin(t * 7) * 8 : 0 });
       if (ok) for (let k = 0; k < 3; k++) heart([HOSP[0] - 1.15 + k * 1.15, 1.75, -1.6], at("stopped") - 0.3 + k * 0.15);
     } else if (id === 3) { // flying was too risky in that cold
-      person("pilot", MUSHER(3), PLANE[0] - 1.5, -0.3, "pained", { seed: 61, pose: { l: [-0.35, 0.62, true], r: [-0.35, 0.66, true] }, headTilt: t > at("risky") ? Math.sin(t * 7) * 8 : 0, lean: Math.sin(t * 30) * 0.02, over: HOOD, overKey: "h" });
+      person("pilot", MUSHER(3), PLANE[0] + 0.75, -0.1, "pained", { seed: 61, pose: { l: [-0.35, 0.62, true], r: [-0.35, 0.66, true] }, headTilt: t > at("risky") ? Math.sin(t * 7) * 8 : 0, lean: Math.sin(t * 30) * 0.02, over: HOOD, overKey: "h" });
     } else if (id === 4) { // by dog sled: twenty teams, a relay
       team(4, { musher: MUSHER(2), mushKey: "m2", old: false, moodLead: "happy" });
       const handed = t > at("relay");

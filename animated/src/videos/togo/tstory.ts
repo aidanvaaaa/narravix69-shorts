@@ -39,7 +39,7 @@ export const STORM: Record<number, [number, number]> = { 1: [1, 0.55], 3: [0.25,
 
 /** the dog team's run in a shot: lead dog at p0 + d * v * (t - t0) (d is normalised on use) */
 export const TEAM: Record<number, { p0: V3; d: V3; v: number; t0: number }> = {
-  1: { p0: [FIELD[0] - 1.2, 0, -14], d: [0.18, 0, 1], v: 3.0, t0: SCENES[0] },
+  1: { p0: [FIELD[0] - 1.0, 0, -8.5], d: [0.16, 0, 1], v: 2.9, t0: SCENES[0] },
   4: { p0: [TRAIL[0] - 6.5, 0, -2.6], d: [1, 0, 0.05], v: 2.6, t0: SCENES[3] },
   10: { p0: [FIELD[0] + 2.5, 0, -3.0], d: [-1, 0, -0.35], v: 1.6, t0: SCENES[9] },
   11: { p0: [ICE[0] + 4, 0, -2], d: [-1, 0, -1.3], v: 2.4, t0: SCENES[10] },
@@ -113,7 +113,7 @@ const CAMS: Key[][] = [
   glide(17, cam(TOWN, [0.3, 1.15, 0.9], [0, 1.2, -1.8], 50), cam(TOWN, [0.2, 1.15, 0.5], [0, 1.2, -1.8], 48, 0.03)),
   // 19 every musher knew the truth... the dog nobody wanted saved them all (push into Togo's face)
   glide2(18, cam(HILL, [0.5, 1.1, 1.0], [0, 0.85, -1.6], 50), cam(HILL, [0.35, 1.05, 0.6], [0, 0.8, -1.6], 48, 0.02), KW.nobody - 0.12,
-    cam(HILL, [0.4, 0.56, -0.8], [-0.03, 0.52, -1.62], 36, -0.03), cam(HILL, [0.33, 0.55, -0.95], [-0.03, 0.52, -1.62], 32, -0.04)),
+    cam(HILL, [0.6, 0.62, -0.35], [-0.03, 0.55, -1.62], 40, -0.03), cam(HILL, [0.5, 0.6, -0.55], [-0.03, 0.55, -1.62], 37, -0.04)),
 ];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), keys = CAMS[Math.min(s.id, CAMS.length) - 1];
