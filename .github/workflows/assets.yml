@@ -1,0 +1,80 @@
+name: Fetch CC0 assets (Poly Haven)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "list = save the Poly Haven catalogue; fetch = download the listed assets into animated/public/ph and commit"
+        default: "list"
+      textures:
+        description: "comma-separated Poly Haven texture ids (fetch mode)"
+        default: ""
+      hdris:
+        description: "comma-separated Poly Haven HDRI ids (fetch mode)"
+        default: ""
+      models:
+        description: "comma-separated Poly Haven model ids (fetch mode, glTF 1k)"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: List
+        if: inputs.mode == 'list'
+        run: |
+          mkdir -p /tmp/o
+          for t in textures hdris models; do curl -sfL -A "narravix69-shorts" "https://api.polyhaven.com/assets?t=$t" -o /tmp/o/$t.json; done
+          python3 - <<'EOF'
+          import json
+          for t in ["textures","hdris","models"]:
+              d=json.load(open(f"/tmp/o/{t}.json"))
+              with open(f"/tmp/o/{t}_index.txt","w") as f:
+                  for k,v in sorted(d.items()):
+                      f.write(f"{k}\t{'|'.join(v.get('categories',[]))}\t{'|'.join(v.get('tags',[]))[:160]}\n")
+              print(t, len(d))
+          EOF
+          cd /tmp/o && git init -q && git checkout -q -b x && git add -A && git -c user.name=narravix69-bot -c user.email=bot@users.noreply.github.com commit -qm "ph list"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x:refs/heads/outputs/${{ github.run_id }}
+      - name: Fetch
+        if: inputs.mode == 'fetch'
+        env:
+          TEX: ${{ inputs.textures }}
+          HDR: ${{ inputs.hdris }}
+          MOD: ${{ inputs.models }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+          UA={"User-Agent":"narravix69-shorts"}
+          def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=120).read()
+          root="animated/public/ph"; os.makedirs(root, exist_ok=True)
+          log=[]
+          for a in [x.strip() for x in os.environ["TEX"].split(",") if x.strip()]:
+              f=json.loads(get(f"https://api.polyhaven.com/files/{a}"))
+              os.makedirs(f"{root}/tex/{a}", exist_ok=True)
+              for m, key in [("diff","Diffuse"),("nor","nor_gl"),("rough","Rough"),("arm","arm"),("ao","AO")]:
+                  e=f.get(key) or f.get(m)
+                  if not e: continue
+                  e=e.get("1k",{}).get("jpg") or e.get("1k",{}).get("png")
+                  if not e: continue
+                  ext=e["url"].rsplit(".",1)[1]; open(f"{root}/tex/{a}/{m}.{ext}","wb").write(get(e["url"])); log.append(f"tex {a} {m}")
+          for a in [x.strip() for x in os.environ["HDR"].split(",") if x.strip()]:
+              f=json.loads(get(f"https://api.polyhaven.com/files/{a}"))
+              e=f["hdri"]["1k"]["hdr"]; os.makedirs(f"{root}/hdri", exist_ok=True); open(f"{root}/hdri/{a}.hdr","wb").write(get(e["url"])); log.append(f"hdri {a}")
+          for a in [x.strip() for x in os.environ["MOD"].split(",") if x.strip()]:
+              f=json.loads(get(f"https://api.polyhaven.com/files/{a}"))
+              g=f["gltf"]["1k"]["gltf"]; d=f"{root}/models/{a}"; os.makedirs(d, exist_ok=True)
+              open(f"{d}/{a}.gltf","wb").write(get(g["url"]))
+              for rel, inc in g.get("include",{}).items():
+                  p=os.path.join(d, rel); os.makedirs(os.path.dirname(p), exist_ok=True); open(p,"wb").write(get(inc["url"]))
+              log.append(f"model {a}")
+          open(f"{root}/LICENSE.txt","w").write("All assets in this folder are CC0 (public domain) from Poly Haven - https://polyhaven.com\n")
+          print("\n".join(log))
+          EOF
+          git config user.name narravix69-bot; git config user.email bot@users.noreply.github.com
+          git add animated/public/ph && git commit -qm "Add CC0 assets from Poly Haven" && git push
