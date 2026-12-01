@@ -435,6 +435,9 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
 export type FrontOpts = {
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
+  /** hand targets for acting (IK): x in torso half-widths outward from the body centre (negative = across the body),
+   *  y in head-heights below the shoulder (negative = above); third value: draw the arm in front of the body */
+  pose?: { l?: [number, number, boolean?]; r?: [number, number, boolean?] };
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -444,6 +447,8 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
   p.stroke([a, b], w, col);
 };
 
+/** where the hands ended up on the last drawn front body (canvas px) - props held by "over" drawings follow these */
+export const HANDS: { l: P2; r: P2 } = { l: [190, 640], r: [410, 640] };
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
     light = DEF_LIGHT, facing = 0, seed = 1 } = opts;
@@ -530,6 +535,24 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
+  if (opts.pose && mode !== "fall") {
+    // two-bone IK per arm; the elbow always bends outward, away from the body
+    const L = 0.47 * HH;
+    const ik = (S: P2, T: P2, side: number): [P2, P2, P2] => {
+      let dx = T[0] - S[0], dy = T[1] - S[1], d = Math.hypot(dx, dy) || 1;
+      if (d > 2 * L * 0.995) { const k = (2 * L * 0.995) / d; dx *= k; dy *= k; d = 2 * L * 0.995; }
+      const H: P2 = [S[0] + dx, S[1] + dy], h = Math.sqrt(Math.max(0, L * L - (d / 2) * (d / 2)));
+      let nx = -dy / d, ny = dx / d; if (nx * side < 0) { nx = -nx; ny = -ny; }
+      return [S, [S[0] + dx / 2 + nx * h, S[1] + dy / 2 + ny * h], H];
+    };
+    for (const side of [-1, 1]) {
+      const pp = side < 0 ? opts.pose.l : opts.pose.r; if (!pp) continue;
+      const S = sh(side), idx = side < 0 ? 0 : 1;
+      const a = { pts: ik(S, [tcx + side * pp[0] * T.a, S[1] + pp[1] * HH], side), front: !!pp[2] };
+      if (arms.length > idx) arms[idx] = a; else arms.push(a);
+    }
+  }
+  if (arms[0]) HANDS.l = arms[0].pts[2]; if (arms[1]) HANDS.r = arms[1].pts[2];
   const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); };
   // behind the body: rifle, sword, arms
   if (rifle) {

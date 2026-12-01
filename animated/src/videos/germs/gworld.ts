@@ -10,7 +10,7 @@ import { LIGHTS, LOOK } from "../bridge/lights";
 import { NOINK } from "../bridge/ink";
 import { storeFloorTex } from "../lamp/ltex";
 import { SHOPPER, drawText, drawSpeech, drawSweat, drawSparkle, drawHeart, signTex, wallTex } from "../lamp/ltoon";
-import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, BED_X, BED_Z, BARRY_LAB, BOSS_LAB, BOARD, PEN, HOME, STAGE, ease, clamp01, lerp, lerp3 } from "./gstory";
+import { FPS, KW, V3, at, shotAt, camAt, shakeAt, SCENES, MOUTH, QUOTES, BED_X, BED_Z, BARRY_LAB, BOSS_LAB, BOARD, PEN, HOME, STAGE, ease, clamp01, lerp, lerp3 } from "./gstory";
 import { BARRY, BOSS, TECH, MOM, PRESENTER, PATIENT, DOC, stetho, tag, specs, cup, greenFace, medal, pillBottle, chili, clipboard, curlsHair,
   drawScope, drawSplinter, drawStomach, drawStink, drawCricket, windowTex, stressPosterTex, binSignTex, pigSignTex, boardStateTex, curtainTex, prizeBannerTex, strawTex, kitchenFloorTex, makePig } from "./gparts";
 
@@ -23,7 +23,8 @@ const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 4
 type Card = { key: string; draw: (p: Pen) => void; at: V3; scale?: number; mirror?: boolean; roll?: number };
 type FxCard = { key: string; cw: number; ch: number; draw: (p: Pen) => void; at: V3; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean;
   /** screen-locked: x,y in -1..1 of the frame, width as a fraction of the frame width */ hud?: { sx: number; sy: number; fw: number } };
-type PO = { seed: number; mode?: "stand" | "march" | "stroll" | "sit" | "fall"; side?: boolean; mirror?: boolean; phase?: number; wave?: number; tilt?: number; headTilt?: number; y?: number; blink?: boolean; look?: number; scale?: number; over?: (p: Pen) => void; overKey?: string };
+type PO = { seed: number; mode?: "stand" | "march" | "stroll" | "sit" | "fall"; side?: boolean; mirror?: boolean; phase?: number; wave?: number; tilt?: number; headTilt?: number; y?: number; blink?: boolean; look?: number; scale?: number; over?: (p: Pen) => void; overKey?: string;
+  /** IK hand targets (acting) */ pose?: { l?: [number, number, boolean?]; r?: [number, number, boolean?] }; /** reaction hop height (m) */ hop?: number; /** body lean (rad) */ lean?: number };
 
 /** a floor lamp-ish table lamp: base, pole, socket, shade (shade can be lifted off) */
 
@@ -219,13 +220,18 @@ export class GWorld {
     const person = (name: string, o: Outfit, x: number, z: number, expr: Expr, opt: PO) => {
       const mirror = !!opt.mirror, light = light2D(mirror), bl = opt.blink ?? ((t + hh(opt.seed, 12) * 2.3) % 2.3 < 0.1);
       const ph = q(opt.phase ?? 0, 32), wv = opt.wave === undefined ? undefined : q(opt.wave, 6);
-      const key = `${name}|${expr}|${opt.mode ?? "stand"}|${opt.side ? 1 : 0}|${ph}|${wv}|${q(opt.tilt ?? 0, 1)}|${q(opt.headTilt ?? 0, 1)}|${bl ? 1 : 0}|${light.toFixed(2)}|${opt.look ?? 0}|${opt.overKey ?? ""}`;
+      // idle life: nobody is ever frozen - a slow breathing head sway unless the shot drives the head itself
+      const ht = opt.headTilt ?? Math.sin(t * 1.7 + opt.seed * 1.3) * 3.5;
+      const qp = (a?: [number, number, boolean?]) => (a ? [q(a[0], 20), q(a[1], 20), !!a[2]] as [number, number, boolean] : undefined);
+      const pose = opt.pose ? { l: qp(opt.pose.l), r: qp(opt.pose.r) } : undefined;
+      const key = `${name}|${expr}|${opt.mode ?? "stand"}|${opt.side ? 1 : 0}|${ph}|${wv}|${q(opt.tilt ?? 0, 1)}|${q(ht, 1)}|${bl ? 1 : 0}|${light.toFixed(2)}|${opt.look ?? 0}|${opt.overKey ?? ""}|${pose ? JSON.stringify(pose) : ""}`;
       const draw = (p: Pen) => {
         if (opt.side) bodySide(p, o, { phase: ph, expr, mode: opt.mode === "march" ? "march" : "stand", blink: bl, light, seed: opt.seed, stride: 1.2 });
-        else bodyFront(p, o, { phase: ph, expr, mode: opt.mode ?? "stand", blink: bl, light, seed: opt.seed, wave: wv, tilt: opt.tilt, headTilt: opt.headTilt, look: opt.look, facing: 0 });
+        else bodyFront(p, o, { phase: ph, expr, mode: opt.mode ?? "stand", blink: bl, light, seed: opt.seed, wave: wv, tilt: opt.tilt, headTilt: q(ht, 1), look: opt.look, facing: 0, pose });
         opt.over?.(p);
       };
-      cards.push({ key, draw, at: [x, opt.y ?? 0, z], mirror, scale: opt.scale });
+      const sway = Math.sin(t * 1.25 + opt.seed * 2.1) * 0.012 + (opt.lean ?? 0);
+      cards.push({ key, draw, at: [x, (opt.y ?? 0) + (opt.hop ?? 0), z], mirror, scale: opt.scale, roll: sway });
       if ((opt.y ?? 0) < 0.1) fxc.push({ key: "blob", cw: 128, ch: 128, draw: (p) => fxContact(p, "#6a6470"), at: [x, 0.012, z], w: 0.8, h: 0.5, flat: true });
     };
     // pop-up words / bubbles / illustration cards are locked to the screen (upper part), always fully visible
@@ -261,79 +267,132 @@ export class GWorld {
     (this.glowDish.material as THREE.MeshBasicMaterial).color.set(id === 5 && t < at("slow") ? "#cfe9f2" : "#b8f06a");
     (this.board.material as THREE.MeshBasicMaterial).map = boardStateTex(id >= 11 ? (t >= at("germ3") || id > 11 ? 2 : 1) : 0);
     this.spot.intensity = id === 14 ? 9 : 0; this.beam.visible = id === 14;
-    const patients = (expr: (i: number) => Expr, opts: (i: number) => Partial<PO> = () => ({})) => BED_X.forEach((x, i) => person("pt" + i, PATIENT(i), x, BED_Z, expr(i), { seed: 30 + i, mode: "sit", y: 0.42, ...opts(i) } as PO));
+    // ---- acting helpers ----
+    type Pz = { l?: [number, number, boolean?]; r?: [number, number, boolean?] };
+    const mixP = (a: [number, number, boolean?], b: [number, number, boolean?], k: number): [number, number, boolean?] => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), k < 0.5 ? a[2] : b[2]];
+    /** a hop with anticipation: dips first, then pops up, settles (metres) */
+    const hop = (t0: number, h = 0.12) => { const u = (t - t0) / 0.42; if (u < -0.25 || u > 1) return 0; return u < 0 ? -0.03 * Math.sin(((u + 0.25) / 0.25) * Math.PI) : h * Math.sin(u * Math.PI) * (1 - u * 0.3); };
+    /** recoil lean that overshoots and settles */
+    const recoil = (t0: number, a = 0.12) => { const u = (t - t0) / 0.6; if (u < 0) return 0; return u > 1 ? a * 0.35 : a * Math.sin(u * Math.PI * 0.5) * (1 - 0.65 * Math.max(0, u - 0.5) * 2); };
+    const osc = (sp: number, ph = 0) => (Math.sin(t * sp + ph) + 1) / 2;
+    const clap = (seed: number, sp = 13): Pz => { const c = osc(sp, seed); return { l: [0.2 + 0.45 * c, 0.42, true], r: [0.2 + 0.45 * c, 0.42, true] }; };
+    const HANDS_UP: Pz = { l: [1.05, -0.95], r: [1.05, -0.95] };
+    const HORROR: Pz = { l: [0.35, -0.55, true], r: [0.35, -0.55, true] };
+    const CLUTCH: Pz = { l: [0.25, 0.95, true], r: [0.25, 1.0, true] };
+    const talking = (k: number) => QUOTES.some(([a, b]) => t >= a && t <= b) && MOUTH[Math.min(MOUTH.length - 1, f)] === "1";
+    const inQuote = () => QUOTES.some(([a, b]) => t >= a - 0.05 && t <= b + 0.1);
 
-    if (id === 1) { // hook: Barry raises a cup of germs
-      const lift = ease(t, at("germs") - 0.5, at("germs") + 0.2);
-      person("barry", BARRY, BARRY_LAB[0], BARRY_LAB[2], t > at("worked") ? "grin" : "stern", { seed: 1, over: (p) => { BARRY_O(p); cup(p, lift); }, overKey: "c" + q(lift, 6) });
-      person("tech", TECH, 8.0, -3.1, t > at("germs") ? "shock" : "neutral", { seed: 5, blink: t > at("germs") ? false : undefined });
+    if (id === 1) { // hook: Barry studies the cup... raises it... IT WORKED
+      const k = ease(t, at("germs") - 0.55, at("germs") + 0.05);
+      const w = t > at("worked");
+      person("barry", BARRY, BARRY_LAB[0], BARRY_LAB[2], w ? "grin" : "stern", { seed: 1, over: (p) => { BARRY_O(p); cup(p, 0); }, overKey: "c",
+        pose: { r: mixP([0.55, 0.62, true], [0.45, -0.22, true], k), l: w ? mixP([0.6, 0.9], [1.0, -0.9], ease(t, at("worked") - 0.1, at("worked") + 0.15)) : undefined }, hop: hop(at("worked"), 0.1), headTilt: k > 0.5 && !w ? -6 : undefined });
+      const sh1 = t > at("germs");
+      person("tech", TECH, 8.0, -3.1, sh1 ? "shock" : "neutral", { seed: 5, blink: sh1 ? false : undefined, pose: sh1 ? HORROR : { l: [0.4, 0.7, true], r: [0.4, 0.7, true] }, hop: hop(at("germs") + 0.05, 0.1), lean: recoil(at("germs"), 0.1) });
       txt("germs", "GERMS?!", "#9ad04a", -0.06, at("germs"));
       txt("worked", "IT WORKED.", "#ffffff", 0.05, at("worked"));
-    } else if (id === 2) { // the ward: stress, spicy food, acid
-      patients((i) => (i === 1 && t > at("spicy") ? "shock" : i === 2 && t > at("acid") ? "nervous" : "nervous"), (i) => (i === 1 ? { over: (p: Pen) => chili(p), overKey: "chili" } : {}));
-      person("doc1", DOC(0), -11.2, -1.0, "neutral", { seed: 40, over: DOC_O, overKey: "d", headTilt: Math.sin(t * 5) * 6 });
-      person("doc2", DOC(1), -1.7, -1.9, "neutral", { seed: 41, over: DOC_O, overKey: "d", headTilt: Math.sin(t * 5 + 1) * 6 });
+    } else if (id === 2) { // the ward: worry, spicy food, acid
+      BED_X.forEach((x, i) => {
+        let ex: Expr = "nervous", pz: Pz | undefined, hp = 0, ln = Math.sin(t * 2.2 + i) * 0.03, ov: ((p: Pen) => void) | undefined, ok = "";
+        if (i === 0) { pz = { l: [0.55, -0.62, true], r: [0.55, -0.62, true] }; ln = Math.sin(t * 3) * 0.05; }                      // head in hands, rocking
+        if (i === 1) { const bite = ease(t, at("spicy") - 0.5, at("spicy") - 0.1); ov = (p) => chili(p); ok = "chili";
+          pz = t > at("spicy") + 0.1 ? { r: [0.4, 0.2, true], l: mixP([1.3, -0.6], [1.5, -0.3], osc(22)) } : { r: mixP([0.6, 0.5, true], [0.25, -0.3, true], bite) };
+          if (t > at("spicy") + 0.1) { ex = "shock"; hp = hop(at("spicy") + 0.1, 0.09); } }
+        if (i === 2) { pz = CLUTCH; ex = t > at("acid") ? "dazed" : "nervous"; ln = 0.06 + Math.sin(t * 2.5) * 0.03; }
+        if (i === 3) { pz = CLUTCH; ln = -0.05; }
+        person("pt" + i, PATIENT(i), x, BED_Z, ex, { seed: 30 + i, mode: "sit", y: 0.42 + hp, pose: pz, lean: ln, over: ov, overKey: ok } as PO);
+      });
+      person("doc1", DOC(0), -11.2, -1.0, "stern", { seed: 40, over: (p) => { DOC_O(p); clipboard(p); }, overKey: "dc", pose: { l: [0.45, 0.6, true], r: [1.25, -0.45 + 0.12 * osc(9)] }, headTilt: Math.sin(t * 5) * 7 });
+      person("doc2", DOC(1), -1.7, -1.9, "grin", { seed: 41, over: DOC_O, overKey: "d", pose: { r: [2.2, 0.25] }, headTilt: Math.sin(t * 5 + 1) * 7 });
       sweat([BED_X[0] + 0.25, 1.75, BED_Z + 0.1], T0); sweat([BED_X[3] + 0.25, 1.75, BED_Z + 0.1], T0 + 0.3);
-      puff([BED_X[1] + 0.1, 1.85, BED_Z + 0.2], 0.5, at("spicy") + 0.1, "#ff8a5a");
+      puff([BED_X[1] + 0.1, 1.85, BED_Z + 0.2], 0.5, at("spicy") + 0.1);
       txt("stress", "STRESS", "#ffffff", -0.06, at("stress")); txt("spicy", "SPICY FOOD", "#ff7a4a", 0.04, at("spicy")); txt("acid", "ACID", "#9ad04a", -0.04, at("acid"));
-    } else if (id === 3) { // Barry at the microscope; 100 patients; the corkscrew germ
-      person("barry", BARRY, 3.3, -3.25, t > at("corkscrew") ? "shock" : "stern", { seed: 1, over: BARRY_O, overKey: "b", headTilt: -8, blink: t > at("corkscrew") ? false : undefined });
+    } else if (id === 3) { // the microscope: lean in... 100 patients... the corkscrew germ
+      const shock = t > at("corkscrew");
+      person("barry", BARRY, 3.3, -3.25, shock ? "shock" : "stern", { seed: 1, over: BARRY_O, overKey: "b", blink: shock ? false : undefined,
+        pose: shock ? { l: [1.0, -0.4], r: [1.0, -0.4] } : t > at("hundred") ? { l: [0.7, 0.75, true], r: [1.15, -0.55 + 0.05 * osc(18)] } : { l: [0.75, 0.7, true], r: [0.75, 0.7, true] },
+        headTilt: shock ? 0 : -10, lean: shock ? -recoil(at("corkscrew"), 0.1) : -0.04, hop: hop(at("corkscrew"), 0.1) });
       txt("hund", "100 PATIENTS", "#ffffff", -0.05, at("hundred"));
       const ph = q((t * 0.5) % 1, 24); card("scope" + ph, (p) => drawScope(p, ph), at("corkscrew") - 0.1, 1e9, 0.5, -0.1, 0.36);
-    } else if (id === 4) { // the mocker laughs
-      person("boss", BOSS, BOSS_LAB[0], BOSS_LAB[2], "laugh", { seed: 2, over: BOSS_O, overKey: "x", headTilt: Math.sin(t * 14) * 5 });
-      person("barry", BARRY, 3.4, -3.2, "neutral", { seed: 1, over: BARRY_O, overKey: "b" });
+    } else if (id === 4) { // the mocker: slaps his knee laughing, then lectures (lip-synced)
+      const q1 = inQuote(), slap = osc(16);
+      person("boss", BOSS, BOSS_LAB[0], BOSS_LAB[2], q1 ? (talking(0) ? "laugh" : "grin") : "laugh", { seed: 2, over: BOSS_O, overKey: "x",
+        pose: q1 ? { l: [0.45, 0.6, true], r: mixP([1.5, 0.15], [1.25, 0.4], osc(7)) } : { l: [0.45, 0.6, true], r: mixP([1.0, 1.35], [1.0, 0.45], slap) },
+        headTilt: q1 ? Math.sin(t * 4) * 5 : -8 + Math.sin(t * 16) * 5, lean: q1 ? 0.02 : -0.06, hop: q1 ? 0 : Math.max(0, Math.sin(t * 16)) * 0.025 });
+      person("barry", BARRY, 3.4, -3.2, "neutral", { seed: 1, over: BARRY_O, overKey: "b", pose: { l: [-0.45, 0.78, true], r: [-0.45, 0.82, true] } });
       speech("boss1", "\"Germs? In stomach acid?\nNothing can live in there.\"", at("germs2") - 0.15);
-    } else if (id === 5) { // dishes: tossed after 2 days; his germ was just slow
-      person("tech", TECH, 7.6, -3.45, "neutral", { seed: 5, wave: t > at("two") - 0.3 && t < at("two") + 0.4 ? 0.6 : undefined });
-      person("barry", BARRY, 6.0, -2.7, t > at("slow") ? "grin" : "nervous", { seed: 1, over: BARRY_O, overKey: "b" });
-      { const u = clamp01((t - at("two") + 0.1) / 0.6); if (u > 0 && u < 1) { this.dish.visible = true; this.dish.position.set(lerp(6.4, 7.0, u), 1.2 + Math.sin(u * Math.PI) * 0.5 - u * 0.6, lerp(-3.6, -3.25, u)); this.dish.rotation.set(u * 9, 0, u * 5); } }
-      if (t > at("slow")) sparkle([6.3, 1.15, -4.1], 0.35, at("slow"));
+    } else if (id === 5) { // the dishes: NOTHING... tossed after 2 days... his germ was just slow
+      const throwK = ease(t, at("two") - 0.35, at("two") + 0.05), after = ease(t, at("two") + 0.05, at("two") + 0.4);
+      person("tech", TECH, 7.6, -3.45, "stern", { seed: 5, pose: { r: t < at("two") + 0.05 ? mixP([0.5, 0.6, true], [1.1, -0.55], throwK) : mixP([1.1, -0.55], [0.9, 0.35], after), l: [0.4, 0.7, true] } });
+      const sl = t > at("slow");
+      person("barry", BARRY, 6.0, -2.7, sl ? "grin" : t > at("nothing2") ? "nervous" : "stern", { seed: 1, over: BARRY_O, overKey: "b",
+        pose: sl ? { l: [2.3, 0.35], r: [0.9, -0.85] } : t > at("nothing2") && t < at("two") ? { l: [1.5, 0.05], r: [1.5, 0.05] } : undefined, hop: hop(at("slow"), 0.1), headTilt: t > at("nothing2") && t < at("two") ? 10 : undefined });
+      { const u = clamp01((t - at("two") + 0.05) / 0.6); if (u > 0 && u < 1) { this.dish.visible = true; this.dish.position.set(lerp(7.3, 7.0, u), 1.45 + Math.sin(u * Math.PI) * 0.45 - u * 0.95, lerp(-3.4, -3.25, u)); this.dish.rotation.set(u * 9, 0, u * 5); } }
+      if (sl) sparkle([6.3, 1.15, -4.1], 0.35, at("slow"));
       txt("noth", "NOTHING.", "#ffffff", 0.05, at("nothing2")); txt("2d", "2 DAYS", "#ff6a5a", -0.06, at("two")); txt("slow", "...JUST SLOW", "#b8f06a", 0.04, at("slow"));
-    } else if (id === 6) { // the pigs were totally fine
-      person("barry", BARRY, 10.2, -1.0, t > at("fine") ? "dazed" : "stern", { seed: 1, over: (p) => { BARRY_O(p); clipboard(p); }, overKey: "bc" });
+    } else if (id === 6) { // the pigs were totally fine (Barry's clipboard sags)
+      const fine = t > at("fine");
+      person("barry", BARRY, 10.2, -1.0, fine ? "dazed" : "stern", { seed: 1, over: (p) => { BARRY_O(p); clipboard(p); }, overKey: "bc",
+        pose: fine ? { l: mixP([0.45, 0.6, true], [0.7, 1.1, true], ease(t, at("fine"), at("fine") + 0.5)) } : { l: [0.45, 0.6, true], r: [0.35, 0.55 + 0.05 * osc(20), true] }, lean: fine ? 0.06 : 0 });
       this.pigs.forEach((pg, k) => heart([pg.position.x, 1.0, pg.position.z], at("fine") + k * 0.2));
       txt("fine", "TOTALLY FINE", "#f5a8b8", -0.05, at("fine"));
-    } else if (id === 7) { // mocker #2, smug, by the pigs
-      person("boss", BOSS, 10.1, -1.6, "grin", { seed: 2, over: BOSS_O, overKey: "x" });
+    } else if (id === 7) { // mocker #2: hands on hips, smug, gestures at the pigs (lip-synced)
+      const q2 = inQuote();
+      person("boss", BOSS, 10.1, -1.6, q2 && talking(1) ? "laugh" : "grin", { seed: 2, over: BOSS_O, overKey: "x",
+        pose: t > at("opinion") - 0.9 && t < at("opinion") + 0.2 ? { l: [1.3, 0.9, true], r: [2.3, 0.35] } : { l: [1.3, 0.9, true], r: [1.3, 0.9, true] }, headTilt: Math.sin(t * 4) * 6, lean: -0.03 });
       speech("boss2", "\"Maybe ask the pigs\nfor a second opinion.\"", T0 + 0.1);
-    } else if (id === 8) { // he drinks it; colleagues freak out
-      const lift = ease(t, at("mixed"), at("drank") - 0.1);
-      person("barry", BARRY, BARRY_LAB[0], BARRY_LAB[2], t > at("drank") ? "dazed" : "stern", { seed: 1, over: (p) => { BARRY_O(p); cup(p, lift); }, overKey: "c" + q(lift, 6), headTilt: t > at("drank") - 0.2 && t < at("drank") + 0.5 ? -14 : 0 });
+    } else if (id === 8) { // he drinks it: cup up, head back, glug... colleagues freak out
+      const up = ease(t, at("drank") - 0.75, at("drank") - 0.25), down = ease(t, at("drank") + 0.45, at("drank") + 0.8);
+      const tip = clamp01((t - at("drank") + 0.3) / 0.45) * (1 - down);
+      const drunk = t > at("drank") + 0.45;
+      person("barry", BARRY, BARRY_LAB[0], BARRY_LAB[2], drunk ? "dazed" : "stern", { seed: 1, over: (p) => { BARRY_O(p); cup(p, tip); }, overKey: "c" + q(tip, 6),
+        pose: { r: mixP(mixP([0.55, 0.62, true], [0.15, -0.5, true], up), [0.7, 0.75, true], down), l: drunk ? [0.3, 0.95, true] : undefined },
+        headTilt: up > 0.5 && !drunk ? -16 : drunk ? Math.sin(t * 6) * 9 : undefined, lean: drunk ? Math.sin(t * 3) * 0.06 : 0 });
       const e: Expr = t > at("drank") ? "shock" : "neutral";
-      [[2.1, -3.95], [5.0, -4.0], [6.0, -3.5]].forEach(([x, z], k) => person("dc" + k, DOC(k), x, z, e, { seed: 50 + k, over: DOC_O, overKey: "d", blink: e === "shock" ? false : undefined }));
+      [[2.1, -3.95], [5.0, -4.0], [6.0, -3.5]].forEach(([x, z], k) => person("dc" + k, DOC(k), x, z, e, { seed: 50 + k, over: DOC_O, overKey: "d", blink: e === "shock" ? false : undefined,
+        pose: t > at("drank") + k * 0.08 ? HORROR : undefined, hop: hop(at("drank") + k * 0.08, 0.1), lean: recoil(at("drank") + k * 0.08, k % 2 ? -0.1 : 0.1) }));
       txt("gulp", "*GULP*", "#9ad04a", -0.08, at("drank"));
-    } else if (id === 9) { // home: throwing up; mom: his breath smells terrible
-      person("barry", BARRY, HOME[0] - 0.4, -1.75, "dazed", { seed: 1, over: (p) => greenFace(p), overKey: "g", headTilt: Math.sin(t * 3) * 8 });
-      person("mom", MOM, HOME[0] + 1.3, -0.9, t > at("breath") ? "shock" : "nervous", { seed: 6, over: (p) => curlsHair(p, MOM.hair!), overKey: "m" });
-      puff([HOME[0] - 0.4, 1.0, -1.35], 0.5, at("throwing"), "#9ad04a"); puff([HOME[0] - 0.35, 0.9, -1.35], 0.4, at("throwing") + 0.7, "#9ad04a");
+    } else if (id === 9) { // home: hunched over the bucket; mom recoils from the breath
+      const heave = t > at("throwing") && t < at("throwing") + 1.4 ? Math.max(0, Math.sin((t - at("throwing")) * 9)) : 0;
+      person("barry", BARRY, HOME[0] - 0.4, -1.75, "dazed", { seed: 1, over: (p) => greenFace(p), overKey: "g", pose: CLUTCH, headTilt: 12 + heave * 10, hop: -heave * 0.04, lean: 0.04 });
+      const br = t > at("breath");
+      person("mom", MOM, HOME[0] + 1.3, -0.9, br ? "shock" : "nervous", { seed: 6, over: (p) => curlsHair(p, MOM.hair!), overKey: "m",
+        pose: br ? { r: [0.05, -0.62, true], l: mixP([1.3, -0.6], [1.6, -0.25], osc(20)) } : { l: [0.4, 0.55, true], r: [0.4, 0.55, true] }, hop: hop(at("breath"), 0.08), lean: br ? recoil(at("breath"), -0.14) : 0 });
+      puff([HOME[0] - 0.4, 1.0, -1.35], 0.5, at("throwing")); puff([HOME[0] - 0.35, 0.9, -1.35], 0.4, at("throwing") + 0.7);
       stink([HOME[0] - 0.1, 1.95, -1.55], at("breath") - 0.2);
       txt("blegh", "BLEGH!", "#9ad04a", -0.08, at("throwing")); txt("stinky", "TERRIBLE BREATH", "#ffffff", 0.05, at("terrible"));
-    } else if (id === 10) { // everyone thinks he's lost it
-      patients(() => "stern", (i) => ({ headTilt: 10 * (i % 2 ? 1 : -1) }));
-      [[-5.0, -0.6], [-4.3, -0.9], [-2.4, -0.5]].forEach(([x, z], k) => person("dw" + k, DOC(k + 1), x, z, k === 1 ? "laugh" : "stern", { seed: 60 + k, over: DOC_O, overKey: "d", headTilt: k === 0 ? 12 : -12 }));
-      person("boss", BOSS, -3.4, -1.3, "laugh", { seed: 2, over: BOSS_O, overKey: "x", headTilt: Math.sin(t * 12) * 5 });
-      person("barry", BARRY, -1.2, 0.6, "relief", { seed: 1, over: BARRY_O, overKey: "b" });
+    } else if (id === 10) { // everyone thinks he's lost it: whispering, pointing, laughing
+      BED_X.forEach((x, i) => person("pt" + i, PATIENT(i), x, BED_Z, "stern", { seed: 30 + i, mode: "sit", y: 0.42, headTilt: 10 * (i % 2 ? 1 : -1), pose: { r: [0.25, -0.45, true] } } as PO));
+      [[-5.0, -0.6], [-4.3, -0.9], [-2.4, -0.5]].forEach(([x, z], k) => person("dw" + k, DOC(k + 1), x, z, k === 1 ? "laugh" : "stern", { seed: 60 + k, over: DOC_O, overKey: "d", headTilt: k === 0 ? 14 : -14,
+        pose: k === 1 ? { r: [2.3, 0.1] } : { r: [0.22, -0.5, true] } }));
+      person("boss", BOSS, -3.4, -1.3, "laugh", { seed: 2, over: BOSS_O, overKey: "x", headTilt: -8 + Math.sin(t * 14) * 5, pose: { l: [0.45, 0.6, true], r: mixP([1.0, 1.35], [1.0, 0.45], osc(16)) }, hop: Math.max(0, Math.sin(t * 16)) * 0.02 });
+      person("barry", BARRY, -1.2, 0.6, "relief", { seed: 1, over: BARRY_O, overKey: "b", pose: { l: [1.45, 0.0], r: [1.45, 0.0] } });
       txt("lost", "LOST IT?!", "#ffffff", -0.05, at("lost"));
-    } else if (id === 11) { // "You see": an ulcer is like a splinter
-      person("barry", BARRY, BOARD[0] - 1.25, -4.1, "grin", { seed: 1, over: BARRY_O, overKey: "b", wave: 0.7 });
+    } else if (id === 11) { // "You see": Barry at the whiteboard, pointing, then the "aha"
+      const aha = t > at("germ3") - 0.1;
+      person("barry", BARRY, BOARD[0] - 1.25, -4.1, "grin", { seed: 1, over: BARRY_O, overKey: "b",
+        pose: aha ? { r: [0.85, -1.05], l: [-2.2, -0.35] } : { l: [-2.3, -0.3 + 0.08 * osc(6)], r: mixP([0.9, 0.2], [1.2, -0.1], osc(5)) }, hop: hop(at("germ3") - 0.1, 0.08) });
       card("spl" + (t > at("pull") ? 2 : t > at("bandage") ? 1 : 0), (p) => drawSplinter(p, t > at("pull") ? 2 : t > at("bandage") ? 1 : 0), at("splinter"), at("germ3") - 0.1, 0.52, 0.3, 0.2);
       card("stom", drawStomach, at("germ3") - 0.1, 1e9, 0.52, 0.3, 0.2);
-    } else if (id === 12) { // antibiotics; healed; cured with a few pills
-      patients((i) => (t > at("pills") - 0.2 + i * 0.25 ? "laugh" : "neutral"), () => ({ wave: t > at("pills") ? 0.6 : undefined }));
-      person("barry", BARRY, -6.6, -1.4, "grin", { seed: 1, over: (p) => { BARRY_O(p); pillBottle(p); }, overKey: "bp" });
-      BED_X.forEach((x, i) => sparkle([x, 1.9, BED_Z + 0.2], 0.35, at("pills") + i * 0.25));
+    } else if (id === 12) { // healed: patients pop up cheering one after another; Barry rattles the pill bottle
+      BED_X.forEach((x, i) => { const go = at("pills") - 0.3 + i * 0.22, ch = t > go;
+        person("pt" + i, PATIENT(i), x, BED_Z, ch ? "laugh" : "neutral", { seed: 30 + i, mode: "sit", y: 0.42 + hop(go, 0.12), pose: ch ? HANDS_UP : undefined, lean: ch ? Math.sin(t * 5 + i) * 0.04 : 0 } as PO); });
+      person("barry", BARRY, -6.6, -1.4, "grin", { seed: 1, over: (p) => { BARRY_O(p); pillBottle(p); }, overKey: "bp", pose: { r: mixP([0.95, 0.05], [0.95, -0.25], osc(26)) } });
+      BED_X.forEach((x, i) => sparkle([x, 1.9, BED_Z + 0.2], 0.35, at("pills") - 0.3 + i * 0.22));
       txt("healed", "HEALED", "#b8f06a", -0.05, at("healed"));
-    } else if (id === 13) { // his boss stopped laughing
-      person("boss", BOSS, BOSS_LAB[0], BOSS_LAB[2], t > at("stopped") + 0.2 ? "nervous" : "stern", { seed: 2, over: BOSS_O, overKey: "x" });
+    } else if (id === 13) { // his boss stopped laughing: the clipboard slowly sinks, the face falls
+      const fall = ease(t, at("stopped"), at("stopped") + 1.0);
+      person("boss", BOSS, BOSS_LAB[0], BOSS_LAB[2], fall > 0.3 ? "nervous" : "stern", { seed: 2, over: BOSS_O, overKey: "x", pose: { l: mixP([0.45, 0.6, true], [0.7, 1.15, true], fall) }, headTilt: -4 * fall, lean: 0.02 * fall });
       if (t > at("stopped") + 0.3) sweat([BOSS_LAB[0] + 0.22, 1.72, BOSS_LAB[2] + 0.12], at("stopped"));
       card("cricket", drawCricket, at("stopped") + 0.35, 1e9, 0.5, 0.55);
-    } else if (id === 14) { // the prize
-      person("barry", BARRY, STAGE[0], STAGE[2], "grin", { seed: 1, y: STAGE[1], over: (p) => { stetho(p); medal(p); }, overKey: "med", wave: t > at("drinking") ? 0.8 : undefined });
-      person("pres", PRESENTER, STAGE[0] + 1.6, STAGE[2] - 0.2, "grin", { seed: 7, y: STAGE[1] });
+    } else if (id === 14) { // the prize: medal up, applause, the boss claps... reluctantly
+      const big = t > at("drinking") - 0.1;
+      person("barry", BARRY, STAGE[0], STAGE[2], "grin", { seed: 1, y: STAGE[1] + hop(at("drinking") - 0.1, 0.14), over: (p) => { stetho(p); medal(p); }, overKey: "med",
+        pose: big ? HANDS_UP : { r: [1.0, -0.75 + 0.06 * osc(4)] } });
+      person("pres", PRESENTER, STAGE[0] + 1.6, STAGE[2] - 0.2, "grin", { seed: 7, y: STAGE[1], pose: clap(7) });
       for (let row = 0; row < 3; row++) for (let k = 0; k < 7; k++) { const x = STAGE[0] - 3.3 + k * 1.1, z = 2.2 + row * 1.5; if (row === 0 && k === 2) continue;
-        person("au" + row + k, SHOPPER(row * 7 + k), x, z, "grin", { seed: 70 + row * 7 + k, mode: "sit", y: 0.05, wave: Math.sin(t * 10 + k + row) > 0 ? 0.5 : 0.2 }); }
-      person("boss", BOSS, STAGE[0] - 3.3 + 2 * 1.1, 2.2, "nervous", { seed: 2, mode: "sit", y: 0.05, over: BOSS_O, overKey: "x" });
+        person("au" + row + k, SHOPPER(row * 7 + k), x, z, "grin", { seed: 70 + row * 7 + k, mode: "sit", y: 0.05, pose: big && (row + k) % 3 === 0 ? HANDS_UP : clap(row * 3 + k, 12 + (k % 3)) } as PO); }
+      person("boss", BOSS, STAGE[0] - 3.3 + 2 * 1.1, 2.2, "nervous", { seed: 2, mode: "sit", y: 0.05, over: BOSS_O, overKey: "x", pose: clap(2, 4) } as PO);
       burst([STAGE[0], 2.6, STAGE[2] + 0.3], 1.3, at("drinking"));
       txt("nobel", "NOBEL PRIZE", "#f2c230", -0.05, at("nobel"));
     }

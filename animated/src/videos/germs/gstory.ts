@@ -1,9 +1,9 @@
 // "The Doctor Who Drank a Cup of Germs" (true story, Ricks Clips format): shot plan + camera.
 // Ricks rules: a LOW, WIDE camera that keeps GLIDING through the set, few hard cuts (hard cuts only into the
 // mocker's close-ups and between locations), every shot starts on its narration word.
-import { SCENES, KW, TOTAL_S } from "./gtime";
+import { SCENES, KW, TOTAL_S, MOUTH, QUOTES } from "./gtime";
 import { smooth, ease, lerp, lerp3, clamp01 } from "../pigeon/pstory";
-export { KW, SCENES, smooth, ease, lerp, lerp3, clamp01 };
+export { KW, SCENES, MOUTH, QUOTES, smooth, ease, lerp, lerp3, clamp01 };
 
 export const FPS = 30;
 export const TOTAL = Math.ceil(TOTAL_S * FPS);

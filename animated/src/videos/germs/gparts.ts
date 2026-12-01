@@ -1,6 +1,6 @@
 // Cast, props and painted textures for "The Doctor Who Drank a Cup of Germs".
 import * as THREE from "three";
-import { Pen, Outfit } from "../bridge/toon";
+import { Pen, Outfit, HANDS } from "../bridge/toon";
 import { ctex } from "../bridge/paint";
 import { lam, Batch } from "../bridge/build";
 
@@ -30,14 +30,12 @@ export const specs = (p: Pen, y = 300) => {
   for (const x of [258, 342]) { g.beginPath(); g.arc(x, y, 30, 0, 7); g.fill(); g.stroke(); } g.beginPath(); g.moveTo(288, y); g.lineTo(312, y); g.stroke(); g.restore();
 };
 /** a mug of murky green germ broth, held up at `y` (0 = chest, 1 = at the mouth) */
-export const cup = (p: Pen, lift = 0) => {
-  const g = p.g; g.save(); const cx = 410 - lift * 90, cy = 560 - lift * 190;
+export const cup = (p: Pen, tip = 0) => {
+  const g = p.g; g.save(); const cx = HANDS.r[0] + 6, cy = HANDS.r[1] - 40; g.translate(cx, cy + 40); g.rotate(-tip * 1.1); g.translate(-cx, -cy - 40);
   g.strokeStyle = INK; g.lineWidth = 7; g.fillStyle = "#f4f1ea"; g.beginPath(); g.moveTo(cx - 40, cy - 50); g.lineTo(cx + 40, cy - 50); g.lineTo(cx + 32, cy + 45); g.lineTo(cx - 32, cy + 45); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = "#7fbf3a"; g.beginPath(); g.ellipse(cx, cy - 46, 36, 9, 0, 0, 7); g.fill(); g.stroke();
   for (let k = 0; k < 4; k++) { g.fillStyle = "#4f8a1e"; g.beginPath(); g.arc(cx - 20 + k * 13, cy - 47 + (k % 2) * 3, 4, 0, 7); g.fill(); }
   g.beginPath(); g.arc(cx + 44, cy - 5, 18, -1.3, 1.3); g.stroke();
-  // hand
-  g.fillStyle = "#f2c9a6"; g.beginPath(); g.arc(cx - 36, cy + 5, 20, 0, 7); g.fill(); g.stroke();
   g.restore();
 };
 export const greenFace = (p: Pen) => { const g = p.g; g.save(); g.globalAlpha = 0.45; g.fillStyle = "#7fbf3a"; g.beginPath(); g.arc(300, 309, 118, 0, 7); g.fill(); g.restore(); };
@@ -47,15 +45,15 @@ export const medal = (p: Pen) => {
   g.fillStyle = "#fff3b0"; g.beginPath(); g.arc(290, 540, 12, 0, 7); g.fill(); g.restore();
 };
 export const pillBottle = (p: Pen) => {
-  const g = p.g; g.save(); g.fillStyle = "#f08a2c"; g.strokeStyle = INK; g.lineWidth = 6; g.fillRect(400, 470, 56, 80); g.strokeRect(400, 470, 56, 80);
+  const g = p.g; g.save(); g.translate(HANDS.r[0] - 428, HANDS.r[1] - 520); g.fillStyle = "#f08a2c"; g.strokeStyle = INK; g.lineWidth = 6; g.fillRect(400, 470, 56, 80); g.strokeRect(400, 470, 56, 80);
   g.fillStyle = "#ffffff"; g.fillRect(396, 452, 64, 22); g.strokeRect(396, 452, 64, 22); g.fillRect(408, 495, 40, 30); g.restore();
 };
 export const chili = (p: Pen) => {
-  const g = p.g; g.save(); g.fillStyle = "#e2453c"; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(330, 395); g.quadraticCurveTo(420, 380, 440, 470); g.quadraticCurveTo(400, 430, 335, 420); g.closePath(); g.fill(); g.stroke();
+  const g = p.g; g.save(); g.translate(HANDS.r[0] - 335, HANDS.r[1] - 420); g.fillStyle = "#e2453c"; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(330, 395); g.quadraticCurveTo(420, 380, 440, 470); g.quadraticCurveTo(400, 430, 335, 420); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = "#3fae6a"; g.fillRect(318, 392, 18, 16); g.restore();
 };
 export const clipboard = (p: Pen) => {
-  const g = p.g; g.save(); g.fillStyle = "#b8875a"; g.strokeStyle = INK; g.lineWidth = 6; g.fillRect(150, 470, 90, 120); g.strokeRect(150, 470, 90, 120);
+  const g = p.g; g.save(); g.translate(HANDS.l[0] - 195, HANDS.l[1] - 540); g.fillStyle = "#b8875a"; g.strokeStyle = INK; g.lineWidth = 6; g.fillRect(150, 470, 90, 120); g.strokeRect(150, 470, 90, 120);
   g.fillStyle = "#ffffff"; g.fillRect(162, 490, 66, 88); g.fillStyle = "#9aa3ad"; for (let k = 0; k < 5; k++) g.fillRect(170, 502 + k * 15, 50, 4); g.fillStyle = "#c0c4cc"; g.fillRect(180, 462, 30, 16); g.restore();
 };
 export const curlsHair = (p: Pen, col: string) => { const g = p.g; g.save(); g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 5; for (let k = 0; k < 9; k++) { const a = Math.PI + (k / 8) * Math.PI; g.beginPath(); g.arc(300 + Math.cos(a) * 112, 300 + Math.sin(a) * 112, 32, 0, 7); g.fill(); g.stroke(); } g.restore(); };
