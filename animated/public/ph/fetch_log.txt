@@ -292,3 +292,21 @@ hdri fireplace
 hdri snowy_park_01
 hdri rural_winter_roadside
 hdri childrens_hospital
+backdrop jpg winter_evening 2760539
+backdrop hdr winter_evening
+backdrop jpg childrens_hospital 3494900
+backdrop hdr childrens_hospital
+backdrop jpg snow_field 22175705
+backdrop hdr snow_field
+backdrop jpg snowy_forest_path_01 6313595
+backdrop hdr snowy_forest_path_01
+backdrop jpg fireplace 4528196
+backdrop hdr fireplace
+backdrop jpg winter_lake_01 2049120
+backdrop hdr winter_lake_01
+backdrop jpg winter_river 3526864
+backdrop hdr winter_river
+backdrop jpg snowy_hillside 4204035
+backdrop hdr snowy_hillside
+backdrop jpg snowy_park_01 5124952
+backdrop hdr snowy_park_01
