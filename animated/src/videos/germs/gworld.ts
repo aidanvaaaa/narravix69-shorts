@@ -187,7 +187,7 @@ export class GWorld {
           b.add(new THREE.SphereGeometry(0.17 + r() * 0.03, 14, 10).translate(x + (r() - 0.5) * 0.04, y0 + 1.33, z), m);  // head
           if (r() < 0.25) b.add(new THREE.SphereGeometry(0.2, 12, 8).scale(1, 0.55, 1).translate(x, y0 + 1.45, z), lam("gm_hair" + (k % 3), () => ({ color: ["#3a2418", "#1c1c22", "#5a3a2a"][k % 3] }))); } }
       // the theatre shell: dark walls + ceiling with a few warm wall sconces
-      { const dk = lam("gm_hallWall", () => ({ color: "#2a1d38", side: THREE.DoubleSide }));
+      { const dk = new THREE.MeshBasicMaterial({ color: "#050407", side: THREE.DoubleSide });
         box(dk, X - 9.2, 0, -4.2, X - 9.0, 8, 12.6); box(dk, X + 9.0, 0, -4.2, X + 9.2, 8, 12.6); box(dk, X - 9.2, 0, 12.4, X + 9.2, 8, 12.6); box(dk, X - 9.2, 5.9, -4.45, X + 9.2, 8.05, -4.25);
         const cl = new THREE.Mesh(new THREE.PlaneGeometry(18.4, 17), new THREE.MeshBasicMaterial({ color: "#1c1428", side: THREE.DoubleSide })); cl.rotation.x = Math.PI / 2; cl.position.set(X, 8, 4.2); R.add(cl);
         for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) { const sc = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({ color: "#ffcf7a" })); sc.position.set(X + sx * 8.95, 3.2, 1.0 + k * 3.0); sc.layers.set(NOINK); R.add(sc); } }
