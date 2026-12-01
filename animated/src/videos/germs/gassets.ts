@@ -12,7 +12,9 @@ export const MODELS = ["vintage_microscope", "industrial_microscope", "chemistry
   "metal_office_desk", "potted_plant_02", "potted_plant_04", "wall_clock", "mounted_fluorescent_lights", "wheelchair_01", "metal_trash_can",
   "WetFloorSign_01", "sofa_02", "CoffeeTable_01", "dining_table", "dining_chair_02", "electric_stove", "vintage_microwave", "vintage_electric_kettle",
   "Television_01", "hanging_picture_frame_01", "modern_ceiling_lamp_01", "Chandelier_01", "side_table_01", "drawer_cabinet", "tea_set_01",
-  "wooden_crate_01", "Shelf_01", "ArmChair_01", "Camera_01", "book_encyclopedia_set_01", "wicker_basket_01", "planter_box_01", "clipboard"] as const;
+  "wooden_crate_01", "Shelf_01", "ArmChair_01", "Camera_01", "book_encyclopedia_set_01", "wicker_basket_01", "planter_box_01", "clipboard",
+  "vintage_suitcase", "desk_lamp_arm_01", "vintage_radio_transceiver", "WoodenTable_01", "ship_pinnace", "wooden_military_crate", "ammo_box", "Lantern_01", "old_military_crate", "cannon_01",
+  "life_jacket", "mantel_clock_01", "stationery_supplies", "portable_searchlight", "wooden_barrels_01", "vintage_oil_lamp", "WoodenChair_01", "wooden_bookshelf_worn"] as const;
 export type TexName = (typeof TEX)[number];
 export type ModelName = (typeof MODELS)[number];
 export const BACKDROPS = ["hospital_room_2", "hospital_room", "hayloft", "kiara_interior", "music_hall_01"] as const;
