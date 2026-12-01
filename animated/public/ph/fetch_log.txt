@@ -1,0 +1,163 @@
+tex laminate_floor_02 diff
+tex laminate_floor_02 nor
+tex laminate_floor_02 rough
+tex laminate_floor_02 arm
+tex laminate_floor_02 ao
+tex floor_tiles_06 diff
+tex floor_tiles_06 nor
+tex floor_tiles_06 rough
+tex floor_tiles_06 arm
+tex floor_tiles_06 ao
+tex square_tiles_02 diff
+tex square_tiles_02 nor
+tex square_tiles_02 rough
+tex square_tiles_02 arm
+tex square_tiles_02 ao
+tex long_white_tiles diff
+tex long_white_tiles nor
+tex long_white_tiles rough
+tex long_white_tiles arm
+tex long_white_tiles ao
+tex painted_plaster_wall diff
+tex painted_plaster_wall nor
+tex painted_plaster_wall rough
+tex painted_plaster_wall arm
+tex painted_plaster_wall ao
+tex beige_wall_001 diff
+tex beige_wall_001 nor
+tex beige_wall_001 rough
+tex beige_wall_001 arm
+tex beige_wall_001 ao
+tex plastered_wall_02 diff
+tex plastered_wall_02 nor
+tex plastered_wall_02 rough
+tex plastered_wall_02 arm
+tex plastered_wall_02 ao
+tex white_plaster_02 diff
+tex white_plaster_02 nor
+tex white_plaster_02 rough
+tex white_plaster_02 arm
+tex white_plaster_02 ao
+tex interior_tiles diff
+tex interior_tiles nor
+tex interior_tiles rough
+tex interior_tiles arm
+tex interior_tiles ao
+tex rounded_square_tiled_wall diff
+tex rounded_square_tiled_wall nor
+tex rounded_square_tiled_wall rough
+tex rounded_square_tiled_wall arm
+tex rounded_square_tiled_wall ao
+tex checkered_pavement_tiles diff
+tex checkered_pavement_tiles nor
+tex checkered_pavement_tiles rough
+tex checkered_pavement_tiles arm
+tex checkered_pavement_tiles ao
+tex herringbone_parquet diff
+tex herringbone_parquet nor
+tex herringbone_parquet rough
+tex herringbone_parquet arm
+tex herringbone_parquet ao
+tex velour_velvet diff
+tex velour_velvet nor
+tex velour_velvet rough
+tex velour_velvet arm
+tex velour_velvet ao
+tex dark_paneled_wood diff
+tex dark_paneled_wood nor
+tex dark_paneled_wood rough
+tex dark_paneled_wood arm
+tex dark_paneled_wood ao
+tex dirty_carpet diff
+tex dirty_carpet nor
+tex dirty_carpet rough
+tex dirty_carpet arm
+tex dirty_carpet ao
+tex metal_plate diff
+tex metal_plate nor
+tex metal_plate rough
+tex metal_plate arm
+tex metal_plate ao
+tex grass_ground diff
+tex grass_ground nor
+tex grass_ground rough
+tex grass_ground arm
+tex grass_ground ao
+tex leafy_grass diff
+tex leafy_grass nor
+tex leafy_grass rough
+tex leafy_grass arm
+tex leafy_grass ao
+tex dirt_floor diff
+tex dirt_floor nor
+tex dirt_floor rough
+tex dirt_floor arm
+tex dirt_floor ao
+tex brown_planks_05 diff
+tex brown_planks_05 nor
+tex brown_planks_05 rough
+tex brown_planks_05 arm
+tex brown_planks_05 ao
+tex wood_planks_dirt diff
+tex wood_planks_dirt nor
+tex wood_planks_dirt rough
+tex wood_planks_dirt arm
+tex wood_planks_dirt ao
+tex terrazzo_tiles diff
+tex terrazzo_tiles nor
+tex terrazzo_tiles rough
+tex terrazzo_tiles arm
+tex terrazzo_tiles ao
+tex marble_tiles diff
+tex marble_tiles nor
+tex marble_tiles rough
+tex marble_tiles arm
+tex marble_tiles ao
+tex white_planks_clean diff
+tex white_planks_clean nor
+tex white_planks_clean rough
+tex white_planks_clean arm
+tex white_planks_clean ao
+hdri hospital_room_2
+hdri kiara_interior
+hdri pretville_cinema
+hdri kloofendal_48d_partly_cloudy_puresky
+hdri childrens_hospital
+model vintage_microscope
+model industrial_microscope
+model chemistry_set
+model bunsen_burner
+model medical_box
+model steel_frame_shelves_02
+model metal_office_desk
+model potted_plant_02
+model potted_plant_04
+model wall_clock
+model mounted_fluorescent_lights
+model wheelchair_01
+model clipboard
+model metal_trash_can
+model WetFloorSign_01
+model sofa_02
+model CoffeeTable_01
+model dining_table
+model dining_chair_02
+model electric_stove
+model vintage_microwave
+model vintage_electric_kettle
+model Television_01
+model hanging_picture_frame_01
+model modern_ceiling_lamp_01
+model Chandelier_01
+model side_table_01
+model drawer_cabinet
+model tea_set_01
+model wooden_crate_01
+model Shelf_01
+model ArmChair_01
+model Camera_01
+model magnifying_glass_01
+model book_encyclopedia_set_01
+model wicker_basket_01
+model planter_box_01
+model lightbulb_01
