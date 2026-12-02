@@ -178,7 +178,8 @@ export class HWorld {
       const pose = o.pose ?? "sit", md = o.mood ?? "alert", coat = o.coat ?? (o.old ? AKITA_OLD : AKITA), ph = q(o.ph ?? 0, 16), wag = q(o.wag ?? 0, 20), lk = q(o.look ?? 0, 20), w = o.w ?? {};
       const key = `dog|${name}|${pose}|${md}|${o.old ? 1 : 0}|${coat.back}|${ph}|${wag}|${lk}|${q(w.snow ?? 0, 10)}|${q(w.wet ?? 0, 10)}|${q(w.sweat ?? 0, 10)}`;
       const sc = o.scale ?? 1, W = 1.3 * sc, H = 0.975 * sc;
-      fxc.push({ key, cw: 640, ch: 480, draw: (p) => drawAkita(p, coat, pose, ph, md, !!o.old, wag, lk, w), at: [x, (o.y ?? 0) + H / 2 - 0.035 * sc, z], w: W, h: H, yaw: true, flip: !!o.faceLeft });
+      const foot = { sit: 0.815, stand: 0.868, walk: 0.868, lie: 0.875, jump: 0.86 }[pose];
+      fxc.push({ key, cw: 640, ch: 480, draw: (p) => drawAkita(p, coat, pose, ph, md, !!o.old, wag, lk, w), at: [x, (o.y ?? 0) + H / 2 - (1 - foot) * H, z], w: W, h: H, yaw: true, flip: !!o.faceLeft });
       fxc.push({ key: "shadow", cw: 128, ch: 128, draw: SHADOW, at: [x, (o.y ?? 0) + 0.012, z + 0.02], w: W * 0.8, h: 0.42 * sc, rot: 0, soft: true, yaw: true });
     };
     const SHADOW = (p: Pen) => { const g = p.g, gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, "rgba(20,14,10,0.55)"); gr.addColorStop(1, "rgba(20,14,10,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); };
@@ -230,7 +231,7 @@ export class HWorld {
     } else if (id === 5) { // steps off the train... kneels down to hug him
       const out = smooth((t - (KW.steps - 0.2)) / 0.9), kneel = t > KW.kneels - 0.1;
       const ux = lerp(H + 0.9, H + 0.32, out), uz = lerp(TRAIN_Z + 1.2, -2.1, out);
-      person("ueno", UENO, ux, uz, kneel ? "grin" : "smile", { seed: 1, over: glasses, overKey: "g", mode: kneel ? "sit" : out < 1 && out > 0 ? "march" : "stand", side: !kneel && out > 0 && out < 1, mirror: true, phase: (t * 1.3) % 1, pose: kneel ? { l: [0.9, 0.15], r: [0.9, 0.15] } : undefined });
+      person("ueno", UENO, ux, uz, kneel ? "grin" : "smile", { seed: 1, over: kneel || out <= 0 || out >= 1 ? glasses : undefined, overKey: "g", mode: !kneel && out < 1 && out > 0 ? "march" : "stand", side: !kneel && out > 0 && out < 1, mirror: true, phase: (t * 1.3) % 1, pose: kneel ? { l: [0.9, 0.15], r: [0.9, 0.15] } : undefined, lean: kneel ? 0.12 : 0, headTilt: kneel ? -12 : undefined });
       const jump = t > KW.kneels + 0.1;
       dog("hachi", H - 0.15, -1.95, { pose: jump ? "jump" : "stand", mood: "happy", wag: Math.sin(t * 12) * 0.35, look: jump ? 0.25 : 0.05 });
       if (t > KW.hug - 0.2) { heart([H + 0.1, 1.2, -1.9], KW.hug - 0.2, 0.22); heart([H - 0.15, 1.1, -1.9], KW.hug + 0.5, 0.16); }
@@ -315,7 +316,7 @@ export class HWorld {
           person("uenoB", UENO_BRONZE, C + 0.3, -2.15, "smile", { seed: 1, y: 0.9, blink: false, over: glasses, overKey: "g", pose: { l: [0.9, 0.15], r: [0.9, 0.15] }, headTilt: -10, mirror: true });
           dog("hachiB", C - 0.3, -2.0, { pose: "jump", coat: BRONZE, y: 0.9, scale: 0.85 });
         } else { // alive again, golden light: Ueno kneels and hugs him
-          person("uenoL", UENO, C + 0.25, -2.1, "grin", { seed: 1, y: 0.9, over: glasses, overKey: "g", mode: "sit", pose: { l: [0.9, 0.15], r: [0.9, 0.15] }, headTilt: -8 + Math.sin(t * 3) * 2, mirror: true });
+          person("uenoL", UENO, C + 0.25, -2.1, "grin", { seed: 1, y: 0.9, over: glasses, overKey: "g", lean: 0.12, pose: { l: [0.9, 0.15], r: [0.9, 0.15] }, headTilt: -8 + Math.sin(t * 3) * 2, mirror: true });
           dog("hachiL", C - 0.28, -1.95, { pose: "jump", mood: "happy", y: 0.9, scale: 0.85, wag: Math.sin(t * 12) * 0.35, look: 0.25 });
           heart([C, 2.2, -1.9], KW.jumping + 0.7, 0.24); heart([C - 0.3, 2.0, -1.9], KW.greet + 0.2, 0.18); heart([C + 0.3, 2.1, -1.9], KW.him2 + 0.3, 0.2);
         }

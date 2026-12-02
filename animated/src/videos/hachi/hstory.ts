@@ -24,12 +24,12 @@ export const TRAIN_Z = -3.9;
 export type Mood = "dusk" | "day" | "snow" | "rain" | "heat" | "night" | "sepia" | "gold" | "indoor" | "grey";
 /** per shot: [photo, column of the photo behind the action, tint, light mood] */
 export const SHOT_BD: Record<number, [string, number, string, Mood]> = {
-  1: ["alte_veste_station", 0.55, "#ffc890", "dusk"], 2: ["cobblestone_parish_road", 0.65, "#e8c89a", "sepia"], 3: ["alte_veste_station", 0.1, "#ffd0a0", "dusk"],
+  1: ["alte_veste_station", 0.92, "#ffc890", "dusk"], 2: ["cobblestone_parish_road", 0.65, "#e8c89a", "sepia"], 3: ["alte_veste_station", 0.92, "#ffd0a0", "dusk"],
   4: ["hamburg_hbf", 0.7, "#f0d8b0", "indoor"], 5: ["hamburg_hbf", 0.38, "#f8d8b0", "indoor"], 6: ["church_meeting_room", 0.5, "#ffffff", "indoor"], 7: ["church_meeting_room", 0.5, "#d8d0c8", "grey"],
-  8: ["fireplace", 0.73, "#c89a70", "indoor"], 9: ["alte_veste_station", 0.55, "#ffb880", "dusk"], 10: ["hamburg_hbf", 0.38, "#e8d0b0", "indoor"], 11: ["hamburg_hbf", 0.38, "#b8b0b8", "grey"],
-  12: ["alte_veste_station", 0.1, "#ffffff", "day"], 13: ["snowy_park_01", 0.5, "#c8d4ec", "snow"], 14: ["alte_veste_station", 0.55, "#3a4458", "rain"], 15: ["alte_veste_station", 0.1, "#ffd890", "heat"],
-  16: ["hamburg_hbf", 0.7, "#f0d8b0", "indoor"], 17: ["hamburg_hbf", 0.62, "#f0d8b0", "indoor"], 18: ["alte_veste_station", 0.55, "#ffc890", "dusk"], 19: ["alte_veste_station", 0.55, "#ffffff", "day"],
-  20: ["alte_veste_station", 0.1, "#e8b890", "dusk"], 21: ["hamburg_hbf", 0.38, "#d8c0a8", "indoor"], 22: ["combination_room", 0.4, "#f0e0c8", "indoor"], 23: ["alte_veste_station", 0.1, "#ffe0b8", "day"],
+  8: ["fireplace", 0.73, "#c89a70", "indoor"], 9: ["alte_veste_station", 0.8, "#ffb880", "dusk"], 10: ["hamburg_hbf", 0.38, "#e8d0b0", "indoor"], 11: ["hamburg_hbf", 0.38, "#b8b0b8", "grey"],
+  12: ["alte_veste_station", 0.92, "#ffffff", "day"], 13: ["snowy_park_01", 0.5, "#c8d4ec", "snow"], 14: ["alte_veste_station", 0.8, "#3a4458", "rain"], 15: ["alte_veste_station", 0.92, "#ffd890", "heat"],
+  16: ["hamburg_hbf", 0.7, "#f0d8b0", "indoor"], 17: ["hamburg_hbf", 0.62, "#f0d8b0", "indoor"], 18: ["alte_veste_station", 0.8, "#ffc890", "dusk"], 19: ["alte_veste_station", 0.92, "#ffffff", "day"],
+  20: ["alte_veste_station", 0.92, "#e8b890", "dusk"], 21: ["hamburg_hbf", 0.38, "#d8c0a8", "indoor"], 22: ["combination_room", 0.4, "#f0e0c8", "indoor"], 23: ["alte_veste_station", 0.92, "#ffe0b8", "day"],
   24: ["cobblestone_street_night", 0.5, "#8a90b8", "night"], 25: ["cambridge", 0.6, "#fff4e0", "day"], 26: ["cambridge", 0.38, "#ffe8c0", "gold"],
 };
 export const BD_CFG: Record<string, { h: number; r: number }> = {
