@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { lam, boxGeo, V } from "../bridge/build";
 import { ctex } from "../bridge/paint";
 
-const JP = "'Noto Serif CJK JP', 'Noto Sans CJK JP', 'Noto Sans CJK SC', serif";
+const JP = "'IPAexMincho', 'IPAMincho', 'IPAPMincho', 'IPAGothic', 'Noto Serif CJK JP', serif";
 const mats: Record<string, THREE.Material> = {};
 const M = (k: string, f: () => THREE.Material) => (mats[k] ??= f());
 const glowM = (k: string, col: string) => M(k, () => new THREE.MeshBasicMaterial({ color: col }));
@@ -141,8 +141,10 @@ export const trainCar = (lead: boolean) => {
     g.add(mesh(boxGeo(V(x0, y0, -Wd), V(x1, yW0, Wd)), paint)); g.add(mesh(boxGeo(V(x0, yW0, -Wd), V(x1, yT, -0.55)), cream)); g.add(mesh(boxGeo(V(x0, yW0, 0.55), V(x1, yT, Wd)), cream)); g.add(mesh(boxGeo(V(x0, yW1, -0.55), V(x1, yT, 0.55)), cream));
     g.add(new THREE.Mesh(boxGeo(V(x0, yW0, -0.55), V(x1, yW1, 0.55)), glass)); }
   // roof (curved) with ventilators
-  const rf = mesh(new THREE.CylinderGeometry(1.5, 1.5, 2 * L + 0.1, 28, 1, false, -Math.PI / 2 + 0.62, Math.PI - 1.24), roofM); rf.rotation.z = Math.PI / 2; rf.position.y = yT - 1.22; g.add(rf);
-  for (let k = -3; k <= 3; k++) g.add(mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.18, 10), roofM, [k * 1.3, yT + 0.36, 0]));
+  g.add(mesh(boxGeo(V(-L - 0.08, yT, -Wd - 0.08), V(L + 0.08, yT + 0.08, Wd + 0.08)), roofM));                      // roof with eaves
+  g.add(mesh(boxGeo(V(-L + 0.4, yT + 0.08, -0.75), V(L - 0.4, yT + 0.32, 0.75)), roofM));                               // clerestory
+  for (let x = -L + 0.8; x < L - 0.6; x += 0.9) for (const z of [-0.76, 0.76]) g.add(mesh(boxGeo(V(x - 0.22, yT + 0.12, z - 0.005), V(x + 0.22, yT + 0.28, z + 0.005)), glowM("jp_clw", "#e8c890")));
+  for (let k = -3; k <= 3; k++) g.add(mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.14, 10), roofM, [k * 1.3, yT + 0.39, 0]));
   // interior: floor, walls, benches, straps, lamps
   g.add(mesh(boxGeo(V(-L + T, y0 - 0.02, -Wd + T), V(L - T, y0, Wd - T)), floorM));
   g.add(mesh(boxGeo(V(-L + T, y0, -Wd + T), V(L - T, yT, -Wd + T + 0.01)), inWall)); g.add(mesh(boxGeo(V(-L + T, yT - 0.02, -Wd), V(L - T, yT, Wd)), inWall));
