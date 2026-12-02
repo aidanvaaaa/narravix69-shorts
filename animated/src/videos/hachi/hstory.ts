@@ -49,53 +49,53 @@ const cam = (o: V3, pos: V3, look: V3, fov: number, roll = 0): Cam => ({ pos: O(
 
 const CAMS: Key[][] = [
   // 1 HOOK: Hachiko alone on the platform at sunset, the train pulling away empty
-  glide(0, cam(PLAT, [1.6, 1.1, 2.4], [-0.2, 0.7, -1.8], 48, 0.01), cam(PLAT, [1.0, 0.8, 1.2], [-0.1, 0.6, -1.7], 42, 0.0)),
+  glide(0, cam(PLAT, [1.2, 1.2, 2.6], [-0.1, 0.55, -1.7], 48, 0.01), cam(PLAT, [0.8, 1.0, 1.8], [-0.15, 0.55, -1.7], 44, 0.0)),
   // 2 1925, Tokyo
   glide(1, cam(STREET, [0.3, 1.6, 2.6], [0.0, 1.5, -4], 56), cam(STREET, [0.2, 1.55, 2.0], [0.0, 1.55, -4], 54, 0.01)),
   // 3 a fluffy Akita (close, warm)
-  glide(2, cam(PLAT, [0.55, 0.62, 0.15], [0.0, 0.62, -1.6], 40), cam(PLAT, [0.45, 0.6, -0.15], [0.0, 0.62, -1.6], 36, 0.01)),
+  glide(2, cam(PLAT, [0.6, 0.75, 0.9], [0.3, 0.62, -1.6], 44), cam(PLAT, [0.5, 0.72, 0.6], [0.3, 0.62, -1.6], 40, 0.01)),
   // 4 he waits at Shibuya Station... for Professor Ueno (cut to Ueno on the train, reading)
   glide2(3, cam(HALL, [1.4, 1.5, 2.2], [0.0, 1.2, -1.8], 52), cam(HALL, [1.1, 1.45, 1.6], [0.0, 1.2, -1.8], 50, 0.01), KW.professor - 0.15, cam(HALL, [3.2, 1.75, -1.6], [3.2, 1.65, TRAIN_Z], 40, -0.01), cam(HALL, [3.15, 1.72, -1.9], [3.2, 1.65, TRAIN_Z], 36, -0.01)),
   // 5 Ueno steps off the train and kneels down to hug him
-  glide2(4, cam(HALL, [0.9, 1.4, 1.6], [0.0, 1.1, -2.6], 52), cam(HALL, [0.7, 1.3, 1.1], [0.0, 1.0, -2.4], 48, 0.01), KW.kneels - 0.2, cam(HALL, [0.55, 0.85, -0.6], [0.0, 0.75, -2.2], 42, 0.0), cam(HALL, [0.45, 0.82, -0.85], [0.0, 0.75, -2.2], 38, 0.01)),
+  glide2(4, cam(HALL, [0.9, 1.4, 1.6], [0.0, 1.1, -2.6], 52), cam(HALL, [0.7, 1.3, 1.1], [0.0, 1.0, -2.4], 48, 0.01), KW.kneels - 0.2, cam(HALL, [0.6, 0.95, 0.4], [0.05, 0.8, -2.1], 44, 0.0), cam(HALL, [0.5, 0.92, 0.15], [0.05, 0.8, -2.1], 41, 0.01)),
   // 6 until one day...
   glide(5, cam(CLASS, [0.3, 1.5, 1.6], [0.0, 1.4, -2.2], 50), cam(CLASS, [0.25, 1.48, 1.3], [0.0, 1.4, -2.2], 48)),
   // 7 Ueno collapses at work
   glide(6, cam(CLASS, [0.4, 1.0, 0.9], [0.0, 0.6, -2.0], 48, -0.02), cam(CLASS, [0.35, 0.9, 0.6], [0.0, 0.5, -2.0], 44, -0.03)),
   // 8 and never comes home (Hachiko by the front door)
-  glide(7, cam(HOME, [0.6, 0.75, 0.9], [-0.3, 0.7, -1.8], 46), cam(HOME, [0.5, 0.7, 0.6], [-0.3, 0.7, -1.8], 42)),
+  glide(7, cam(HOME, [0.4, 0.8, 1.6], [-0.35, 0.55, -1.6], 46), cam(HOME, [0.3, 0.78, 1.2], [-0.35, 0.55, -1.6], 44)),
   // 9 that evening, Hachiko waits
-  glide(8, cam(PLAT, [-1.4, 0.9, 1.6], [0.0, 0.7, -1.7], 48), cam(PLAT, [-1.2, 0.85, 1.2], [0.0, 0.7, -1.7], 46, 0.01)),
+  glide(8, cam(PLAT, [-1.2, 1.0, 2.2], [0.1, 0.55, -1.7], 48), cam(PLAT, [-1.0, 0.95, 1.7], [0.1, 0.55, -1.7], 46, 0.01)),
   // 10 the train arrives, everyone gets off
   glide(9, cam(HALL, [1.8, 1.4, 2.4], [-0.5, 1.2, -2.8], 54), cam(HALL, [1.6, 1.35, 2.0], [-0.5, 1.2, -2.8], 52, 0.01)),
   // 11 everyone... except him (the empty doorway; slow push on Hachiko)
-  glide(10, cam(HALL, [0.9, 0.75, 0.3], [-0.1, 0.8, -2.0], 42), cam(HALL, [0.7, 0.72, -0.1], [-0.1, 0.8, -2.0], 36)),
+  glide(10, cam(HALL, [0.8, 0.75, 0.9], [0.15, 0.62, -1.7], 42), cam(HALL, [0.6, 0.72, 0.5], [0.15, 0.62, -1.7], 38)),
   // 12 he comes back the next day, and the next
-  glide(11, cam(PLAT, [1.8, 1.2, 2.2], [0.0, 0.7, -1.6], 50), cam(PLAT, [1.6, 1.15, 1.8], [0.0, 0.7, -1.6], 48)),
+  glide(11, cam(PLAT, [1.6, 1.1, 2.8], [0.6, 0.5, -1.7], 50), cam(PLAT, [1.4, 1.05, 2.3], [0.5, 0.5, -1.7], 48)),
   // 13 through snow
-  glide(12, cam(SNOWP, [0.7, 0.8, 1.0], [0.0, 0.7, -1.6], 46), cam(SNOWP, [0.6, 0.78, 0.8], [0.0, 0.7, -1.6], 44)),
+  glide(12, cam(SNOWP, [0.5, 0.8, 1.0], [0.2, 0.6, -1.6], 46), cam(SNOWP, [0.45, 0.78, 0.8], [0.2, 0.6, -1.6], 44)),
   // 14 through rain
-  glide(13, cam(PLAT, [-0.7, 0.75, 0.9], [0.0, 0.7, -1.6], 46), cam(PLAT, [-0.6, 0.72, 0.75], [0.0, 0.7, -1.6], 44)),
+  glide(13, cam(PLAT, [-0.4, 0.85, 1.1], [0.2, 0.6, -1.6], 46), cam(PLAT, [-0.35, 0.82, 0.9], [0.2, 0.6, -1.6], 44)),
   // 15 through summer heat
-  glide(14, cam(PLAT, [0.8, 0.7, 0.8], [0.0, 0.7, -1.6], 46), cam(PLAT, [0.7, 0.68, 0.6], [0.0, 0.7, -1.6], 44)),
+  glide(14, cam(PLAT, [0.7, 0.8, 1.0], [0.2, 0.6, -1.6], 46), cam(PLAT, [0.6, 0.78, 0.8], [0.2, 0.6, -1.6], 44)),
   // 16 station workers chase him off
   glide(15, cam(HALL, [0.2, 1.3, 2.4], [-0.4, 0.9, -1.8], 54), cam(HALL, [0.1, 1.25, 2.0], [-0.6, 0.9, -1.8], 52)),
   // 17 people laugh at him: "Go home, dog. He's not coming back."
   glide2(16, cam(HALL, [0.6, 1.5, 1.4], [0.0, 1.35, -2.0], 50), cam(HALL, [0.5, 1.5, 1.0], [0.0, 1.4, -2.0], 46), KW.go - 0.15, cam(HALL, [0.25, 1.62, -0.2], [0.35, 1.6, -2.0], 40, -0.01), cam(HALL, [0.22, 1.6, -0.45], [0.35, 1.6, -2.0], 36, -0.02)),
   // 18 but Hachiko doesn't listen
-  glide(17, cam(PLAT, [0.9, 0.6, 0.6], [0.0, 0.66, -1.6], 44), cam(PLAT, [0.75, 0.6, 0.3], [0.0, 0.66, -1.6], 40)),
+  glide(17, cam(PLAT, [0.4, 1.0, 2.4], [-0.2, 0.5, -1.65], 48), cam(PLAT, [0.3, 0.95, 1.9], [-0.2, 0.5, -1.65], 46)),
   // 19 one year, five years, nine years (time-lapse, locked off)
-  glide(18, cam(PLAT, [1.2, 1.0, 1.8], [0.0, 0.8, -1.7], 48), cam(PLAT, [1.15, 0.98, 1.6], [0.0, 0.8, -1.7], 47)),
+  glide(18, cam(PLAT, [1.0, 1.1, 2.8], [0.0, 0.6, -1.7], 50), cam(PLAT, [0.95, 1.08, 2.6], [0.0, 0.6, -1.7], 49)),
   // 20 his fur turns grey, his legs get weak
-  glide(19, cam(PLAT, [1.4, 0.7, 1.2], [-0.4, 0.6, -1.6], 46), cam(PLAT, [1.2, 0.68, 0.9], [-0.2, 0.6, -1.6], 44)),
+  glide(19, cam(PLAT, [1.2, 0.9, 2.4], [0.3, 0.5, -1.65], 48), cam(PLAT, [1.0, 0.85, 1.9], [0.2, 0.5, -1.65], 46)),
   // 21 searching every face
-  glide(20, cam(HALL, [0.8, 1.0, 1.0], [0.0, 1.0, -2.2], 50), cam(HALL, [0.6, 0.95, 0.6], [0.0, 1.0, -2.2], 46)),
+  glide(20, cam(HALL, [0.6, 1.0, 1.8], [0.0, 0.75, -2.0], 50), cam(HALL, [0.5, 0.95, 1.4], [0.0, 0.75, -2.0], 48)),
   // 22 a newspaper tells his story (desk) ... all of Japan falls in love with him (street)
   glide2(21, cam(DESK, [0.0, 1.35, 0.3], [0.0, 0.76, -0.3], 42), cam(DESK, [0.0, 1.22, 0.15], [0.0, 0.76, -0.3], 38), KW.japan - 0.3, cam(STREET, [0.2, 1.5, 1.8], [0.0, 1.35, -2.4], 50), cam(STREET, [0.15, 1.48, 1.4], [0.0, 1.35, -2.4], 48)),
   // 23 they build him a statue right where he waits... and he's there to see it
   glide(22, cam(PLAT, [0.9, 1.3, 2.4], [0.2, 1.1, -1.9], 50), cam(PLAT, [0.7, 1.2, 1.7], [0.2, 1.0, -1.9], 46, 0.01)),
   // 24 in 1935, Hachiko passes away... still waiting (night, very slow push)
-  glide(23, cam(NIGHT, [0.9, 0.7, 1.2], [0.0, 0.45, -1.6], 46), cam(NIGHT, [0.6, 0.55, 0.5], [0.0, 0.42, -1.6], 38)),
+  glide(23, cam(NIGHT, [0.9, 0.75, 1.4], [0.15, 0.35, -1.6], 46), cam(NIGHT, [0.6, 0.6, 0.7], [0.15, 0.35, -1.6], 42)),
   // 25 eighty years later, one more statue
   glide(24, cam(CAMPUS, [0.4, 1.6, 3.4], [0.0, 1.6, -2.0], 54), cam(CAMPUS, [0.3, 1.6, 2.8], [0.0, 1.6, -2.0], 52)),
   // 26 Professor Ueno, finally coming home... and Hachiko, jumping up to greet him

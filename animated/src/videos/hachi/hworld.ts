@@ -237,7 +237,7 @@ export class HWorld {
     } else if (id === 6 || id === 7) { // the lecture... Ueno collapses
       const C = CLASS[0], fall = id === 7 ? smooth((t - (KW.collapses - 0.05)) / 0.45) : 0;
       person("ueno", UENO, C + 0.1 - fall * 0.2, -2.15, fall > 0.2 ? "shock" : mouth() ? "relief_open" : "smile", { seed: 1, over: (p) => { glasses(p); if (fall < 0.3) chalk(p); }, overKey: fall < 0.3 ? "gc" : "g", pose: fall > 0 ? undefined : { r: [1.45, -0.6] }, roll: fall * 1.45, y: fall * 0.05 });
-      for (let k = 0; k < 3; k++) person("st" + k, STUDENT(k), C - 0.9 + k * 0.9, -0.9 - (k % 2) * 0.3, id === 7 && t > KW.collapses + 0.1 ? "shock" : "neutral", { seed: 20 + k, side: true, mirror: k === 2, mode: id === 7 && t > KW.collapses + 0.15 ? "stand" : "sit", y: 0 });
+      for (let k = 0; k < 3; k++) person("st" + k, STUDENT(k), C + [-1.15, 1.15, -0.7][k], [-1.5, -1.6, -1.1][k], id === 7 && t > KW.collapses + 0.1 ? "shock" : "neutral", { seed: 20 + k, side: true, mirror: k === 2, mode: id === 7 && t > KW.collapses + 0.15 ? "stand" : "sit", y: 0 });
       if (id === 7 && t > KW.collapses + 0.2) fxc.push({ key: "chalk", cw: 64, ch: 64, draw: (p) => { p.g.fillStyle = "#fff"; p.g.fillRect(24, 10, 16, 44); }, at: [C - 0.1, Math.max(0.05, 1.2 - (t - KW.collapses - 0.2) * 3), -2.0], w: 0.08, h: 0.08, rot: t * 6 });
     } else if (id === 8) { // never comes home: by the front door, the light fading
       dog("hachi", HOME[0] - 0.15, -1.6, { pose: "sit", mood: t > KW.home - 0.1 ? "sad" : "alert", faceLeft: true, wag: Math.sin(t * 5) * 0.2 * (1 - clamp01((t - T0) / 1.5)), look: 0.1 });
@@ -313,10 +313,10 @@ export class HWorld {
         if (drop < 1) fxc.push({ key: "cloth2", cw: 256, ch: 512, draw: CLOTH, at: [C, 0.9 + 1.1 + drop * 2.5, -2.05], w: 2.0, h: 2.3, yaw: true });
         if (alive < 0.5) { // bronze: Ueno reaching down, Hachi jumping up
           person("uenoB", UENO_BRONZE, C + 0.3, -2.15, "smile", { seed: 1, y: 0.9, blink: false, over: glasses, overKey: "g", pose: { l: [0.9, 0.15], r: [0.9, 0.15] }, headTilt: -10, mirror: true });
-          dog("hachiB", C - 0.32, -2.0, { pose: "jump", coat: BRONZE, y: 0.9 });
+          dog("hachiB", C - 0.3, -2.0, { pose: "jump", coat: BRONZE, y: 0.9, scale: 0.85 });
         } else { // alive again, golden light: Ueno kneels and hugs him
           person("uenoL", UENO, C + 0.25, -2.1, "grin", { seed: 1, y: 0.9, over: glasses, overKey: "g", mode: "sit", pose: { l: [0.9, 0.15], r: [0.9, 0.15] }, headTilt: -8 + Math.sin(t * 3) * 2, mirror: true });
-          dog("hachiL", C - 0.28, -1.95, { pose: "jump", mood: "happy", y: 0.9, wag: Math.sin(t * 12) * 0.35, look: 0.25 });
+          dog("hachiL", C - 0.28, -1.95, { pose: "jump", mood: "happy", y: 0.9, scale: 0.85, wag: Math.sin(t * 12) * 0.35, look: 0.25 });
           heart([C, 2.2, -1.9], KW.jumping + 0.7, 0.24); heart([C - 0.3, 2.0, -1.9], KW.greet + 0.2, 0.18); heart([C + 0.3, 2.1, -1.9], KW.him2 + 0.3, 0.2);
         }
         if (alive > 0 && alive < 1) flash([C, 1.6, -1.8], 3.0 * Math.sin(alive * Math.PI));
@@ -339,7 +339,7 @@ export class HWorld {
     let fi = 0;
     for (const p of fxc) {
       const e2 = this.fx(fi++), big = p.cw >= 640;
-      e2.r = this.pool.req(p.key, p.cw, p.ch, big ? 1.5 : 1, p.draw);
+      e2.r = this.pool.req(p.key, p.cw, p.ch, 1, p.draw); void big;
       e2.use(!!p.soft); e2.mesh.visible = true; e2.mesh.position.set(...p.at); e2.mesh.renderOrder = p.soft ? 5 : 0;
       if (p.yaw) { e2.mesh.rotation.set(0, Math.atan2(cam.position.x - p.at[0], cam.position.z - p.at[2]), 0); if (p.key === "shadow") e2.mesh.rotation.set(-Math.PI / 2, 0, 0); }
       else { e2.mesh.quaternion.copy(cam.quaternion); e2.mesh.rotateZ(p.rot ?? 0); }
