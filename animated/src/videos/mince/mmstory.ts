@@ -63,7 +63,7 @@ const CAMS: Key[][] = [
   // 5 take a dead body, dress it as an officer
   glide(4, cam(OFFICE, [0.6, 1.5, 1.0], [0.0, 0.9, -1.3], 50, -0.02), cam(OFFICE, [0.45, 1.45, 0.6], [0.0, 0.85, -1.3], 46, -0.03)),
   // 6 macro: chain a briefcase to his wrist (side-on, low, the cuff snaps shut)
-  push(5, cam(DESK, [0.25, 1.15, 0.55], [-0.08, 0.82, -0.18], 44, 0.03), cam(DESK, [0.2, 1.08, 0.42], [-0.08, 0.82, -0.18], 42, 0.04), KW.wrist - 0.12, cam(DESK, [0.0, 0.98, 0.2], [-0.2, 0.8, -0.06], 38, 0.05)),
+  push(5, cam(DESK, [0.15, 1.12, 0.6], [0.05, 0.84, -0.2], 44, 0.03), cam(DESK, [0.12, 1.06, 0.48], [0.05, 0.84, -0.2], 42, 0.04), KW.wrist - 0.12, cam(DESK, [0.05, 0.95, 0.25], [-0.06, 0.8, -0.02], 36, 0.05)),
   // 7 wash up in Spain, under the nose of a German spy (behind a beached boat)
   push(6, cam(BEACH, [-0.6, 1.0, 1.4], [0.2, 0.9, -2.2], 52, 0.02), cam(BEACH, [-0.4, 0.95, 1.1], [0.2, 0.95, -2.2], 50, 0.02), KW.nose - 0.15, cam(BEACH, [0.05, 1.32, -0.75], [0.35, 1.35, -2.0], 38, -0.04)),
   // 8 the first time they pitch it... NO (the committee)
@@ -81,7 +81,7 @@ const CAMS: Key[][] = [
   // 14 a receipt for an engagement ring (box opens, ring sparkles)
   glide(13, cam(DESK, [0.0, 1.0, 0.42], [0.0, 0.8, -0.15], 40), cam(DESK, [0.0, 0.95, 0.28], [0.0, 0.82, -0.15], 34, 0.02)),
   // 15 in the dark, a submarine creeps up to the Spanish coast (low over the water)
-  glide(14, cam(SEA, [3.4, 0.55, 8.5], [3.4, 1.6, -2.2], 62, 0.02), cam(SEA, [3.3, 0.5, 7.2], [3.4, 1.6, -2.2], 60, 0.03)),
+  glide(14, cam(SEA, [3.6, 0.6, 6.5], [3.2, 1.5, -2.2], 58, 0.02), cam(SEA, [3.5, 0.55, 5.4], [3.2, 1.5, -2.2], 56, 0.03)),
   // 16 and slides him into the water (reverse angle on the deck)
   glide(15, cam(SEA, [-0.5, 1.15, 1.0], [0.1, 0.85, -2.2], 52, -0.02), cam(SEA, [-0.4, 1.05, 0.7], [0.1, 0.8, -2.0], 50, -0.03)),
   // 17 a fisherman finds him (dawn beach)

@@ -12,7 +12,7 @@ import { LIGHTS } from "../bridge/lights";
 import { NOINK } from "../bridge/ink";
 import { drawSparkle, drawSweat, drawHeart } from "../lamp/ltoon";
 import { Assets, surf, prop } from "../germs/gassets";
-import { FPS, KW, V3, at, shotAt, camAt, shakeAt, MOUTH, QUOTES, SHOT_BD, BD_CFG, NIGHT, LAMP, OFFICE, WAR, SEA, BEACH, SICILY, CELLAR, ROAD, GREECE, DESK, WATER_Y, DECK_Y, clamp01, lerp, ease } from "./mmstory";
+import { FPS, KW, V3, at, shotAt, camAt, shakeAt, MOUTH, QUOTES, SHOT_BD, BD_CFG, NIGHT, LAMP, OFFICE, WAR, SEA, BEACH, SICILY, CELLAR, ROAD, GREECE, DESK, WATER_Y, DECK_Y, clamp01, lerp, smooth } from "./mmstory";
 import { MONTAGU, CHOLM, ADMIRAL, GENERAL, MARTIN, MARTIN_PLAIN, SAILOR, GERMAN, GSOLDIER, TOMMY, SPY, FISHER, OFFICIAL, badgeGold, badgeEagle, braid, helmetGerman, helmetBrodie, palor, lifeJacket,
   briefcase, folder, stampProp, binoculars, pointer, pen, lantern, rodLetter, camProp, envelopeProp, telegramProp, bulb, mapTex, arrowTex, ringTex, idTex, loveTex, photoTex, ticketTex, receiptTex, letterTex, telegramTex } from "./mmparts";
 
@@ -65,7 +65,7 @@ export class MWorld {
     const box = (m: THREE.Material, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tile = 0) => b.add(boxGeo(V(x0, y0, z0), V(x1, y1, z1), tile), m);
     const P = (n: Parameters<typeof prop>[1], x: number, y: number, z: number, o: Parameters<typeof prop>[5] = {}) => { const g = prop(A, n, x, y, z, o); R.add(g); return g; };
     const wood = surf(A, "dark_paneled_wood", 0, "#b08a62", { nor: 0.8 }), woodD = surf(A, "laminate_floor_02", 0, "#7a5034", { nor: 0.8 }), metal = lam("mm_metal", () => ({ color: "#8a8e96" }));
-    const subM = lam("mm_sub", () => ({ color: "#3a4048" })), subD = lam("mm_subD", () => ({ color: "#262a30" })), grey = lam("mm_grey", () => ({ color: "#6a6e72" }));
+    const subM = lam("mm_sub", () => ({ color: "#56606c" })), subD = lam("mm_subD", () => ({ color: "#262a30" })), grey = lam("mm_grey", () => ({ color: "#6a6e72" }));
     const field = lam("mm_feld", () => ({ color: "#5d6448" })), fieldD = lam("mm_feldD", () => ({ color: "#3e4232" })), track = lam("mm_track", () => ({ color: "#2a2a2a" }));
     const sand = lam("mm_sand", () => ({ color: "#c8b48a" })), sandD = lam("mm_sandD", () => ({ color: "#a89470" }));
     const plane = (tex: THREE.Texture, w: number, h: number, name: string) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), lam(name, () => ({ map: tex, transparent: true, alphaTest: 0.05 })));
@@ -97,8 +97,8 @@ export class MWorld {
       for (let k = -13; k <= 13; k++) add(boxGeo(V(k * 0.5 - 0.02, DECK_Y, -0.64), V(k * 0.5 + 0.02, DECK_Y + 0.008, 0.64)), grey);
       add(boxGeo(V(1.2, DECK_Y, -0.5), V(3.6, DECK_Y + 2.1, 0.5)), subM); add(boxGeo(V(1.0, DECK_Y + 2.05, -0.56), V(3.8, DECK_Y + 2.2, 0.56)), subD);
       add(new THREE.CylinderGeometry(0.035, 0.035, 1.6, 8), grey).position.set(2.9, DECK_Y + 3.0, 0); add(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 8), grey).position.set(2.4, DECK_Y + 2.8, 0);
-      add(new THREE.CylinderGeometry(0.12, 0.14, 0.7, 12), subD).position.set(-1.2, DECK_Y + 0.35, 0.1);   // deck gun
-      { const gun = add(new THREE.CylinderGeometry(0.05, 0.05, 1.3, 10), subD); gun.rotation.z = Math.PI / 2 - 0.15; gun.position.set(-0.6, DECK_Y + 0.75, 0.1); }
+      add(new THREE.CylinderGeometry(0.12, 0.14, 0.7, 12), subD).position.set(-5.2, DECK_Y + 0.35, 0.1);   // deck gun
+      { const gun = add(new THREE.CylinderGeometry(0.05, 0.05, 1.3, 10), subD); gun.rotation.z = Math.PI / 2 - 0.15; gun.position.set(-4.6, DECK_Y + 0.75, 0.1); }
       const nm = ctex("mm_p219", 256, 96, (c) => { c.clearRect(0, 0, 256, 96); c.fillStyle = "#e8e8e8"; c.font = "900 70px Arial"; c.textAlign = "center"; c.fillText("P219", 128, 74); });
       const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.38), new THREE.MeshBasicMaterial({ map: nm, transparent: true })); tag.position.set(2.4, DECK_Y + 1.3, 0.505); s.add(tag);
       for (const z of [-0.6, 0.6]) for (let k = -4; k <= 4; k++) add(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 6), grey).position.set(-2.2 + k * 0.5 - 1.2, DECK_Y + 0.25, z);
@@ -164,10 +164,10 @@ export class MWorld {
       this.weed = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), new THREE.MeshLambertMaterial({ color: "#9a7a4a", wireframe: true })); R.add(this.weed); }
     // ---- the desk (close-ups): big wooden top, a lamp, the briefcase + handcuff, the fake life ----
     { const [X] = DESK; box(wood, X - 1.2, 0, -1.0, X + 1.2, 0.75, 0.6); P("vintage_oil_lamp", X - 0.55, 0.75, -0.6, { h: 0.42 }); P("mantel_clock_01", X + 0.55, 0.75, -0.7, { h: 0.24 });
-      const bc = P("vintage_suitcase", X + 0.08, 0.75, -0.35, { h: 0.3, ry: 0.15, tint: "#9a6a44" }); this.ins.case = bc;
+      const bc = P("vintage_suitcase", X + 0.22, 0.75, -0.42, { h: 0.26, ry: -0.35, tint: "#7a4a2c" }); this.ins.case = bc;
       // the wrist (khaki sleeve + hand) and the cuff
-      const arm = new THREE.Group(); arm.position.set(X - 0.2, 0.8, -0.05); R.add(arm); this.ins.arm = arm;
-      const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.5, 14), lam("mm_sleeve", () => ({ color: "#7a6a4a" }))); sl.rotation.z = Math.PI / 2; sl.position.x = -0.25; sl.castShadow = true; arm.add(sl);
+      const arm = new THREE.Group(); arm.position.set(X - 0.02, 0.8, -0.02); arm.rotation.y = 0.35; R.add(arm); this.ins.arm = arm;
+      const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.7, 14), lam("mm_sleeve", () => ({ color: "#7a6a4a" }))); sl.rotation.z = Math.PI / 2; sl.position.x = -0.35; sl.castShadow = true; arm.add(sl);
       const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 10).scale(1.3, 0.8, 1.0), lam("mm_hand", () => ({ color: "#e6d2c0" }))); hand.position.x = 0.04; arm.add(hand);
       const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.009, 8, 24), metal); cuff.rotation.y = Math.PI / 2; cuff.castShadow = true; R.add(cuff); this.ins.cuff = cuff;
       const links: THREE.Mesh[] = []; for (let k = 0; k < 7; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.004, 6, 12), metal); l.rotation.set(0, k % 2 ? Math.PI / 2 : 0, 0); R.add(l); links.push(l); }
@@ -269,10 +269,10 @@ export class MWorld {
       this.sky.visible = vis; this.moonM.visible = vis; this.coast.visible = vis;
       if (vis) { this.sky.position.copy(cam.position); this.coast.position.set(cam.position.x, 4, cam.position.z); this.moonM.position.set(SEA[0] + 2, 27, -130); this.moonM.lookAt(cam.position); } }
     // submarine: surfaces in shot 15, rides the swell elsewhere
-    { const rise = id === 15 ? ease(clamp01((t - T0) / 1.8)) : 1; this.sub.visible = seaShot; this.sub.position.set(SEA[0] + 1.3, lerp(-1.6, 0, rise) + Math.sin(t * 1.2) * 0.03, -2.2); this.sub.rotation.set(Math.sin(t * 0.9) * 0.012, 0, Math.sin(t * 1.1) * 0.01);
+    { const rise = id === 15 ? smooth(clamp01((t - T0) / 1.8)) : 1; this.sub.visible = seaShot; this.sub.position.set(SEA[0] + 1.3, lerp(-1.6, 0, rise) + Math.sin(t * 1.2) * 0.03, -2.2); this.sub.rotation.set(Math.sin(t * 0.9) * 0.012, 0, Math.sin(t * 1.1) * 0.01);
       if (id === 15 && t - T0 < 2.4) for (let k = 0; k < 5; k++) puff([SEA[0] + 0.5 + k * 1.4, 0.2, -1.5 + (hh(k) - 0.5) * 0.5], 1.4, T0 + 0.3 + k * 0.25, 1.1); }
     this.boatSpy.visible = id === 7; this.boatFish.visible = id === 17 || id === 7;
-    this.craft.visible = id === 22; if (id === 22) { const u = ease(clamp01((t - T0) / 0.5)); this.craft.position.set(SICILY[0] + 30 - 0.2, 0, -5.2 + u * 0.4); this.ramp.rotation.x = lerp(0, -1.35, ease(clamp01((t - T0 - 0.2) / 0.35))); this.ramp.position.set(0, 0, 0.0); }
+    this.craft.visible = id === 22; if (id === 22) { const u = smooth(clamp01((t - T0) / 0.5)); this.craft.position.set(SICILY[0] + 30 - 0.2, 0, -5.2 + u * 0.4); this.ramp.rotation.x = lerp(0, -1.35, smooth(clamp01((t - T0 - 0.2) / 0.35))); this.ramp.position.set(0, 0, 0.0); }
     // tanks rolling down the road (and the parked one in Greece)
     { const roll = id === 21; this.tanks.forEach((tk, k) => { tk.visible = roll; if (!roll) return; const z = -12 + k * -6.5 + (t - T0) * 5.5; tk.position.set(ROAD[0] - 1.4 + (k % 2) * 0.2, Math.abs(Math.sin(t * 9 + k)) * 0.015, z); tk.rotation.set(0, 0, Math.sin(t * 7 + k) * 0.01);
         if (z > -18) puff([tk.position.x + 0.3, 0.3, z - 1.6], 1.6, T0 + Math.floor((t - T0) * 4) / 4 + k * 0.05, 0.25); });
@@ -280,16 +280,16 @@ export class MWorld {
       this.parked.visible = id === 23; }
     this.weed.visible = id === 23; if (id === 23) { const u = (t - T0) / 1.9; this.weed.position.set(GREECE[0] + 2.2 - u * 4.2, 0.22 + Math.abs(Math.sin(u * 14)) * 0.12, -1.25); this.weed.rotation.z = u * 20; }
     // the map arrow to Sicily (and on to Greece / Sardinia later: no - the map is the Allies')
-    { const u = id === 2 ? ease(clamp01((t - (KW.sicily - 0.5)) / 0.55)) : 0; this.arrow.visible = id === 2 && u > 0.01; this.target.visible = id === 2 && t > KW.sicily;
+    { const u = id === 2 ? smooth(clamp01((t - (KW.sicily - 0.5)) / 0.55)) : 0; this.arrow.visible = id === 2 && u > 0.01; this.target.visible = id === 2 && t > KW.sicily;
       this.arrow.scale.set(0.36 * u + 0.001, 0.14, 1); this.arrow.rotation.z = Math.PI / 2; this.arrow.position.set(0.2, 0.95 + 0.18 * u, 0.05);
       this.target.scale.setScalar(1 + Math.sin(t * 8) * 0.06); }
     // the cellar letter + the stamped words
     { const ltOn = id === 19; (this.ins.letter as THREE.Mesh).visible = ltOn; const gr = this.ins.gr as THREE.Mesh, sa = this.ins.sa as THREE.Mesh;
       const sg = ltOn ? clamp01((t - at("greece")) / 0.12) : 0, ss = ltOn ? clamp01((t - at("sardinia")) / 0.12) : 0;
-      gr.visible = sg > 0; sa.visible = ss > 0; gr.scale.setScalar(lerp(2.2, 1, ease(sg))); sa.scale.setScalar(lerp(2.2, 1, ease(ss))); }
+      gr.visible = sg > 0; sa.visible = ss > 0; gr.scale.setScalar(lerp(2.2, 1, smooth(sg))); sa.scale.setScalar(lerp(2.2, 1, smooth(ss))); }
     // the desk close-ups
     { const D = DESK[0], show = (k: string, on: boolean) => { this.ins[k].visible = on; return on; };
-      const slideIn = (k: string, x: number, z: number, ry: number, t0: number, from: V3 = [0.6, 0.25, 0.4]) => { const o = this.ins[k], u = ease(clamp01((t - t0) / 0.32)); o.position.set(D + x + from[0] * (1 - u), 0.752 + 0.002 * (["id", "love1", "love2", "photo", "tk1", "tk2", "rc"].indexOf(k) + 1) + from[1] * (1 - u), z + from[2] * (1 - u)); o.rotation.set(-Math.PI / 2, 0, ry + (1 - u) * 0.8); };
+      const slideIn = (k: string, x: number, z: number, ry: number, t0: number, from: V3 = [0.6, 0.25, 0.4]) => { const o = this.ins[k], u = smooth(clamp01((t - t0) / 0.32)); o.position.set(D + x + from[0] * (1 - u), 0.752 + 0.002 * (["id", "love1", "love2", "photo", "tk1", "tk2", "rc"].indexOf(k) + 1) + from[1] * (1 - u), z + from[2] * (1 - u)); o.rotation.set(-Math.PI / 2, 0, ry + (1 - u) * 0.8); };
       const deskShot = id >= 11 && id <= 14;
       show("case", id === 6 || id === 14); show("arm", id === 6); show("cuff", id === 6);
       if (show("id", deskShot)) slideIn("id", 0.0, -0.18, 0.06, KW.name - 0.25);
@@ -300,12 +300,12 @@ export class MWorld {
       if (show("tk2", deskShot && t > KW.theater - 0.1)) slideIn("tk2", 0.17, -0.3, -0.1, KW.stubs - 0.15, [0.5, 0.3, -0.3]);
       if (show("rc", deskShot && t > KW.receipt - 0.3)) slideIn("rc", 0.2, -0.05, -0.15, KW.receipt - 0.2, [0.5, 0.3, 0.3]);
       const rb = this.ins.ringbox as THREE.Group; rb.visible = id === 14; rb.position.set(D + 0.0, 0.752, -0.12); rb.rotation.y = 0.25;
-      (rb.userData.lid as THREE.Group).rotation.x = -lerp(0, 1.9, ease(clamp01((t - KW.ring + 0.35) / 0.3)));
+      (rb.userData.lid as THREE.Group).rotation.x = -lerp(0, 1.9, smooth(clamp01((t - KW.ring + 0.35) / 0.3)));
       if (id === 14 && t > KW.ring - 0.1) { sparkle([D, 0.86, -0.1], 0.12, KW.ring - 0.05); sparkle([D + 0.03, 0.9, -0.12], 0.08, KW.ring + 0.25); }
       if (id === 6) { // the cuff swings in and snaps shut on the wrist; chain runs to the briefcase handle
-        const u = ease(clamp01((t - (KW.wrist - 0.45)) / 0.4)), cf = this.ins.cuff as THREE.Mesh, wx = D - 0.24, wy = 0.8, wz = -0.05;
-        cf.position.set(lerp(wx + 0.05, wx, u), lerp(wy + 0.22, wy, u), lerp(wz - 0.12, wz, u)); cf.rotation.set(0, Math.PI / 2, lerp(0.8, 0, u)); cf.scale.set(1, 1, lerp(1.3, 1, u));
-        const links = (this.ins.links as THREE.Group).userData.links as THREE.Mesh[], h0 = new THREE.Vector3(D + 0.05, 0.75 + 0.36, -0.3), c0 = cf.position.clone();
+        const u = smooth(clamp01((t - (KW.wrist - 0.45)) / 0.4)), cf = this.ins.cuff as THREE.Mesh, wx = D - 0.07, wy = 0.8, wz = 0.0;
+        cf.position.set(lerp(wx + 0.05, wx, u), lerp(wy + 0.22, wy, u), lerp(wz - 0.12, wz, u)); cf.rotation.set(0, Math.PI / 2 + 0.35, lerp(0.8, 0, u)); cf.scale.set(1, 1, lerp(1.3, 1, u));
+        const links = (this.ins.links as THREE.Group).userData.links as THREE.Mesh[], h0 = new THREE.Vector3(D + 0.2, 0.75 + 0.3, -0.4), c0 = cf.position.clone();
         links.forEach((l, k) => { const a = (k + 1) / (links.length + 1); l.visible = true; l.position.lerpVectors(c0, h0, a); l.position.y -= Math.sin(a * Math.PI) * 0.06; });
         if (t > KW.wrist - 0.05) { sparkle([wx, wy + 0.06, wz + 0.02], 0.1, KW.wrist - 0.05); if (t - KW.wrist < 0.08) flash([wx, wy, wz + 0.03], 0.25); }
       } else { for (const l of (this.ins.links as THREE.Group).userData.links as THREE.Mesh[]) l.visible = false; }
@@ -318,7 +318,7 @@ export class MWorld {
 
     if (id === 1 || id === 16) { // the submarine deck at night: two sailors slide Major Martin into the sea
       const tS = id === 1 ? KW.sea - 0.55 : KW.slides - 0.05, u = clamp01((t - tS) / 0.5), fall = clamp01((t - tS - 0.5) / 0.35);
-      const bx = SX, bz = lerp(-2.15, -1.55, ease(u)), by = fall > 0 ? lerp(DECK_Y, -0.5, fall * fall) : DECK_Y + 0.02;
+      const bx = SX, bz = lerp(-2.15, -1.55, smooth(u)), by = fall > 0 ? lerp(DECK_Y, -0.5, fall * fall) : DECK_Y + 0.02;
       if (fall < 1) deadMan("martin", bx + 0.62, by, bz, MARTIN, lifeJacket, Math.PI / 2 + fall * 0.5, 0.72);
       if (t > tS + 0.82) splash([bx, seaY(bx, -1.35) + 0.05, -1.35], tS + 0.82, 1.1);
       const push2 = t > tS - 0.3 && t < tS + 0.6;
@@ -327,7 +327,7 @@ export class MWorld {
       person("cap", SAILOR(2), SX + 0.05, -2.75, "stern", { seed: 23, y: DECK_Y, pose: t > tS + 0.9 ? SALUTE : CROSSED, over: BRIT, overKey: "b" });
     } else if (id === 15) { // the submarine surfaces in the dark off the coast
       const up = clamp01((t - T0 - 1.6) / 0.4);
-      if (up > 0) person("cap", SAILOR(2), SX + 3.3, -2.2, "stern", { seed: 23, y: lerp(0.4, DECK_Y + 2.2, ease(up)), over: over(BRIT, binoculars), overKey: "bb" });
+      if (up > 0) person("cap", SAILOR(2), SX + 3.3, -2.2, "stern", { seed: 23, y: lerp(0.4, DECK_Y + 2.2, smooth(up)), over: over(BRIT, binoculars), overKey: "bb" });
     } else if (id === 2) { // the war map: Sicily is the target
       person("gen", GENERAL, W - 0.3, -2.0, mouth() && t < KW.sicily + 0.4 ? "grin" : "stern", { seed: 31, pose: t > KW.sicily - 0.6 ? POINT : HIPS, over: over(BRIT, ...(t > KW.sicily - 0.6 ? [pointer] : [])), overKey: t > KW.sicily - 0.6 ? "pt" : "" });
       person("o1", MONTAGU, W + 0.85, -1.75, t > KW.sicily ? "grin" : "neutral", { seed: 32, mirror: true, pose: CROSSED, over: BRIT, overKey: "b" });
@@ -358,7 +358,7 @@ export class MWorld {
       person("adm", ADMIRAL, W + 0.1, -1.9, no ? "stern" : ex("neutral", "neutral"), { seed: 71, over: over(BRIT, braid, ...(no || t > KW.no - 0.5 ? [stampProp] : [])), overKey: no ? "st" : "s0", pose: no || t > KW.no - 0.5 ? { r: [1.2 - (no ? 0.5 : 0) * clamp01((t - KW.no + 0.1) / 0.1), 0.3] } : CROSSED, hop: hop(KW.no - 0.05, 0.05) });
       person("mon", MONTAGU, W - 0.45, -1.35, no ? "shock" : ex("grin", "smile"), { seed: 51, over: over(BRIT, folder), overKey: "fo", pose: { l: [0.9, 0.4] }, hop: no ? hop(KW.no, 0.12) : 0 });
       person("cho", CHOLM, W + 0.55, -1.55, no ? "nervous" : "smile", { seed: 52, mirror: true, pose: HOLD });
-      if (no) { const u = clamp01((t - KW.no + 0.05) / 0.12); fxc.push({ key: "nostamp", cw: 512, ch: 256, draw: NO_STAMP, at: [W - 0.05, 0.92, -1.05], w: lerp(1.6, 0.8, ease(u)), h: lerp(0.8, 0.4, ease(u)) }); if (t - KW.no < 0.1) flash([W, 0.9, -1.0], 0.8); }
+      if (no) { const u = clamp01((t - KW.no + 0.05) / 0.12); fxc.push({ key: "nostamp", cw: 512, ch: 256, draw: NO_STAMP, at: [W - 0.05, 0.92, -1.05], w: lerp(1.6, 0.8, smooth(u)), h: lerp(0.8, 0.4, smooth(u)) }); if (t - KW.no < 0.1) flash([W, 0.9, -1.0], 0.8); }
     } else if (id === 9) { // "A dead man fooling Hitler? Ridiculous." (laughing)
       const lol = t > KW.ridiculous - 0.15;
       person("adm", ADMIRAL, W, -1.55, lol ? (mouth() ? "laugh" : "grin") : ex("laugh", "smile"), { seed: 71, over: over(BRIT, braid), overKey: "br", pose: lol ? BELLY : { r: [1.5, -0.2] }, headTilt: lol ? Math.sin(t * 22) * 8 : 0, hop: lol ? Math.abs(Math.sin(t * 14)) * 0.02 : 0 });
