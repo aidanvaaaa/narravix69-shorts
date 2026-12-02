@@ -11,6 +11,7 @@ import { JuiceShort, JUICE_FRAMES } from "./videos/juice/Juice";
 import { TogoShort, TOGO_FRAMES } from "./videos/togo/Togo";
 import { MinceShort, MINCE_FRAMES } from "./videos/mince/Mince";
 import { VanShort, VAN_FRAMES } from "./videos/van/Van";
+import { HachiShort, HACHI_FRAMES } from "./videos/hachi/Hachi";
 import { TestCube } from "./Test";
 
 export const Root: React.FC = () => (
@@ -22,6 +23,7 @@ export const Root: React.FC = () => (
     <Composition id="TogoShort" component={TogoShort} durationInFrames={TOGO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MinceShort" component={MinceShort} durationInFrames={MINCE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="VanShort" component={VanShort} durationInFrames={VAN_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="HachiShort" component={HachiShort} durationInFrames={HACHI_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="JuiceShort" component={JuiceShort} durationInFrames={JUICE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="EiffelShort" component={EiffelShort} durationInFrames={EIFFEL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MonaShort" component={MonaShort} durationInFrames={MONA_FRAMES} fps={30} width={1080} height={1920} />
