@@ -344,3 +344,11 @@ backdrop jpg farm_road 23107897
 backdrop hdr farm_road
 backdrop jpg roofless_ruins 6079919
 backdrop hdr roofless_ruins
+backdrop jpg twilight_sunset 39766239
+backdrop hdr twilight_sunset
+backdrop jpg suburban_parking_area 7482581
+backdrop hdr suburban_parking_area
+backdrop jpg potsdamer_platz 4207224
+backdrop hdr potsdamer_platz
+backdrop jpg urban_street_04 6060648
+backdrop hdr urban_street_04
