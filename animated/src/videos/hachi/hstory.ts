@@ -99,7 +99,7 @@ const CAMS: Key[][] = [
   // 25 eighty years later, one more statue
   glide(24, cam(CAMPUS, [0.4, 1.6, 3.4], [0.0, 1.6, -2.0], 54), cam(CAMPUS, [0.3, 1.6, 2.8], [0.0, 1.6, -2.0], 52)),
   // 26 Professor Ueno, finally coming home... and Hachiko, jumping up to greet him
-  glide2(25, cam(CAMPUS, [0.5, 1.5, 1.6], [0.0, 1.6, -2.0], 48), cam(CAMPUS, [0.4, 1.5, 1.1], [0.0, 1.6, -2.0], 44), KW.jumping - 0.2, cam(CAMPUS, [0.2, 1.25, 0.5], [0.0, 1.35, -2.0], 42), cam(CAMPUS, [0.15, 1.3, 0.0], [0.0, 1.4, -2.0], 36)),
+  glide2(25, cam(CAMPUS, [0.5, 1.6, 2.4], [0.0, 1.7, -2.0], 50), cam(CAMPUS, [0.4, 1.6, 1.9], [0.0, 1.7, -2.0], 48), KW.jumping - 0.2, cam(CAMPUS, [0.3, 1.7, 1.4], [0.0, 1.75, -2.0], 46), cam(CAMPUS, [0.25, 1.75, 0.9], [0.0, 1.8, -2.0], 42)),
 ];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), keys = CAMS[Math.min(s.id, CAMS.length) - 1];
