@@ -240,7 +240,7 @@ export class HWorld {
     } else if (id === 6 || id === 7) { // the lecture... Ueno collapses
       const C = CLASS[0], fall = id === 7 ? smooth((t - (KW.collapses - 0.05)) / 0.45) : 0;
       person("ueno", UENO, C + 0.1 - fall * 0.2, -2.15, fall > 0.2 ? "shock" : mouth() ? "relief_open" : "smile", { seed: 1, over: (p) => { glasses(p); if (fall < 0.3) chalk(p); }, overKey: fall < 0.3 ? "gc" : "g", pose: fall > 0 ? undefined : { r: [1.45, -0.6] }, roll: fall * 1.45, y: fall * 0.05 });
-      for (let k = 0; k < 3; k++) person("st" + k, STUDENT(k), C + [-1.15, 1.15, -0.7][k], [-1.5, -1.6, -1.1][k], id === 7 && t > KW.collapses + 0.1 ? "shock" : "neutral", { seed: 20 + k, side: true, mirror: k === 2, mode: id === 7 && t > KW.collapses + 0.15 ? "stand" : "sit", y: 0 });
+      for (let k = 0; k < 3; k++) person("st" + k, STUDENT(k), C + [-1.5, 1.2, 1.7][k], [-1.7, -1.6, -2.1][k], id === 7 && t > KW.collapses + 0.1 ? "shock" : "neutral", { seed: 20 + k, side: true, mirror: k === 2, mode: id === 7 && t > KW.collapses + 0.15 ? "stand" : "sit", y: 0 });
       if (id === 7 && t > KW.collapses + 0.2) fxc.push({ key: "chalk", cw: 64, ch: 64, draw: (p) => { p.g.fillStyle = "#fff"; p.g.fillRect(24, 10, 16, 44); }, at: [C - 0.1, Math.max(0.05, 1.2 - (t - KW.collapses - 0.2) * 3), -2.0], w: 0.08, h: 0.08, rot: t * 6 });
     } else if (id === 8) { // never comes home: by the front door, the light fading
       dog("hachi", HOME[0] - 0.15, -1.6, { pose: "sit", mood: t > KW.home - 0.1 ? "sad" : "alert", faceLeft: true, wag: Math.sin(t * 5) * 0.2 * (1 - clamp01((t - T0) / 1.5)), look: 0.1 });
