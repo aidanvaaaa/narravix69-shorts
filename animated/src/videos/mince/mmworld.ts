@@ -169,8 +169,9 @@ export class MWorld {
       const arm = new THREE.Group(); arm.position.set(X - 0.02, 0.8, -0.02); arm.rotation.y = 0.35; R.add(arm); this.ins.arm = arm;
       const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.7, 14), lam("mm_sleeve", () => ({ color: "#7a6a4a" }))); sl.rotation.z = Math.PI / 2; sl.position.x = -0.35; sl.castShadow = true; arm.add(sl);
       const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 10).scale(1.3, 0.8, 1.0), lam("mm_hand", () => ({ color: "#e6d2c0" }))); hand.position.x = 0.04; arm.add(hand);
-      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.009, 8, 24), metal); cuff.rotation.y = Math.PI / 2; cuff.castShadow = true; R.add(cuff); this.ins.cuff = cuff;
-      const links: THREE.Mesh[] = []; for (let k = 0; k < 7; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.004, 6, 12), metal); l.rotation.set(0, k % 2 ? Math.PI / 2 : 0, 0); R.add(l); links.push(l); }
+      const steel = new THREE.MeshPhongMaterial({ color: "#7a8088", specular: "#ffffff", shininess: 80 });
+      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.008, 8, 28), steel); cuff.rotation.y = Math.PI / 2; cuff.castShadow = true; R.add(cuff); this.ins.cuff = cuff;
+      const links: THREE.Mesh[] = []; for (let k = 0; k < 12; k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.0035, 6, 12), steel); l.rotation.set(0, k % 2 ? Math.PI / 2 : 0, 0); R.add(l); links.push(l); }
       this.ins.links = new THREE.Group(); (this.ins.links as THREE.Group).userData.links = links;
       const mk = (k: string, tex: THREE.Texture, w: number, h: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex })); m.rotation.x = -Math.PI / 2; m.layers.set(NOINK); R.add(m); this.ins[k] = m; return m; };
       mk("id", idTex(), 0.36, 0.24); mk("love1", loveTex(), 0.22, 0.28); mk("love2", loveTex(), 0.22, 0.28); mk("photo", photoTex(), 0.16, 0.2); mk("tk1", ticketTex(0), 0.26, 0.11); mk("tk2", ticketTex(1), 0.26, 0.11); mk("rc", receiptTex(), 0.18, 0.24);
@@ -209,7 +210,7 @@ export class MWorld {
     const scam = this.sun.shadow.camera; scam.left = -7; scam.right = 7; scam.top = 7; scam.bottom = -7; scam.near = 1; scam.far = 120; scam.updateProjectionMatrix();
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.02;
     const lampPos: Record<number, V3> = { 4: [OFFICE[0] + 0.5, 1.15, -1.4], 5: [OFFICE[0] + 0.5, 1.15, -1.4], 10: [OFFICE[0] + 0.5, 1.15, -1.4], 24: [OFFICE[0] + 0.5, 1.15, -1.4], 6: [DESK[0] - 0.5, 1.15, -0.55], 11: [DESK[0] - 0.5, 1.15, -0.55], 12: [DESK[0] - 0.5, 1.15, -0.55], 13: [DESK[0] - 0.5, 1.15, -0.55], 14: [DESK[0] - 0.5, 1.15, -0.55], 18: [CELLAR[0] + 0.5, 1.15, -1.4], 19: [CELLAR[0] + 0.5, 1.15, -1.4], 20: [CELLAR[0] + 0.5, 1.15, -1.4] };
-    const lp = lampPos[id]; this.lamp.intensity = lp ? (id === 6 || (id >= 11 && id <= 14) ? 10 : 6.5) * (1 + Math.sin(t * 13) * 0.03) : 0; if (lp) this.lamp.position.set(...lp);
+    const lp = lampPos[id]; this.lamp.intensity = lp ? (id === 6 ? 6 : id >= 11 && id <= 14 ? 10 : 6.5) * (1 + Math.sin(t * 13) * 0.03) : 0; if (lp) this.lamp.position.set(...lp);
     this.moon.intensity = 0; this.moon.position.set(SEA[0] - 4, 8, -30);
     if (night) { TONE.uLitCol.value.set(0.82, 0.95, 1.3); TONE.uShadeCol.value.set(0.2, 0.26, 0.46); TONE.uShadeLift.value.set(0.02, 0.03, 0.07); }
     else if (lampOn) { TONE.uLitCol.value.set(1.65, 1.32, 0.98); TONE.uShadeCol.value.set(0.42, 0.32, 0.36); TONE.uShadeLift.value.set(0.04, 0.025, 0.03); }
@@ -304,9 +305,9 @@ export class MWorld {
       if (id === 14 && t > KW.ring - 0.1) { sparkle([D, 0.86, -0.1], 0.12, KW.ring - 0.05); sparkle([D + 0.03, 0.9, -0.12], 0.08, KW.ring + 0.25); }
       if (id === 6) { // the cuff swings in and snaps shut on the wrist; chain runs to the briefcase handle
         const u = smooth(clamp01((t - (KW.wrist - 0.45)) / 0.4)), cf = this.ins.cuff as THREE.Mesh, wx = D - 0.07, wy = 0.8, wz = 0.0;
-        cf.position.set(lerp(wx + 0.05, wx, u), lerp(wy + 0.22, wy, u), lerp(wz - 0.12, wz, u)); cf.rotation.set(0, Math.PI / 2 + 0.35, lerp(0.8, 0, u)); cf.scale.set(1, 1, lerp(1.3, 1, u));
+        cf.position.set(lerp(wx + 0.03, wx, u), lerp(wy + 0.09, wy, u), lerp(wz - 0.05, wz, u)); cf.rotation.set(0, Math.PI / 2 + 0.35, lerp(0.8, 0, u)); cf.scale.set(1, 1, lerp(1.3, 1, u));
         const links = (this.ins.links as THREE.Group).userData.links as THREE.Mesh[], h0 = new THREE.Vector3(D + 0.2, 0.75 + 0.3, -0.4), c0 = cf.position.clone();
-        links.forEach((l, k) => { const a = (k + 1) / (links.length + 1); l.visible = true; l.position.lerpVectors(c0, h0, a); l.position.y -= Math.sin(a * Math.PI) * 0.06; });
+        links.forEach((l, k) => { const a = (k + 1) / (links.length + 1); l.visible = true; l.position.lerpVectors(c0, h0, a); l.position.y = Math.max(0.756, l.position.y - Math.sin(a * Math.PI) * 0.16); });
         if (t > KW.wrist - 0.05) { sparkle([wx, wy + 0.06, wz + 0.02], 0.1, KW.wrist - 0.05); if (t - KW.wrist < 0.08) flash([wx, wy, wz + 0.03], 0.25); }
       } else { for (const l of (this.ins.links as THREE.Group).userData.links as THREE.Mesh[]) l.visible = false; }
       const tg = this.ins.tele; tg.visible = false; void tg; }
