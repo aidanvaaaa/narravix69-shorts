@@ -121,7 +121,7 @@ export class Bot {
         const lid = mk(new THREE.CylinderGeometry(0.105, 0.105, 0.03, 14), lam("vb_lid", () => ({ color: "#d8402a" })), [sx, 0.29, 0]); cups.add(lid); cups.add(mk(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 6), lam("vb_straw", () => ({ color: "#ffd23a" })), [sx + 0.03, 0.4, 0])); }
       part(cups, { p: [0, 1.3, 0], s: [0.01, 0.01, 0.01] }, { p: [0, 1.82, 0.4] }, 0.5);
       const st = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.2), new THREE.MeshBasicMaterial({ map: stickerTex() })); st.renderOrder = 2;
-      part(st, { p: [0, 0.95, -2.09], r: [0, Math.PI, 0], s: [1.2, 1.2, 1] }, { p: [0, 1.36, 0.292] }, 0.4);
+      part(st, { p: [0, 0.95, -2.09], r: [0, Math.PI, 0], s: [1.2, 1.2, 1] }, { p: [0, 1.62, 0.356] }, 0.4);
     }
     if (kind === "sports") { const sp = grp(mk(boxGeo(V(-0.7, -0.03, -0.18), V(0.7, 0.03, 0.18)), this.trim), mk(boxGeo(V(-0.5, -0.25, -0.04), V(-0.44, 0, 0.04)), this.trim), mk(boxGeo(V(0.44, -0.25, -0.04), V(0.5, 0, 0.04)), this.trim));
       part(sp, { p: [0, 1.15, -2.0] }, { p: [0, 2.75, -0.5], r: [0.6, 0, 0], s: [1.4, 1, 1.4] }, 0.45); }

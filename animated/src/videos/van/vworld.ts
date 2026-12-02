@@ -61,7 +61,7 @@ export class VWorld {
     this.mixer = new Bot("mixer", "#e0702a", 1.75);
     for (const b of [this.van, this.sports, this.truck, this.mixer]) R.add(b.g);
     // your face on the windshield in car mode (Ricks-style: you ARE the minivan)
-    for (const [b, y, z, look] of [[this.van, 1.42, 0.99, "kid"], [this.sports, 1.2, 0.98, "cool"], [this.truck, 2.12, 0.99, "bully"]] as [Bot, number, number, string][]) {
+    for (const [b, y, z, look] of [[this.van, 1.38, 1.12, "kid"], [this.sports, 1.2, 0.98, "cool"], [this.truck, 2.13, 1.12, "bully"]] as [Bot, number, number, string][]) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); m.position.set(0, y, z); m.rotation.x = -0.55; m.renderOrder = 4; b.body.add(m); this.carFaces.set(b, m); void look; }
     // ---- the brick wall the mixer smashes through ----
     { const brick = lam("vw_brick", () => ({ color: "#a8543a" })), brick2 = lam("vw_brick2", () => ({ color: "#8a4430" }));

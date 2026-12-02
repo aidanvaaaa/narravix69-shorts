@@ -18,12 +18,12 @@ export const CITY: V3 = [120, 0, 0];   // downtown: the battle
 export const POS = { van: [-1.5, 0, -3] as V3, mixer: [3.2, 0, -8.5] as V3, sportsA: [0.4, 0, -3.6] as V3, sportsB: [1.7, 0, -6.4] as V3, truckA: [-3.6, 0, -5] as V3, truckB: [0.2, 0, -8.2] as V3, wall: [3.2, 0, -12] as V3 };
 
 export const SHOT_BD: Record<number, [string, number, string?]> = {
-  1: ["twilight_sunset", 0.5], 2: ["twilight_sunset", 0.3],
-  3: ["suburban_parking_area", 0.5], 4: ["suburban_parking_area", 0.7], 5: ["suburban_parking_area", 0.3], 6: ["suburban_parking_area", 0.5], 7: ["suburban_parking_area", 0.5],
-  8: ["suburban_parking_area", 0.55], 9: ["suburban_parking_area", 0.25], 10: ["suburban_parking_area", 0.3],
-  11: ["potsdamer_platz", 0.5], 12: ["potsdamer_platz", 0.55, "#8a8494"], 13: ["potsdamer_platz", 0.6, "#8a8494"], 14: ["potsdamer_platz", 0.55, "#8a8494"], 15: ["potsdamer_platz", 0.45, "#8a8494"],
-  16: ["potsdamer_platz", 0.25, "#8a8494"], 17: ["potsdamer_platz", 0.3, "#8a8494"], 18: ["potsdamer_platz", 0.3, "#8a8494"], 19: ["potsdamer_platz", 0.5, "#8a8494"], 20: ["potsdamer_platz", 0.55, "#8a8494"],
-  21: ["potsdamer_platz", 0.3, "#8a8494"], 22: ["potsdamer_platz", 0.55, "#9a94a4"], 23: ["urban_street_04", 0.5], 24: ["urban_street_04", 0.3],
+  1: ["twilight_sunset", 0.15], 2: ["twilight_sunset", 0.7],
+  3: ["suburban_parking_area", 0.52], 4: ["suburban_parking_area", 0.38], 5: ["suburban_parking_area", 0.7], 6: ["suburban_parking_area", 0.5], 7: ["suburban_parking_area", 0.5],
+  8: ["suburban_parking_area", 0.5], 9: ["suburban_parking_area", 0.38], 10: ["suburban_parking_area", 0.38],
+  11: ["potsdamer_platz", 0.4], 12: ["potsdamer_platz", 0.35, "#8a8494"], 13: ["potsdamer_platz", 0.4, "#8a8494"], 14: ["potsdamer_platz", 0.45, "#8a8494"], 15: ["potsdamer_platz", 0.4, "#8a8494"],
+  16: ["potsdamer_platz", 0.3, "#8a8494"], 17: ["potsdamer_platz", 0.55, "#8a8494"], 18: ["potsdamer_platz", 0.55, "#8a8494"], 19: ["potsdamer_platz", 0.4, "#8a8494"], 20: ["potsdamer_platz", 0.35, "#8a8494"],
+  21: ["potsdamer_platz", 0.55, "#8a8494"], 22: ["potsdamer_platz", 0.35, "#9a94a4"], 23: ["urban_street_04", 0.4], 24: ["urban_street_04", 0.25],
 };
 export const BD_CFG: Record<string, { h: number; r: number }> = {
   twilight_sunset: { h: 1.7, r: 40 }, suburban_parking_area: { h: 1.7, r: 60 }, potsdamer_platz: { h: 1.75, r: 80 }, urban_street_04: { h: 1.75, r: 50 },
@@ -47,25 +47,25 @@ const orbit = (o: V3, c: V3, r: number, h: number, a0: number, a1: number, t0: n
 
 const CAMS: Key[][] = [
   // 1 HOOK: slap the van, FLASH, you get sucked into it
-  push(0, cam(DRIVE, [1.0, 1.25, 1.6], [-0.2, 1.05, -2.4], 50, 0.03), cam(DRIVE, [0.8, 1.2, 1.2], [-0.2, 1.05, -2.4], 48, 0.03), KW.touched - 0.2, cam(DRIVE, [0.9, 1.4, 2.6], [0.0, 1.0, -2.4], 54, -0.02)),
+  push(0, cam(DRIVE, [1.2, 1.35, 3.6], [-0.3, 1.0, -2.0], 50, 0.03), cam(DRIVE, [1.0, 1.3, 3.0], [-0.3, 1.0, -2.0], 48, 0.03), KW.touched - 0.2, cam(DRIVE, [2.6, 1.6, 4.6], [0.2, 1.1, -2.4], 50, -0.02)),
   // 2 ...and you just touched your mom's minivan (your face on the windshield, mom waves)
-  glide(1, cam(DRIVE, [2.4, 1.3, 2.2], [0.3, 1.1, -2.4], 50, -0.02), cam(DRIVE, [2.0, 1.25, 1.6], [0.3, 1.1, -2.4], 46, -0.03)),
+  glide(1, cam(DRIVE, [3.4, 1.5, 3.6], [0.7, 1.2, -2.6], 50, -0.02), cam(DRIVE, [3.0, 1.45, 2.9], [0.7, 1.2, -2.6], 46, -0.03)),
   // 3 everyone else got lucky (kids slap cars, flashes)
-  glide(2, cam(LOT, [0, 1.5, 4.5], [0, 1.0, -3], 56), cam(LOT, [0, 1.45, 3.8], [0, 1.0, -3], 54, 0.02)),
+  glide(2, cam(LOT, [0, 2.6, 9.5], [0, 1.1, -3.2], 60), cam(LOT, [0, 2.5, 8.6], [0, 1.1, -3.2], 58, 0.02)),
   // 4 your best friend: a sports car
-  [K(S[3], orbit(LOT, [-3, 0, -3], 4.6, 1.3, -0.5, 0.15, S[3], end(3) - S[3], 1.5, 52))],
+  [K(S[3], orbit(LOT, [-3, 0, -3], 6.2, 1.5, -0.5, 0.15, S[3], end(3) - S[3], 1.6, 52))],
   // 5 the bully: a monster truck
-  [K(S[4], orbit(LOT, [3.2, 0, -3.5], 6.2, 1.2, 0.5, -0.1, S[4], end(4) - S[4], 2.2, 54))],
+  [K(S[4], orbit(LOT, [3.2, 0, -3.5], 9.0, 1.6, 0.5, -0.1, S[4], end(4) - S[4], 2.6, 54))],
   // 6 and when you transform (fast orbit)
-  [K(S[5], orbit(LOT, [0, 0, -3], 4.8, 1.4, -0.9, 0.2, S[5], end(5) - S[5], 1.7, 54))],
+  [K(S[5], orbit(LOT, [0, 0, -3], 6.4, 1.6, -0.9, 0.2, S[5], end(5) - S[5], 1.7, 54))],
   // 7 a beige minivan robot with a cupholder chest (tilt down to the cups)
   [K(S[6], cam(LOT, [0.3, 3.2, 1.6], [0, 2.9, -3], 50)), K(S[6] + 0.02, cam(LOT, [0.25, 2.9, 1.2], [0, 2.85, -3], 48), 1.0), K(KW.cup - 0.2, cam(LOT, [0.15, 2.1, -1.3], [0, 1.85, -3], 40, 0.03), 0.4)],
   // 8 the bumper sticker: MY CHILD IS AN HONOR STUDENT (close), then up to your face
-  glide2(7, cam(LOT, [0.0, 1.45, -1.9], [0.0, 1.38, -3], 40), cam(LOT, [0.0, 1.42, -2.1], [0.0, 1.38, -3], 36, 0.02), KW.student + 0.15, cam(LOT, [0.1, 2.95, -1.35], [0.0, 2.95, -3], 38, -0.03), cam(LOT, [0.08, 2.95, -1.5], [0.0, 2.95, -3], 36, -0.04)),
+  glide2(7, cam(LOT, [0.0, 1.66, -1.85], [0.0, 1.62, -3], 40), cam(LOT, [0.0, 1.64, -2.05], [0.0, 1.62, -3], 36, 0.02), KW.student + 0.15, cam(LOT, [0.1, 2.95, -1.35], [0.0, 2.95, -3], 38, -0.03), cam(LOT, [0.08, 2.95, -1.5], [0.0, 2.95, -3], 36, -0.04)),
   // 9 the bully laughs so hard he falls over
-  glide(8, cam(LOT, [1.0, 2.2, 3.5], [3.2, 2.0, -3.5], 54, 0.02), cam(LOT, [1.3, 2.0, 2.8], [3.2, 1.7, -3.5], 52, 0.04)),
+  glide(8, cam(LOT, [2.0, 2.4, 5.5], [4.4, 2.0, -3.5], 58, 0.02), cam(LOT, [2.3, 2.2, 4.8], [4.8, 1.6, -3.5], 56, 0.04)),
   // 10 "A minivan? What are you gonna do? Drive me to soccer practice?" (close on him, on the ground)
-  glide(9, cam(LOT, [2.6, 1.3, -0.6], [3.4, 1.2, -3.5], 46, -0.03), cam(LOT, [2.7, 1.25, -1.0], [3.4, 1.2, -3.5], 42, -0.05)),
+  glide(9, cam(LOT, [6.4, 1.5, 0.2], [7.0, 1.3, -3.5], 48, -0.03), cam(LOT, [6.5, 1.45, -0.3], [7.0, 1.3, -3.5], 44, -0.05)),
   // 11 then the sky goes dark (three heroes look up)
   glide(10, cam(CITY, [-0.6, 1.0, 3.5], [-0.8, 2.6, -4], 58, 0.02), cam(CITY, [-0.6, 0.9, 2.9], [-0.8, 3.0, -4], 56, 0.03)),
   // 12 a giant cement mixer robot smashes into the city (through a wall)
@@ -87,7 +87,7 @@ const CAMS: Key[][] = [
   // 20 a traffic cone, forty pounds of emergency snacks (on the mixer)
   glide(19, cam(CITY, [1.0, 3.4, -2.2], [3.2, 4.4, -8.5], 54, -0.03), cam(CITY, [1.2, 3.5, -2.8], [3.2, 4.6, -8.5], 50, -0.04)),
   // 21 and a fire extinguisher (close on the hand)
-  glide(20, cam(CITY, [-0.4, 1.9, -1.6], [-0.9, 1.4, -3], 46, 0.03), cam(CITY, [-0.5, 1.8, -1.9], [-0.9, 1.4, -3], 42, 0.04)),
+  glide(20, cam(CITY, [-3.7, 2.1, -1.8], [-1.3, 1.7, -4.2], 48, 0.03), cam(CITY, [-3.4, 2.0, -2.2], [-1.3, 1.7, -4.2], 44, 0.04)),
   // 22 the foam clogs his drum... the concrete sets... he freezes solid
   glide2(21, cam(CITY, [0.0, 2.6, -2.0], [3.0, 3.6, -9], 56, 0.02), cam(CITY, [0.3, 2.6, -2.6], [3.0, 3.6, -9], 54, 0.03), KW.freezes - 0.15, cam(CITY, [1.6, 2.4, -2.8], [3.2, 3.4, -8.5], 58, -0.03), cam(CITY, [1.7, 2.3, -3.3], [3.2, 3.4, -8.5], 54, -0.05)),
   // 23 the whole city cheers... for the minivan
