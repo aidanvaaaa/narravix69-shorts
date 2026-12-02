@@ -25,10 +25,10 @@ export const WATER_Y = 0.02, DECK_Y = 0.55;
 
 /** per shot: [photo, column of the photo to put behind the action (0..1), tint] */
 export const SHOT_BD: Record<number, [string, number, string?]> = {
-  1: ["qwantani_moonrise", 0.5, "#34446e"], 2: ["church_meeting_room", 0.6, "#c8b090"], 3: ["spiaggia_di_mondello", 0.55], 4: ["combination_room", 0.7, "#b08a68"],
+  1: ["none", 0.5], 2: ["church_meeting_room", 0.6, "#c8b090"], 3: ["spiaggia_di_mondello", 0.55], 4: ["combination_room", 0.7, "#b08a68"],
   5: ["combination_room", 0.1, "#a8846a"], 6: ["combination_room", 0.45, "#8a6c54"], 7: ["blouberg_sunrise_1", 0.5], 8: ["church_meeting_room", 0.7, "#d0b898"],
   9: ["church_meeting_room", 0.65, "#d0b898"], 10: ["combination_room", 0.7, "#b08a68"], 11: ["combination_room", 0.45, "#8a6c54"], 12: ["combination_room", 0.45, "#8a6c54"],
-  13: ["combination_room", 0.45, "#8a6c54"], 14: ["combination_room", 0.45, "#8a6c54"], 15: ["qwantani_moonrise", 0.5, "#2c3a62"], 16: ["qwantani_moonrise", 0.3, "#34446e"],
+  13: ["combination_room", 0.45, "#8a6c54"], 14: ["combination_room", 0.45, "#8a6c54"], 15: ["none", 0.5], 16: ["none", 0.3],
   17: ["blouberg_sunrise_1", 0.42], 18: ["castle_zavelstein_cellar", 0.42, "#e8cca8"], 19: ["castle_zavelstein_cellar", 0.42, "#c8a888"], 20: ["castle_zavelstein_cellar", 0.85, "#e8cca8"],
   21: ["farm_road", 0.6], 22: ["spiaggia_di_mondello", 0.95], 23: ["roofless_ruins", 0.35], 24: ["combination_room", 0.1, "#b08a68"], 25: ["church_meeting_room", 0.7, "#d8c0a0"],
 };
@@ -53,9 +53,9 @@ const cam = (o: V3, pos: V3, look: V3, fov: number, roll = 0): Cam => ({ pos: O(
 
 const CAMS: Key[][] = [
   // 1 HOOK: on the water beside the submarine; the body slides off the deck and splashes right at the lens
-  push(0, cam(SEA, [0.9, 0.9, 1.9], [-0.1, 0.85, -1.2], 50, 0.03), cam(SEA, [0.75, 0.85, 1.6], [-0.1, 0.8, -1.2], 48, 0.04), KW.sea - 0.1, cam(SEA, [0.5, 0.55, 1.15], [0.0, 0.25, -0.2], 46, -0.03)),
+  push(0, cam(SEA, [0.25, 0.95, 1.4], [0.05, 1.0, -2.3], 52, 0.03), cam(SEA, [0.2, 0.9, 1.0], [0.05, 0.95, -2.3], 50, 0.04), KW.sea - 0.12, cam(SEA, [0.1, 0.5, 0.6], [0.0, 0.35, -1.4], 48, -0.03)),
   // 2 1943, the Allies are about to invade Sicily: the war map
-  glide(1, cam(WAR, [0.35, 1.45, 1.3], [0.1, 1.45, -2.4], 50), cam(WAR, [0.2, 1.5, 0.75], [0.25, 1.5, -2.4], 46, 0.02)),
+  glide(1, cam(WAR, [0.35, 1.45, 1.5], [0.2, 1.4, -2.4], 54), cam(WAR, [0.3, 1.5, 1.0], [0.3, 1.45, -2.4], 50, 0.02)),
   // 3 Sicily is the obvious target... and the Germans know it (sandbags, a gun, binoculars)
   push(2, cam(SICILY, [0.6, 1.1, 1.3], [0, 1.0, -1.8], 52, 0.02), cam(SICILY, [0.45, 1.1, 1.0], [0, 1.05, -1.8], 50, 0.03), KW.germans - 0.1, cam(SICILY, [0.15, 1.35, -0.4], [-0.25, 1.35, -1.75], 40, -0.03)),
   // 4 two British officers... a crazy plan (lamp-lit office)
@@ -63,7 +63,7 @@ const CAMS: Key[][] = [
   // 5 take a dead body, dress it as an officer
   glide(4, cam(OFFICE, [0.6, 1.5, 1.0], [0.0, 0.9, -1.3], 50, -0.02), cam(OFFICE, [0.45, 1.45, 0.6], [0.0, 0.85, -1.3], 46, -0.03)),
   // 6 macro: chain a briefcase to his wrist (side-on, low, the cuff snaps shut)
-  push(5, cam(DESK, [0.55, 0.98, 0.45], [0.0, 0.8, -0.2], 42, 0.03), cam(DESK, [0.42, 0.95, 0.33], [0.0, 0.8, -0.2], 40, 0.04), KW.wrist - 0.12, cam(DESK, [0.18, 0.9, 0.12], [-0.02, 0.82, -0.12], 36, 0.05)),
+  push(5, cam(DESK, [0.25, 1.15, 0.55], [-0.08, 0.82, -0.18], 44, 0.03), cam(DESK, [0.2, 1.08, 0.42], [-0.08, 0.82, -0.18], 42, 0.04), KW.wrist - 0.12, cam(DESK, [0.0, 0.98, 0.2], [-0.2, 0.8, -0.06], 38, 0.05)),
   // 7 wash up in Spain, under the nose of a German spy (behind a beached boat)
   push(6, cam(BEACH, [-0.6, 1.0, 1.4], [0.2, 0.9, -2.2], 52, 0.02), cam(BEACH, [-0.4, 0.95, 1.1], [0.2, 0.95, -2.2], 50, 0.02), KW.nose - 0.15, cam(BEACH, [0.05, 1.32, -0.75], [0.35, 1.35, -2.0], 38, -0.04)),
   // 8 the first time they pitch it... NO (the committee)
@@ -81,9 +81,9 @@ const CAMS: Key[][] = [
   // 14 a receipt for an engagement ring (box opens, ring sparkles)
   glide(13, cam(DESK, [0.0, 1.0, 0.42], [0.0, 0.8, -0.15], 40), cam(DESK, [0.0, 0.95, 0.28], [0.0, 0.82, -0.15], 34, 0.02)),
   // 15 in the dark, a submarine creeps up to the Spanish coast (low over the water)
-  glide(14, cam(SEA, [3.2, 0.55, 5.5], [-0.5, 0.6, -2.0], 50, 0.02), cam(SEA, [2.6, 0.5, 4.6], [-0.5, 0.65, -2.0], 48, 0.03)),
+  glide(14, cam(SEA, [3.4, 0.55, 8.5], [3.4, 1.6, -2.2], 62, 0.02), cam(SEA, [3.3, 0.5, 7.2], [3.4, 1.6, -2.2], 60, 0.03)),
   // 16 and slides him into the water (reverse angle on the deck)
-  glide(15, cam(SEA, [-1.4, 1.2, 1.5], [0.0, 0.7, -1.0], 50, -0.02), cam(SEA, [-1.1, 1.1, 1.2], [0.0, 0.6, -0.9], 48, -0.03)),
+  glide(15, cam(SEA, [-0.5, 1.15, 1.0], [0.1, 0.85, -2.2], 52, -0.02), cam(SEA, [-0.4, 1.05, 0.7], [0.1, 0.8, -2.0], 50, -0.03)),
   // 17 a fisherman finds him (dawn beach)
   glide(16, cam(BEACH, [0.8, 0.9, 1.3], [0.0, 0.75, -1.6], 50, 0.02), cam(BEACH, [0.6, 0.85, 1.0], [0.0, 0.75, -1.6], 46, 0.03)),
   // 18 the letters get secretly opened, copied, passed to the Germans
@@ -95,7 +95,7 @@ const CAMS: Key[][] = [
   // 21 a whole tank division from France all the way to Greece (roadside, tanks roar past)
   glide(20, cam(ROAD, [1.6, 0.6, 1.0], [-0.6, 0.9, -6], 52, 0.03), cam(ROAD, [1.4, 0.55, 0.6], [-0.8, 0.9, -4], 50, 0.05)),
   // 22 when the Allies storm Sicily (charging up the beach at us)
-  glide(21, cam(SICILY, [0.4, 0.75, 1.4], [0.0, 0.9, -4], 52, -0.03), cam(SICILY, [0.3, 0.7, 1.1], [0.0, 0.9, -4], 50, -0.05)),
+  glide(21, cam(SICILY, [30.3, 0.75, 1.4], [30.0, 0.95, -4], 54, -0.03), cam(SICILY, [30.25, 0.7, 1.1], [30.0, 0.95, -4], 52, -0.05)),
   // 23 Hitler is still waiting in Greece (bored soldiers in the ruins)
   glide(22, cam(GREECE, [0.5, 1.0, 1.4], [0.0, 0.85, -1.8], 52), cam(GREECE, [0.35, 0.95, 1.0], [0.0, 0.85, -1.8], 48, 0.02)),
   // 24 back in London, one message goes to Churchill (the telegram)

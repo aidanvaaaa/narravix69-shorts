@@ -74,7 +74,7 @@ export const camProp = (p: Pen) => { const g = p.g, [x, y] = handAt("r"); g.save
 export const envelopeProp = (p: Pen, hand: "l" | "r" = "l") => { const g = p.g, [x, y] = handAt(hand); g.save(); g.translate(x, y - 30); g.rotate(0.15);
   g.fillStyle = "#f2ecd8"; g.strokeStyle = INK; g.lineWidth = 5; g.fillRect(-60, -38, 120, 76); g.strokeRect(-60, -38, 120, 76); g.beginPath(); g.moveTo(-60, -38); g.lineTo(0, 6); g.lineTo(60, -38); g.stroke();
   g.fillStyle = "#b02a22"; g.beginPath(); g.arc(0, 6, 9, 0, 7); g.fill(); g.restore(); };
-export const telegramProp = (p: Pen) => { const g = p.g, [x, y] = handAt("r"); g.save(); g.translate(x - 30, y - 90); g.rotate(-0.08);
+export const telegramProp = (p: Pen) => { const g = p.g, [x, y] = handAt("r"); g.save(); g.translate(x - 20, y + 10); g.rotate(-0.08);
   g.fillStyle = "#f4e9c8"; g.strokeStyle = INK; g.lineWidth = 5; g.fillRect(-90, -70, 180, 130); g.strokeRect(-90, -70, 180, 130);
   g.fillStyle = INK; g.font = "900 15px Courier New, monospace"; g.textAlign = "center"; g.fillText("MOST SECRET", 0, -46); g.font = "900 19px Courier New, monospace";
   g.fillText("MINCEMEAT", 0, -10); g.fillText("SWALLOWED", 0, 14); g.fillText("WHOLE", 0, 38); g.restore(); };
