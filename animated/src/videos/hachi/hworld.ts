@@ -74,10 +74,10 @@ export class HWorld {
       for (const base of [P0, HALL[0]]) { const zz = base === P0 ? -5.7 : -6.0, pts: THREE.Vector3[] = [];
         for (let k = -2; k <= 2; k++) { const pl = pole(); pl.position.set(base + k * 6, 0, zz); R.add(pl); pts.push(new THREE.Vector3(base + k * 6, 6.42, zz)); }
         for (let k = 0; k < pts.length - 1; k++) { for (const dx of [-0.8, 0.8]) R.add(wire(pts[k].clone().setX(pts[k].x + dx), pts[k + 1].clone().setX(pts[k + 1].x + dx), 0.45)); }
-        const cn = canopy(9); cn.position.set(base, 0, -2.75); R.add(cn);
-        for (const [x, txt, col] of [[-1.5, "渋谷", "#c8341e"], [1.5, "東京", "#1e4a8a"]] as [number, string, string][]) { const pb = posterBoard(txt, col); pb.position.set(base + x, 1.6, -2.66); R.add(pb); } }
-      R.add(lanternString(new THREE.Vector3(P0 - 4.5, 2.95, -2.2), new THREE.Vector3(P0 + 4.5, 2.95, -2.2), 12, false, this.lanterns));
-      R.add(lanternString(new THREE.Vector3(HALL[0] - 4.5, 2.95, -2.2), new THREE.Vector3(HALL[0] + 4.5, 2.95, -2.2), 12, false, this.lanterns));
+        const cn = canopy(9); cn.position.set(base, 0, -1.75); R.add(cn);
+        for (const [x, txt, col] of [[-1.5, "渋谷", "#c8341e"], [1.5, "東京", "#1e4a8a"]] as [number, string, string][]) { const pb = posterBoard(txt, col); pb.position.set(base + x * 2.9, 1.6, -1.66); R.add(pb); } }
+      R.add(lanternString(new THREE.Vector3(P0 - 4.5, 3.05, -1.5), new THREE.Vector3(P0 + 4.5, 3.05, -1.5), 12, false, this.lanterns));
+      R.add(lanternString(new THREE.Vector3(HALL[0] - 4.5, 3.05, -1.5), new THREE.Vector3(HALL[0] + 4.5, 3.05, -1.5), 12, false, this.lanterns));
       // the 1925 street: shops on both sides, lanterns across, poles, a rickshaw
       row(S0 - 2.6, -0.4, 7, Math.PI / 2, false, 1, 2.6); row(S0 + 2.6, -1.6, 7, -Math.PI / 2, false, 4, 2.6);
       for (let k = 0; k < 5; k++) R.add(lanternString(new THREE.Vector3(S0 - 2.2, 4.0, -1.5 - k * 3), new THREE.Vector3(S0 + 2.2, 4.0, -1.5 - k * 3), 9, false, this.lanterns));
