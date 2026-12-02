@@ -87,7 +87,7 @@ const CAMS: Key[][] = [
   // 20 a traffic cone, forty pounds of emergency snacks (on the mixer)
   glide(19, cam(CITY, [1.0, 3.4, -2.2], [3.2, 4.4, -8.5], 54, -0.03), cam(CITY, [1.2, 3.5, -2.8], [3.2, 4.6, -8.5], 50, -0.04)),
   // 21 and a fire extinguisher (close on the hand)
-  glide(20, cam(CITY, [1.0, 2.2, -3.0], [-1.4, 1.9, -3.8], 48, 0.03), cam(CITY, [0.7, 2.15, -3.2], [-1.4, 1.9, -3.8], 44, 0.04)),
+  glide(20, cam(CITY, [2.6, 2.5, -1.6], [-1.4, 2.0, -3.6], 46, 0.03), cam(CITY, [2.3, 2.45, -1.9], [-1.4, 2.0, -3.6], 43, 0.04)),
   // 22 the foam clogs his drum... the concrete sets... he freezes solid
   glide2(21, cam(CITY, [0.0, 2.6, -2.0], [3.0, 3.6, -9], 56, 0.02), cam(CITY, [0.3, 2.6, -2.6], [3.0, 3.6, -9], 54, 0.03), KW.freezes - 0.15, cam(CITY, [1.6, 2.4, -2.8], [3.2, 3.4, -8.5], 58, -0.03), cam(CITY, [1.7, 2.3, -3.3], [3.2, 3.4, -8.5], 54, -0.05)),
   // 23 the whole city cheers... for the minivan
