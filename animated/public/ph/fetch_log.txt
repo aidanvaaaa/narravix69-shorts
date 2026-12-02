@@ -352,3 +352,13 @@ backdrop jpg potsdamer_platz 4207224
 backdrop hdr potsdamer_platz
 backdrop jpg urban_street_04 6060648
 backdrop hdr urban_street_04
+backdrop jpg alte_veste_station 28793022
+backdrop hdr alte_veste_station
+backdrop jpg hamburg_hbf 5997200
+backdrop hdr hamburg_hbf
+backdrop jpg cobblestone_street_night 51322376
+backdrop hdr cobblestone_street_night
+backdrop jpg cambridge 4575564
+backdrop hdr cambridge
+backdrop jpg cobblestone_parish_road 29714623
+backdrop hdr cobblestone_parish_road
