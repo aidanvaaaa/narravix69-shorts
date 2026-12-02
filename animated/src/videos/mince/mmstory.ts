@@ -63,7 +63,7 @@ const CAMS: Key[][] = [
   // 5 take a dead body, dress it as an officer
   glide(4, cam(OFFICE, [0.6, 1.5, 1.0], [0.0, 0.9, -1.3], 50, -0.02), cam(OFFICE, [0.45, 1.45, 0.6], [0.0, 0.85, -1.3], 46, -0.03)),
   // 6 macro: chain a briefcase to his wrist (side-on, low, the cuff snaps shut)
-  push(5, cam(DESK, [0.15, 1.12, 0.6], [0.05, 0.84, -0.2], 44, 0.03), cam(DESK, [0.12, 1.06, 0.48], [0.05, 0.84, -0.2], 42, 0.04), KW.wrist - 0.12, cam(DESK, [0.05, 0.95, 0.25], [-0.06, 0.8, -0.02], 36, 0.05)),
+  push(5, cam(DESK, [0.15, 1.12, 0.6], [0.05, 0.84, -0.2], 44, 0.03), cam(DESK, [0.12, 1.06, 0.48], [0.05, 0.84, -0.2], 42, 0.04), KW.wrist - 0.12, cam(DESK, [0.08, 1.02, 0.4], [-0.05, 0.81, -0.05], 40, 0.05)),
   // 7 wash up in Spain, under the nose of a German spy (behind a beached boat)
   push(6, cam(BEACH, [-0.6, 1.0, 1.4], [0.2, 0.9, -2.2], 52, 0.02), cam(BEACH, [-0.4, 0.95, 1.1], [0.2, 0.95, -2.2], 50, 0.02), KW.nose - 0.15, cam(BEACH, [0.05, 1.32, -0.75], [0.35, 1.35, -2.0], 38, -0.04)),
   // 8 the first time they pitch it... NO (the committee)
@@ -71,7 +71,7 @@ const CAMS: Key[][] = [
   // 9 "A dead man fooling Hitler? Ridiculous." the admiral laughing (close)
   glide(8, cam(WAR, [0.2, 1.3, 0.35], [0.0, 1.32, -1.5], 42, -0.03), cam(WAR, [0.12, 1.32, 0.05], [0.0, 1.35, -1.5], 38, -0.05)),
   // 10 they don't give up... a whole fake life (papers everywhere)
-  glide(9, cam(OFFICE, [-0.4, 1.3, 1.1], [0.0, 1.05, -1.6], 52, 0.02), cam(OFFICE, [-0.25, 1.25, 0.6], [0.0, 1.05, -1.6], 48, 0.03)),
+  glide(9, cam(OFFICE, [0.05, 1.3, 1.2], [0.05, 1.1, -1.6], 54, 0.02), cam(OFFICE, [0.05, 1.28, 0.8], [0.05, 1.12, -1.6], 50, 0.03)),
   // 11 macro: the name, Major William Martin (identity card)
   glide(10, cam(DESK, [0.12, 1.25, 0.35], [0.0, 0.76, -0.2], 42), cam(DESK, [0.08, 1.12, 0.2], [0.0, 0.76, -0.2], 38, 0.02)),
   // 12 love letters from his fiancée
@@ -99,7 +99,7 @@ const CAMS: Key[][] = [
   // 23 Hitler is still waiting in Greece (bored soldiers in the ruins)
   glide(22, cam(GREECE, [0.5, 1.0, 1.4], [0.0, 0.85, -1.8], 52), cam(GREECE, [0.35, 0.95, 1.0], [0.0, 0.85, -1.8], 48, 0.02)),
   // 24 back in London, one message goes to Churchill (the telegram)
-  glide(23, cam(OFFICE, [0.45, 1.2, 0.9], [0.0, 1.0, -1.5], 48, 0.02), cam(OFFICE, [0.3, 1.15, 0.5], [0.0, 1.0, -1.5], 44, 0.03)),
+  glide(23, cam(OFFICE, [0.1, 1.3, 1.2], [0.03, 1.15, -1.6], 52, 0.02), cam(OFFICE, [0.08, 1.28, 0.85], [0.03, 1.15, -1.6], 48, 0.03)),
   // 25 "Mincemeat swallowed whole." the admiral's jaw drops; the two officers cheer
   push(24, cam(WAR, [0.4, 1.3, 1.2], [0.0, 1.15, -1.6], 50), cam(WAR, [0.3, 1.3, 0.9], [0.0, 1.15, -1.6], 48, 0.02), KW.whole - 0.1, cam(WAR, [0.1, 1.33, -0.1], [0.0, 1.33, -1.5], 36, -0.03)),
 ];

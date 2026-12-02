@@ -366,7 +366,7 @@ export class MWorld {
       person("g1", GENERAL, W - 0.5, -2.3, lol ? "laugh" : "grin", { seed: 31, pose: BELLY, headTilt: Math.sin(t * 19) * 6 });
       person("g2", SAILOR(2), W + 0.5, -2.35, lol ? "laugh" : "grin", { seed: 34, mirror: true, pose: HIPS, over: BRIT, overKey: "b", headTilt: Math.sin(t * 17 + 1) * 6 });
     } else if (id === 10) { // they don't give up: building a whole fake life
-      person("mon", MONTAGU, O - 0.3, -1.8, mouth() ? "grin" : "stern", { seed: 51, mode: "sit", y: 0.02, over: over(BRIT, pen), overKey: "pen", pose: { r: [0.6 + Math.abs(Math.sin(t * 14)) * 0.15, 0.35] }, headTilt: Math.sin(t * 6) * 4 });
+      person("mon", MONTAGU, O - 0.3, -1.8, mouth() ? "grin" : "stern", { seed: 51, over: over(BRIT, pen), overKey: "pen", pose: { r: [0.6 + Math.abs(Math.sin(t * 14)) * 0.15, 0.35] }, headTilt: Math.sin(t * 6) * 4 });
       person("cho", CHOLM, O + 0.42, -1.95, "grin", { seed: 52, over: (p) => folder(p, "r"), overKey: "fr", pose: { r: [0.9, 0.4], l: [1.3, -0.2] } });
       paperFly([O, 1.1, -1.4], T0 + 0.2, 9);
     } else if (id === 17) { // a fisherman finds him on the beach at dawn
@@ -396,8 +396,8 @@ export class MWorld {
       person("g3", GERMAN(1), GR + 0.02, -2.5, "neutral", { seed: 113, over: over(GER, binoculars), overKey: "eb", pose: { l: [0.4, -0.55, true], r: [0.4, -0.55, true] } });
       for (let k = 0; k < 3; k++) { const u = ((t - T0) * 0.8 + k * 0.33) % 1; fxc.push({ key: "zzz", cw: 128, ch: 128, draw: ZZZ, at: [GR + 0.6 + u * 0.25, 1.7 + u * 0.5, -1.75], w: 0.1 + u * 0.08, h: 0.1 + u * 0.08 }); }
     } else if (id === 24) { // the telegram goes out
-      person("mon", MONTAGU, O - 0.35, -1.8, mouth() ? "grin" : "smile", { seed: 51, mode: "sit", y: 0.02, over: BRIT, overKey: "b", pose: { l: [0.75 + Math.abs(Math.sin(t * 16)) * 0.1, 0.25] } });
-      person("cho", CHOLM, O + 0.42, -1.95, "grin", { seed: 52, over: telegramProp, overKey: "tg", pose: { r: [1.3, -0.3] }, hop: hop(KW.churchill, 0.06) });
+      person("mon", MONTAGU, O - 0.32, -1.8, mouth() ? "grin" : "smile", { seed: 51, over: BRIT, overKey: "b", pose: { l: [0.75 + Math.abs(Math.sin(t * 16)) * 0.1, 0.25] } });
+      person("cho", CHOLM, O + 0.36, -1.95, "grin", { seed: 52, over: telegramProp, overKey: "tg", pose: { r: [1.3, -0.3] }, hop: hop(KW.churchill, 0.06) });
       sparkle([O + 0.4, 1.35, -1.85], 0.25, KW.churchill);
     } else if (id === 25) { // payoff: the admiral who laughed reads it... jaw drop; the two officers cheer
       const read = t > KW.mincemeat - 0.05, drop = t > KW.whole - 0.15;
