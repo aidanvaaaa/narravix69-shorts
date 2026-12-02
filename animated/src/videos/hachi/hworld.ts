@@ -13,6 +13,7 @@ import { NOINK } from "../bridge/ink";
 import { drawSparkle, drawHeart } from "../lamp/ltoon";
 import { Assets } from "../germs/gassets";
 import { FPS, KW, V3, shotAt, camAt, shakeAt, MOUTH, QUOTES, SHOT_BD, BD_CFG, Mood, PLAT, HALL, STREET, CLASS, HOME, NIGHT, SNOWP, CAMPUS, DESK, TRAIN_Z, clamp01, lerp, smooth } from "./hstory";
+import { shop, pole, wire, lanternString, rickshaw, torii, toro, canopy, posterBoard, trainCar } from "./hjapan";
 import { drawAkita, AKITA, AKITA_OLD, BRONZE, Coat, Weather, UENO, UENO_BRONZE, WORKER, STUDENT, COMMUTER, glasses, book, broom, chalk, paper, tear, newsTex, signTex, plaqueTex } from "./hparts";
 
 const L = LIGHTS.day;
@@ -43,7 +44,7 @@ export class HWorld {
   private pool = new Pool(); private actors: Actor[] = []; private fxs: Fx[] = [];
   private sun: THREE.DirectionalLight; private hemi: THREE.HemisphereLight; private lamp: THREE.PointLight;
   private bds: Record<string, THREE.Mesh> = {}; private catcher: THREE.Mesh;
-  private train: THREE.Group; private doors: THREE.Mesh[][] = [];
+  private train!: THREE.Group; private doors: THREE.Mesh[][] = []; private lanterns: THREE.Mesh[] = []; private snow2!: THREE.Points; private snow2Base!: Float32Array;
   private snow: THREE.Points; private rain: THREE.LineSegments; private snowBase: Float32Array; private rainBase: Float32Array;
   private props: Record<string, THREE.Object3D> = {};
   private v = new THREE.Vector3();
@@ -59,23 +60,40 @@ export class HWorld {
     this.catcher = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.ShadowMaterial({ color: "#2a1d3a", opacity: 0.42, depthWrite: false }));
     this.catcher.rotation.x = -Math.PI / 2; this.catcher.receiveShadow = true; this.catcher.renderOrder = 1; R.add(this.catcher);
     const add = (o: THREE.Object3D) => { o.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); R.add(o); return o; };
-    // ---- a 1920s electric train: three dark-maroon cars, cream window band, sliding doors, warm lit windows ----
+    // ---- a detailed 1920s electric train (three hollow cars with lit interiors) ----
     { const tr = new THREE.Group(); this.train = tr; R.add(tr);
-      const body = lam("hw_trainB", () => ({ color: "#5a2420" })), band = lam("hw_trainC", () => ({ color: "#e6d6b0" })), roof = lam("hw_trainR", () => ({ color: "#3a3a3e" })), under = lam("hw_trainU", () => ({ color: "#1e1e22" }));
-      const win = new THREE.MeshBasicMaterial({ color: "#ffd890" }), doorM = lam("hw_trainD", () => ({ color: "#4a1c18" }));
-      for (let c = 0; c < 3; c++) { const car = new THREE.Group(); car.position.x = c * 10.6; tr.add(car);
-        car.add(new THREE.Mesh(boxGeo(V(-5, 0.35, -1.35), V(5, 1.3, 1.35)), body)); car.add(new THREE.Mesh(boxGeo(V(-5, 1.3, -1.36), V(5, 2.25, 1.36)), band)); car.add(new THREE.Mesh(boxGeo(V(-5, 2.25, -1.35), V(5, 2.6, 1.35)), body));
-        const rf = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 10.1, 24, 1, false, -Math.PI / 2 + 0.6, Math.PI - 1.2), roof); rf.rotation.z = Math.PI / 2; rf.position.y = 1.85; rf.scale.set(1, 1, 0.5); car.add(rf);
-        car.add(new THREE.Mesh(boxGeo(V(-4.6, 0, -1.1), V(4.6, 0.38, 1.1)), under));
-        for (const wx of [-4.2, -3.2, -2.2, 2.2, 3.2, 4.2]) car.add(new THREE.Mesh(boxGeo(V(wx - 0.36, 1.45, 1.355), V(wx + 0.36, 2.1, 1.37)), win));
-        const ds: THREE.Mesh[] = []; for (const sx of [-1, 1]) { const d = new THREE.Mesh(boxGeo(V(-0.5, 0.4, 1.36), V(0.5, 2.3, 1.42)), doorM); d.position.x = sx * 0.5; d.add(new THREE.Mesh(boxGeo(V(-0.3, 1.5, 1.42), V(0.3, 2.05, 1.43)), win)); car.add(d); ds.push(d); }
-        car.add(new THREE.Mesh(boxGeo(V(-1.05, 0.35, 1.355), V(1.05, 0.4, 1.38)), under)); this.doors.push(ds); }
-      tr.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) m.castShadow = true; }); }
+      for (let c = 0; c < 3; c++) { const car = trainCar(c === 0); car.g.position.x = c * 10.6; tr.add(car.g); this.doors.push(car.doors);
+        if (c < 2) { const cp = new THREE.Mesh(boxGeo(V(5.0, 0.6, -0.5), V(5.6, 2.3, 0.5)), lam("hw_bellows", () => ({ color: "#1c1c1c" }))); car.g.add(cp); } } }
+    // ---- Tokyo, 1925: shopfronts, poles + wires, lantern strings, the platform canopy, a rickshaw, a torii ----
+    { const row = (x0: number, z: number, n: number, ry: number, night: boolean, seed: number, step = 2.7) => { const out: THREE.Group[] = [];
+        for (let k = 0; k < n; k++) { const sg = shop(seed + k, 2.4, night, this.lanterns); const d = k * step;
+          if (ry === 0) sg.position.set(x0 + d, 0, z); else sg.position.set(x0, 0, z - d); sg.rotation.y = ry; R.add(sg); out.push(sg); } return out; };
+      const P0 = PLAT[0], S0 = STREET[0], N0 = NIGHT[0];
+      // the platform: shops across the tracks, poles with wires, lantern strings, canopy over Hachiko's spot
+      row(P0 - 10.8, -7.0, 9, 0, false, 0); row(HALL[0] - 10.8, -7.4, 9, 0, false, 3);
+      for (const base of [P0, HALL[0]]) { const zz = base === P0 ? -5.7 : -6.0, pts: THREE.Vector3[] = [];
+        for (let k = -2; k <= 2; k++) { const pl = pole(); pl.position.set(base + k * 6, 0, zz); R.add(pl); pts.push(new THREE.Vector3(base + k * 6, 6.42, zz)); }
+        for (let k = 0; k < pts.length - 1; k++) { for (const dx of [-0.8, 0.8]) R.add(wire(pts[k].clone().setX(pts[k].x + dx), pts[k + 1].clone().setX(pts[k + 1].x + dx), 0.45)); }
+        const cn = canopy(9); cn.position.set(base, 0, -2.75); R.add(cn);
+        for (const [x, txt, col] of [[-1.5, "渋谷", "#c8341e"], [1.5, "東京", "#1e4a8a"]] as [number, string, string][]) { const pb = posterBoard(txt, col); pb.position.set(base + x, 1.6, -2.66); R.add(pb); } }
+      R.add(lanternString(new THREE.Vector3(P0 - 4.5, 2.95, -2.2), new THREE.Vector3(P0 + 4.5, 2.95, -2.2), 12, false, this.lanterns));
+      R.add(lanternString(new THREE.Vector3(HALL[0] - 4.5, 2.95, -2.2), new THREE.Vector3(HALL[0] + 4.5, 2.95, -2.2), 12, false, this.lanterns));
+      // the 1925 street: shops on both sides, lanterns across, poles, a rickshaw
+      row(S0 - 2.6, -0.4, 7, Math.PI / 2, false, 1, 2.6); row(S0 + 2.6, -1.6, 7, -Math.PI / 2, false, 4, 2.6);
+      for (let k = 0; k < 5; k++) R.add(lanternString(new THREE.Vector3(S0 - 2.2, 4.0, -1.5 - k * 3), new THREE.Vector3(S0 + 2.2, 4.0, -1.5 - k * 3), 9, false, this.lanterns));
+      for (let k = 0; k < 3; k++) { const pl = pole(); pl.position.set(S0 + 2.0, 0, -3 - k * 5); pl.rotation.y = Math.PI / 2; R.add(pl); }
+      const rk = rickshaw(); rk.position.set(S0 + 0.95, 0, -5.2); rk.rotation.y = 2.3; R.add(rk);
+      // the night street where he lies down: shops with glowing lanterns
+      row(N0 - 2.0, -0.2, 3, Math.PI / 2, true, 2, 2.6); row(N0 - 2.6, -5.2, 3, 0, true, 5);
+      R.add(lanternString(new THREE.Vector3(N0 - 1.9, 3.6, -1.0), new THREE.Vector3(N0 + 2.5, 3.4, -3.4), 10, true, this.lanterns));
+      // the snowy shrine: a torii and stone lanterns
+      const tg = torii(); tg.position.set(SNOWP[0] - 0.5, 0, -6.5); R.add(tg);
+      for (const [x, z] of [[1.2, -2.6], [-1.3, -3.4]]) { const tl = toro(false); tl.position.set(SNOWP[0] + x, 0, z); R.add(tl); } }
     // ---- the Shibuya sign + a bench + a street lamp on the platform / in the hall ----
     { const sign = (x: number, z: number, ry: number) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; const post = lam("hw_post", () => ({ color: "#3a3a40" }));
         g.add(new THREE.Mesh(boxGeo(V(-1.05, 0, -0.04), V(-0.97, 2.1, 0.04)), post)); g.add(new THREE.Mesh(boxGeo(V(0.97, 0, -0.04), V(1.05, 2.1, 0.04)), post));
         const s2 = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.52), lam("hw_signM", () => ({ map: signTex() }))); s2.position.y = 2.05; s2.position.z = 0.05; g.add(s2); return add(g); };
-      sign(PLAT[0] - 1.9, -2.5, 0.35); sign(HALL[0] - 1.7, -2.4, 0.3);
+      sign(PLAT[0] - 3.1, -2.45, 0.3); sign(HALL[0] - 3.1, -2.45, 0.3);
       const bench = (x: number, z: number, ry: number) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; const w = lam("hw_bench", () => ({ color: "#8a5a36" })), ir = lam("hw_iron", () => ({ color: "#2a2a2e" }));
         g.add(new THREE.Mesh(boxGeo(V(-0.9, 0.42, -0.22), V(0.9, 0.47, 0.22)), w)); g.add(new THREE.Mesh(boxGeo(V(-0.9, 0.55, -0.25), V(0.9, 0.85, -0.2)), w));
         for (const sx of [-0.8, 0.8]) g.add(new THREE.Mesh(boxGeo(V(sx - 0.04, 0, -0.22), V(sx + 0.04, 0.85, 0.2)), ir)); return add(g); };
@@ -83,7 +101,7 @@ export class HWorld {
       const lampPost = (x: number, z: number) => { const g = new THREE.Group(); g.position.set(x, 0, z); const ir = lam("hw_iron", () => ({ color: "#2a2a2e" }));
         g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 3.2, 10), ir)).position.y = 1.6; const lan = new THREE.Mesh(boxGeo(V(-0.18, 3.1, -0.18), V(0.18, 3.55, 0.18)), new THREE.MeshBasicMaterial({ color: "#ffd890" })); g.add(lan);
         g.add(new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.22, 4), ir)).position.y = 3.66; return add(g); };
-      this.props.lampP = lampPost(PLAT[0] - 0.9, -2.9); this.props.lampN = lampPost(NIGHT[0] + 0.7, -2.0); this.props.lampS = lampPost(SNOWP[0] - 1.0, -2.6); }
+      this.props.lampN = lampPost(NIGHT[0] + 0.7, -2.0); this.props.lampS = lampPost(SNOWP[0] - 1.0, -2.6); }
     // ---- lecture room: blackboard, lectern ----
     { const bb = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.3), lam("hw_bb", () => ({ map: ctex("hw_bbt", 1024, 448, (g) => { g.fillStyle = "#24382c"; g.fillRect(0, 0, 1024, 448); g.strokeStyle = "#7a5636"; g.lineWidth = 30; g.strokeRect(0, 0, 1024, 448);
         g.strokeStyle = "rgba(240,240,230,0.85)"; g.lineWidth = 5; g.font = "48px Georgia, serif"; g.fillStyle = "rgba(240,240,230,0.85)"; g.fillText("Agricultural Engineering", 60, 100); g.fillText("Soil + Water = ?", 60, 190);
@@ -104,7 +122,10 @@ export class HWorld {
     { const N = 5000, pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) { pos[i * 3] = (hh(i) - 0.5) * 14; pos[i * 3 + 1] = hh(i, 1) * 7; pos[i * 3 + 2] = (hh(i, 2) - 0.5) * 14; }
       this.snowBase = pos.slice(); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       const st = ctex("hw_flake", 64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,0.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
-      this.snow = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.07, map: st, transparent: true, depthWrite: false, color: "#ffffff" })); this.snow.layers.set(NOINK); this.snow.frustumCulled = false; R.add(this.snow);
+      this.snow = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.05, map: st, transparent: true, depthWrite: false, color: "#ffffff" })); this.snow.layers.set(NOINK); this.snow.frustumCulled = false; R.add(this.snow);
+      const N2 = 900, p2 = new Float32Array(N2 * 3); for (let i = 0; i < N2; i++) { p2[i * 3] = (hh(i, 11) - 0.5) * 9; p2[i * 3 + 1] = hh(i, 12) * 6; p2[i * 3 + 2] = (hh(i, 13) - 0.5) * 9; }
+      this.snow2Base = p2.slice(); const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.BufferAttribute(p2, 3));
+      this.snow2 = new THREE.Points(g2, new THREE.PointsMaterial({ size: 0.16, map: st, transparent: true, opacity: 0.85, depthWrite: false, color: "#ffffff" })); this.snow2.layers.set(NOINK); this.snow2.frustumCulled = false; R.add(this.snow2);
       const M = 4000, rp = new Float32Array(M * 6); for (let i = 0; i < M; i++) { const x = (hh(i, 5) - 0.5) * 12, y = hh(i, 6) * 7, z = (hh(i, 7) - 0.5) * 12; rp.set([x, y, z, x - 0.02, y - 0.38, z], i * 6); }
       this.rainBase = rp.slice(); const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(rp, 3));
       this.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: "#b8c8e0", transparent: true, opacity: 0.55, depthWrite: false })); this.rain.layers.set(NOINK); this.rain.frustumCulled = false; R.add(this.rain); }
@@ -197,10 +218,17 @@ export class HWorld {
 
     // weather systems
     const snowOn = id === 13 || id === 24 || (id === 19 && t > KW.nine - 0.3), rainOn = id === 14;
-    this.snow.visible = snowOn; this.rain.visible = rainOn;
+    this.snow.visible = snowOn; this.snow2.visible = snowOn; this.rain.visible = rainOn;
     if (snowOn) { const pa = this.snow.geometry.attributes.position as THREE.BufferAttribute, a = pa.array as Float32Array, B = this.snowBase, cx = focus.x, cz = focus.z, sp = id === 24 ? 0.25 : 0.7;
       for (let i = 0; i < a.length; i += 3) { a[i] = cx + B[i] + Math.sin(t * 0.8 + i) * 0.15; a[i + 1] = ((B[i + 1] - t * sp) % 7 + 7) % 7; a[i + 2] = cz + B[i + 2]; } pa.needsUpdate = true;
-      (this.snow.material as THREE.PointsMaterial).size = id === 24 ? 0.05 : 0.075; }
+      (this.snow.material as THREE.PointsMaterial).size = id === 24 ? 0.04 : 0.055;
+      const p2 = this.snow2.geometry.attributes.position as THREE.BufferAttribute, a2 = p2.array as Float32Array, B2 = this.snow2Base;
+      for (let i = 0; i < a2.length; i += 3) { a2[i] = cx + B2[i] + Math.sin(t * 0.6 + i * 0.37) * 0.35; a2[i + 1] = ((B2[i + 1] - t * sp * 0.6) % 6 + 6) % 6; a2[i + 2] = cz + B2[i + 2] + Math.cos(t * 0.5 + i) * 0.2; } p2.needsUpdate = true;
+      (this.snow2.material as THREE.PointsMaterial).size = id === 24 ? 0.1 : 0.16;
+      // a few big soft flakes drifting right past the lens
+      for (let k = 0; k < 7; k++) { const u = ((t * 0.18 + hh(k, 40)) % 1); const fwd = this.v.set(0, 0, -1).applyQuaternion(cam.quaternion), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+        const d = 0.55 + hh(k, 41) * 0.5, p = cam.position.clone().addScaledVector(fwd, d).addScaledVector(rt, (hh(k, 42) - 0.5) * d * 0.8 + Math.sin(t + k) * 0.03); p.y += (0.5 - u) * d * 1.2;
+        fxc.push({ key: "bokeh", cw: 128, ch: 128, draw: FLASH, at: [p.x, p.y, p.z], w: 0.05 + hh(k, 43) * 0.04, h: 0.05 + hh(k, 43) * 0.04, soft: true }); } }
     if (rainOn) { const pa = this.rain.geometry.attributes.position as THREE.BufferAttribute, a = pa.array as Float32Array, B = this.rainBase, cx = focus.x, cz = focus.z;
       for (let i = 0; i < a.length; i += 6) { const y = ((B[i + 1] - t * 9) % 7 + 7) % 7; a[i] = cx + B[i]; a[i + 1] = y; a[i + 2] = cz + B[i + 2]; a[i + 3] = cx + B[i + 3]; a[i + 4] = y - 0.38; a[i + 5] = cz + B[i + 5]; } pa.needsUpdate = true; }
     // the train
@@ -213,10 +241,13 @@ export class HWorld {
     if (id === 11) trainAt(lerp(-0.5, -18, smooth((t - T0 - 0.9) / 1.6) ** 1.6), HALL[0], 1 - clamp01((t - T0 - 0.2) / 0.5));
     if (id === 21) trainAt(-0.5, HALL[0], 1);
     this.doors.forEach((ds) => { ds[0].position.x = -0.5 - doorK * 0.95; ds[1].position.x = 0.5 + doorK * 0.95; });
+    const insideSeated = () => { if (!tr.visible) return; for (let c = 0; c < 3; c++) for (const [sx, k] of [[-3.2, 0], [2.6, 1]] as [number, number][]) { const x = tr.position.x + c * 10.6 + sx;
+        if (Math.abs(x - cam.position.x) > 9) continue; person("ps" + c + k, COMMUTER(c * 2 + k + 4), x, TRAIN_Z - 0.82, "neutral", { seed: 400 + c * 2 + k, mode: "sit", y: 0.42, scale: 0.95 }); } };
     this.props.ped1.visible = id === 23; this.props.ped2.visible = id === 25 || id === 26;
 
     // ================= the shots =================
     const P = PLAT[0], H = HALL[0];
+    insideSeated();
     if (id === 1) { // HOOK: alone at sunset, the train leaving empty
       dog("hachi", P - 0.1, -1.7, { pose: "sit", mood: "sad", faceLeft: true, look: 0.15, wag: Math.sin(t * 1.5) * 0.05 });
       petals(P, -1.2, "#e8a070", 6, 0);
@@ -229,11 +260,11 @@ export class HWorld {
     } else if (id === 4) { // waiting at Shibuya Station... Professor Ueno on the train, reading
       dog("hachi", H - 0.2, -1.8, { pose: "sit", mood: "happy", wag: Math.sin(t * 7) * 0.25, look: 0.1 });
       walkers(H, -2.6, 3, -1, 0.7, T0, 3);
-      if (t > KW.professor - 0.2) person("ueno", UENO, H + 3.2, -2.3, "smile", { seed: 1, over: (p) => { glasses(p); book(p); }, overKey: "gb", pose: { r: [0.9, 0.5] }, headTilt: -6 });
+      if (t > KW.professor - 0.2) person("ueno", UENO, H + 3.2, TRAIN_Z + 0.35, "smile", { seed: 1, y: 0.4, over: (p) => { glasses(p); book(p); }, overKey: "gb", pose: { r: [0.9, 0.5] }, headTilt: -6 });
     } else if (id === 5) { // steps off the train... kneels down to hug him
       const out = smooth((t - (KW.steps - 0.2)) / 0.9), kneel = t > KW.kneels - 0.1;
-      const ux = lerp(H + 0.9, H + 0.32, out), uz = lerp(-2.35, -2.1, out);
-      person("ueno", UENO, ux, uz, kneel ? "grin" : "smile", { seed: 1, over: kneel || out <= 0 || out >= 1 ? glasses : undefined, overKey: "g", mode: !kneel && out < 1 && out > 0 ? "march" : "stand", side: !kneel && out > 0 && out < 1, mirror: true, phase: (t * 1.3) % 1, pose: kneel ? { l: [0.9, 0.15], r: [0.9, 0.15] } : undefined, lean: kneel ? 0.12 : 0, headTilt: kneel ? -12 : undefined });
+      const ux = lerp(H + 0.9, H + 0.32, out), uz = lerp(TRAIN_Z + 0.35, -2.1, out), uy = uz < TRAIN_Z + 1.42 ? 0.4 : 0;
+      person("ueno", UENO, ux, uz, kneel ? "grin" : "smile", { seed: 1, y: uy, over: kneel || out <= 0 || out >= 1 ? glasses : undefined, overKey: "g", mode: !kneel && out < 1 && out > 0 ? "march" : "stand", side: !kneel && out > 0 && out < 1, mirror: true, phase: (t * 1.3) % 1, pose: kneel ? { l: [0.9, 0.15], r: [0.9, 0.15] } : undefined, lean: kneel ? 0.12 : 0, headTilt: kneel ? -12 : undefined });
       const jump = t > KW.kneels + 0.1;
       dog("hachi", H - 0.15, -1.95, { pose: jump ? "jump" : "stand", mood: "happy", wag: Math.sin(t * 12) * 0.35, look: jump ? 0.25 : 0.05 });
       if (t > KW.hug - 0.2) { heart([H + 0.1, 1.2, -1.9], KW.hug - 0.2, 0.22); heart([H - 0.15, 1.1, -1.9], KW.hug + 0.5, 0.16); }
@@ -249,7 +280,8 @@ export class HWorld {
     } else if (id === 10) { // the train arrives, everyone gets off
       dog("hachi", H - 0.6, -1.7, { pose: "sit", mood: "happy", wag: Math.sin(t * 9) * 0.3, look: 0.15 });
       const t0 = T0 + 1.5; for (let k = 0; k < 6; k++) { const u = (t - t0 - k * 0.22) / 1.6; if (u < 0 || u > 1) continue;
-        person("off" + k, COMMUTER(k + 2), lerp(H - 0.5 + (k % 3) * 0.3, H + 2.6 + k * 0.2, u), lerp(TRAIN_Z + 1.2, -1.2 - (k % 2) * 0.5, u), "neutral", { seed: 40 + k, side: true, mode: "march", phase: (t * 1.5 + k * 0.3) % 1 }); }
+        const oz = lerp(TRAIN_Z + 0.3, -1.2 - (k % 2) * 0.5, u), ox = u < 0.3 ? H - 0.5 + (k % 3) * 0.3 : lerp(H - 0.5 + (k % 3) * 0.3, H + 2.6 + k * 0.2, (u - 0.3) / 0.7);
+        person("off" + k, COMMUTER(k + 2), ox, oz, "neutral", { seed: 40 + k, side: u >= 0.3, mode: "march", phase: (t * 1.5 + k * 0.3) % 1, y: oz < TRAIN_Z + 1.42 ? 0.4 : 0 }); }
     } else if (id === 11) { // everyone... except him
       dog("hachi", H - 0.1, -1.7, { pose: "sit", mood: "sad", wag: 0, look: 0.2 });
     } else if (id === 12) { // the next day, and the next
