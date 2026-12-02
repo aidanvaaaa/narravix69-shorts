@@ -119,12 +119,14 @@ export class HWorld {
     cam.position.set(c.pos[0] + sh, c.pos[1] + sh * 0.6, c.pos[2]); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll ?? 0);
     cam.fov = c.fov; cam.near = 0.03; cam.far = 300; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const focus = V(...c.look);
-    const [bn, u0, tint, mood] = SHOT_BD[id];
+    const [bn0, u00, tint0, mood] = SHOT_BD[id];
+    const street22 = id === 22 && t >= KW.japan - 0.3;
+    const bn = street22 ? "cobblestone_parish_road" : bn0, u0 = street22 ? 0.65 : u00, tint = street22 ? "#e8c89a" : tint0;
     // lightning in the rain shot
     const bolt = id === 14 ? Math.max(0, 1 - Math.abs(t - (T0 + 0.18)) * 9) + Math.max(0, 1 - Math.abs(t - (T0 + 0.5)) * 12) * 0.7 : 0;
     // time-lapse light cycling in shot 19
     const tl = id === 19 ? (Math.sin((t - T0) * 9) * 0.5 + 0.5) : 0;
-    { const c0 = camAt(Math.round((s.a + s.b) / 2)), ang = Math.atan2(c0.look[2] - c0.pos[2], c0.look[0] - c0.pos[0]);
+    { const c0 = street22 ? camAt(Math.round((KW.japan + 0.5) * FPS)) : id === 22 ? camAt(s.a + 3) : camAt(Math.round((s.a + s.b) / 2)), ang = Math.atan2(c0.look[2] - c0.pos[2], c0.look[0] - c0.pos[0]);
       for (const [n, m] of Object.entries(this.bds)) { m.visible = n === bn; if (!m.visible) continue;
         m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang;
         const col = (m.material as THREE.MeshBasicMaterial).color; col.set(tint);
@@ -227,10 +229,10 @@ export class HWorld {
     } else if (id === 4) { // waiting at Shibuya Station... Professor Ueno on the train, reading
       dog("hachi", H - 0.2, -1.8, { pose: "sit", mood: "happy", wag: Math.sin(t * 7) * 0.25, look: 0.1 });
       walkers(H, -2.6, 3, -1, 0.7, T0, 3);
-      if (t > KW.professor - 0.2) person("ueno", UENO, H + 3.2, TRAIN_Z + 1.1, "smile", { seed: 1, over: (p) => { glasses(p); book(p); }, overKey: "gb", pose: { r: [0.9, 0.5] }, headTilt: -6 });
+      if (t > KW.professor - 0.2) person("ueno", UENO, H + 3.2, -2.3, "smile", { seed: 1, over: (p) => { glasses(p); book(p); }, overKey: "gb", pose: { r: [0.9, 0.5] }, headTilt: -6 });
     } else if (id === 5) { // steps off the train... kneels down to hug him
       const out = smooth((t - (KW.steps - 0.2)) / 0.9), kneel = t > KW.kneels - 0.1;
-      const ux = lerp(H + 0.9, H + 0.32, out), uz = lerp(TRAIN_Z + 1.2, -2.1, out);
+      const ux = lerp(H + 0.9, H + 0.32, out), uz = lerp(-2.35, -2.1, out);
       person("ueno", UENO, ux, uz, kneel ? "grin" : "smile", { seed: 1, over: kneel || out <= 0 || out >= 1 ? glasses : undefined, overKey: "g", mode: !kneel && out < 1 && out > 0 ? "march" : "stand", side: !kneel && out > 0 && out < 1, mirror: true, phase: (t * 1.3) % 1, pose: kneel ? { l: [0.9, 0.15], r: [0.9, 0.15] } : undefined, lean: kneel ? 0.12 : 0, headTilt: kneel ? -12 : undefined });
       const jump = t > KW.kneels + 0.1;
       dog("hachi", H - 0.15, -1.95, { pose: jump ? "jump" : "stand", mood: "happy", wag: Math.sin(t * 12) * 0.35, look: jump ? 0.25 : 0.05 });

@@ -55,13 +55,13 @@ const CAMS: Key[][] = [
   // 3 a fluffy Akita (close, warm)
   glide(2, cam(PLAT, [0.6, 0.75, 0.9], [0.3, 0.62, -1.6], 44), cam(PLAT, [0.5, 0.72, 0.6], [0.3, 0.62, -1.6], 40, 0.01)),
   // 4 he waits at Shibuya Station... for Professor Ueno (cut to Ueno on the train, reading)
-  glide2(3, cam(HALL, [1.4, 1.5, 2.2], [0.0, 1.2, -1.8], 52), cam(HALL, [1.1, 1.45, 1.6], [0.0, 1.2, -1.8], 50, 0.01), KW.professor - 0.15, cam(HALL, [3.2, 1.75, -1.6], [3.2, 1.65, TRAIN_Z], 40, -0.01), cam(HALL, [3.15, 1.72, -1.9], [3.2, 1.65, TRAIN_Z], 36, -0.01)),
+  glide2(3, cam(HALL, [1.4, 1.5, 2.2], [0.0, 1.2, -1.8], 52), cam(HALL, [1.1, 1.45, 1.6], [0.0, 1.2, -1.8], 50, 0.01), KW.professor - 0.15, cam(HALL, [3.3, 1.6, 0.4], [3.2, 1.5, -2.3], 44, -0.01), cam(HALL, [3.28, 1.6, 0.1], [3.2, 1.5, -2.3], 41, -0.01)),
   // 5 Ueno steps off the train and kneels down to hug him
   glide2(4, cam(HALL, [0.9, 1.4, 1.6], [0.0, 1.1, -2.6], 52), cam(HALL, [0.7, 1.3, 1.1], [0.0, 1.0, -2.4], 48, 0.01), KW.kneels - 0.2, cam(HALL, [0.6, 0.95, 0.4], [0.05, 0.8, -2.1], 44, 0.0), cam(HALL, [0.5, 0.92, 0.15], [0.05, 0.8, -2.1], 41, 0.01)),
   // 6 until one day...
   glide(5, cam(CLASS, [0.3, 1.5, 1.6], [0.0, 1.4, -2.2], 50), cam(CLASS, [0.25, 1.48, 1.3], [0.0, 1.4, -2.2], 48)),
   // 7 Ueno collapses at work
-  glide(6, cam(CLASS, [0.4, 1.0, 0.9], [0.0, 0.6, -2.0], 48, -0.02), cam(CLASS, [0.35, 0.9, 0.6], [0.0, 0.5, -2.0], 44, -0.03)),
+  glide(6, cam(CLASS, [0.3, 1.3, 1.7], [-0.45, 0.8, -2.1], 50, -0.02), cam(CLASS, [0.25, 1.25, 1.4], [-0.45, 0.75, -2.1], 48, -0.03)),
   // 8 and never comes home (Hachiko by the front door)
   glide(7, cam(HOME, [0.4, 0.8, 1.6], [-0.35, 0.55, -1.6], 46), cam(HOME, [0.3, 0.78, 1.2], [-0.35, 0.55, -1.6], 44)),
   // 9 that evening, Hachiko waits
