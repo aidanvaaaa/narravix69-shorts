@@ -132,6 +132,7 @@ export class SWorld {
       add(sakura(51, 1.0), [S0 - 3.2, 0, -3.6]); add(sakura(53, 1.0), [S0 + 3.2, 0, -3.8]);
       for (let k = 0; k < 16; k++) { const s = craneString(12, k * 7 + 3, 0.09); s.position.set(S0 - 1.55 + k * 0.205, 3.35, -3); R.add(s); }
       for (let k = 0; k < 70; k++) { const c = crane(CRANE_COLS[k % CRANE_COLS.length], 0.3 + hh(k, 5) * 0.15); R.add(c); this.flock.push(c); }
+      { const gd = grassDisc(6); gd.position.set(SEA[0], 0.02, -1); R.add(gd); add(sakura(81, 1.0), [SEA[0] - 2.6, 0, -3.2]); add(sakura(83, 0.9), [SEA[0] + 2.8, 0, -3.6]); }
       this.gold = crane("#e8b830", 0.4); this.gold.material = new THREE.MeshPhongMaterial({ color: "#f2c040", emissive: "#6a4a00", shininess: 90, specular: "#fff0b0", side: THREE.DoubleSide }); R.add(this.gold); }
     // ---- the corridor + pink pay phone ----
     { const cr = corridor(); cr.position.set(HALLWAY[0], 0, 0); R.add(cr); add(payphone(), at(HALLWAY, -0.85, -1.6)); }
@@ -158,7 +159,7 @@ export class SWorld {
     cam.position.set(c.pos[0] + sh, c.pos[1] + sh * 0.6, c.pos[2]); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll ?? 0);
     cam.fov = c.fov; cam.near = id === 14 ? 0.005 : 0.03; cam.far = 400; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const focus = V(...c.look);
-    const loopEnd = id === 28 && t >= KW.folded2 - 0.4;
+    const loopEnd = false;
     const [bn0, u0, tint0, mood0] = loopEnd ? SHOT_BD[1] : id === 20 && t >= KW.debt2 - 0.25 ? SHOT_BD[18] : SHOT_BD[id];
     const bn = bn0, tint = id === 20 && t >= KW.debt2 - 0.25 ? "#c8a888" : tint0, mood = mood0;
     const flashK = id === 6 ? clamp01((t - KW.hiroshima) / 0.08) : 0;
@@ -227,7 +228,7 @@ export class SWorld {
     for (const c2 of [this.cityA, this.cityB]) c2.visible = id === 5 || id === 6;
     if (id === 6) { this.cityA.visible = t < KW.hiroshima + 0.12; this.cityB.visible = !this.cityA.visible; }
     this.plane.visible = id === 5; this.bomb.visible = id === 5 || (id === 6 && t < KW.hiroshima); this.cloud.g.visible = id === 6 && t >= KW.hiroshima;
-    this.flock.forEach((cr) => (cr.visible = false)); this.gold.visible = false;
+    this.flock.forEach((cr) => { cr.visible = false; cr.scale.setScalar(0.3); }); this.gold.visible = false;
     this.pole.tex.offset.y = -t * 0.3;
 
     const tr = this.props.tram as THREE.Object3D; tr.visible = id === 3 || id === 4; tr.position.z = id === 3 ? lerp(-34, -11, clamp01((t - T0) / (SCENES[3] - T0))) : -24;
@@ -347,6 +348,18 @@ export class SWorld {
       person("statue", BRONZE, PARK[0], 0.0, "smile_closed", { seed: 9, y: 3.25, blink: true, pose: { l: [0.35, -1.1], r: [0.35, -1.1] }, scale: 0.9, roll: 0 });
       for (let k = 0; k < 6; k++) person("kd" + k, KID(k), PARK[0] - 2.4 + k * 0.95, 2.2 + (k % 2) * 0.5, "smile", { seed: 30 + k, pose: { l: [-0.15, 0.5, true], r: [-0.15, 0.5, true] }, over: fold(CRANE_COLS[k]), overKey: "f" + k, mirror: k > 2 });
       text("10,000,000", [PARK[0], 4.3, 1.0], KW.million - 0.3, 1.8, "#ffe8c0", 3.5); petals(PARK[0], 1.6, 30, undefined, 7);
+    } else if (id === 28 && t >= KW.girl - 0.12) { // HAPPY ENDING: Sadako, healthy again, laughing among the cranes; her family runs in to hug her
+      const S0 = SEA[0], hop = Math.abs(Math.sin(t * 4.2)) * 0.06, fam = smooth((t - (KW.folded2 + 0.2)) / 1.1);
+      person("sdk", SADAKO_KIMONO, S0, -1.2, t < KW.folded2 + 0.9 ? "laugh" : "grin", { seed: 3, hop, pose: t < KW.folded2 + 1.0 ? { l: [1.0, -1.0], r: [1.0, -1.0] } : { l: [1.2, -0.25], r: [1.2, -0.25] } });
+      person("mom", MOM, S0 - lerp(2.4, 0.55, fam), -1.3, "smile_closed", { seed: 5, mode: fam > 0 && fam < 1 ? "march" : "stand", side: fam > 0 && fam < 1, phase: (t * 1.6) % 1, pose: fam >= 1 ? { r: [-0.5, 0.2, true] } : undefined });
+      person("dad", DAD, S0 + lerp(2.4, 0.6, fam), -1.35, "smile_closed", { seed: 7, mode: fam > 0 && fam < 1 ? "march" : "stand", side: fam > 0 && fam < 1, mirror: true, phase: (t * 1.6 + 0.4) % 1, pose: fam >= 1 ? { l: [-0.5, 0.2, true] } : undefined });
+      person("bro", BRO, S0 + lerp(3.0, 1.0, fam), -1.0, "grin", { seed: 8, mode: fam > 0 && fam < 1 ? "march" : "stand", side: fam > 0 && fam < 1, mirror: true, phase: (t * 1.8) % 1 });
+      this.flock.forEach((cr, k) => { const a = hh(k, 1) * 6.28 + t * (0.5 + hh(k, 2) * 0.4), r = 0.9 + hh(k, 3) * 2.2, y = 0.5 + hh(k, 4) * 2.6 + Math.sin(t * 1.5 + k) * 0.2;
+        cr.visible = hh(k, 6) < 0.7; cr.scale.setScalar(0.12 + hh(k, 5) * 0.06); cr.position.set(S0 + Math.cos(a) * r, y, -1.2 + Math.sin(a) * r * 0.7); cr.rotation.set(Math.sin(t * 3 + k) * 0.2, -a, Math.sin(t * 5 + k) * 0.25); });
+      fxc.push({ key: "glow_w", cw: 256, ch: 256, draw: WARM, at: [S0, 1.4, -2.2], w: 5.5, h: 5.5, soft: true, op: 0.75 });
+      if (fam >= 1) { heart([S0, 2.1, -1.0], KW.folded2 + 1.3, 0.24); heart([S0 - 0.5, 1.9, -1.0], KW.folded2 + 1.8, 0.18); heart([S0 + 0.5, 2.0, -1.0], KW.folded2 + 2.2, 0.2); }
+      for (let k = 0; k < 4; k++) sparkle([S0 - 1.2 + k * 0.8, 2.4 + (k % 2) * 0.5, -1.0], 0.3, KW.girl + k * 0.3);
+      petals(S0, -0.6, 34, undefined, 5);
     } else if (id === 28) { // for a little girl...: cranes fly off into the sunset over the sea
       this.flock.forEach((cr, k) => { const u = (t - T0) * (0.5 + hh(k, 2) * 0.4) + hh(k, 3) * 2; cr.visible = hh(k, 6) < 0.85;
         cr.position.set(SEA[0] + (hh(k, 1) - 0.5) * 7 + Math.sin(u + k) * 0.3, 1.0 + hh(k, 4) * 4 + u * 0.6, 1.0 - u * 3.0 - hh(k, 5) * 4); cr.rotation.set(0.2, Math.PI / 2 + (hh(k, 7) - 0.5) * 0.4, Math.sin(t * 6 + k) * 0.2); });

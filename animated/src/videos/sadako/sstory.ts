@@ -112,8 +112,9 @@ const CAMS: Key[][] = [
   // 27 ten million cranes every year (the monument, looking up)
   glide(26, cam(PARK, [3.4, 1.4, 8.2], [0.0, 2.5, 0.0], 56, 0.0), cam(PARK, [3.0, 1.35, 7.2], [0.0, 2.7, 0.0], 56, 0.01)),
   // 28 for a little girl... (cranes into the sunset) ...who folded over a thousand paper cranes (back to the hook frame: loop)
-  [K(S[27], cam(SEA, [0.0, 1.4, 3.0], [0.0, 3.0, -10], 54, 0.0)), K(S[27] + 0.02, cam(SEA, [0.0, 1.6, 2.4], [0.0, 4.0, -10], 56, 0.0), Math.max(0.5, KW.folded2 - 0.45 - S[27])),
-    K(KW.folded2 - 0.4, LOOP_B, 0, true), K(KW.folded2 - 0.38, LOOP_A, Math.max(0.6, TOTAL_S - KW.folded2 + 0.38))],
+  // ...the happy ending: healthy again, laughing among the cranes in the golden light, her family running in to hug her
+  glide2(27, cam(SEA, [0.0, 1.4, 3.0], [0.0, 3.0, -10], 54, 0.0), cam(SEA, [0.0, 1.6, 2.4], [0.0, 4.0, -10], 56, 0.0), KW.girl - 0.12,
+    cam(SEA, [0.5, 1.15, 2.6], [0.0, 1.05, -1.2], 46, 0.01), cam(SEA, [0.8, 1.35, 3.6], [0.0, 1.1, -1.2], 50, 0.0)),
 ];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), keys = CAMS[Math.min(s.id, CAMS.length) - 1];
