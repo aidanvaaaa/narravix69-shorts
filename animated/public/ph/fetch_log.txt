@@ -372,3 +372,5 @@ backdrop jpg petit_port 40279144
 backdrop hdr petit_port
 backdrop jpg hilly_terrain_01 5053168
 backdrop hdr hilly_terrain_01
+backdrop jpg clarens_night_01 55659242
+backdrop hdr clarens_night_01
