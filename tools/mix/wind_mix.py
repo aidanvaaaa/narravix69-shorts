@@ -85,10 +85,10 @@ add(SFX, flat(1.8), KW["cancer"] + 0.5, 0.35)
 add(SFX, heartbeat(), SC[3] + 0.2, 0.0)
 add(SFX, whoosh(0.5), KW["booth"] - 0.5, 0.5); add(SFX, thud(0.6), KW["booth"] - 0.03, 1.0)
 add(SFX, clunk(), KW["picked"] - 0.12, 0.8)
-add(SFX, rumble(SC[11] - KW["earthquake"] + 0.6, 1.0), KW["earthquake"] - 0.08, 1.0)
-add(SFX, thud(0.8), KW["hit"] + 0.25, 1.0); add(SFX, shatter(), KW["hit"] + 0.3, 0.6)
-add(SFX, roar(SC[13] - SC[11] + 0.1, 1.0), SC[11], 1.0)
-add(SFX, crash(3.0), KW["town"] + 0.1, 1.0)
+add(SFX, rumble(SC[11] - KW["earthquake"] + 0.6, 1.0), KW["earthquake"] - 0.08, 0.15)
+add(SFX, thud(0.8), KW["hit"] + 0.25, 0.5); add(SFX, shatter(), KW["hit"] + 0.3, 0.35)
+add(SFX, roar(SC[13] - SC[11] + 0.1, 1.0), SC[11], 0.3)
+add(SFX, crash(3.0), KW["town"] + 0.1, 0.35)
 for at in (KW["moms"], KW["dads"], KW["kids"]): add(SFX, heartbeat(), at - 0.05, 0.55)
 add(SFX, creak(1.0), KW["opened"] - 0.3, 0.7)
 add(SFX, chime(1568), KW["anyway"], 0.6); add(SFX, chime(1318), KW["grandpa"], 0.5); add(SFX, chime(1760), KW["say"], 0.6)
@@ -145,14 +145,16 @@ def music():
 MUS = np.zeros(N) if NO_MUSIC else music()
 
 # ---------- voice ----------
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", voice_mp3, "-ac", "1", "-ar", str(SR), "-af", "highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=10:release=180,aecho=0.8:0.6:40|70:0.12|0.08", "/tmp/w_voice.wav"], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", voice_mp3, "-ac", "1", "-ar", str(SR), "-af", "highpass=f=70", "/tmp/w_voice.wav"], check=True)
 with wave.open("/tmp/w_voice.wav") as w:
     V = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
 VO = np.zeros(N); VO[:min(N, len(V))] = V[:N]
 VO *= 0.5 / max(1e-6, np.percentile(np.abs(VO), 99.5))
 ve = lp(np.abs(VO), int(0.15 * SR)); vv = np.clip(ve / 0.04, 0, 1)
-mixed = VO + SFX * 0.55 * (1 - 0.3 * vv) + AMB * 0.35 * AMB_G * (1 - 0.5 * vv) + MUS * 0.9 * (1 - 0.5 * vv)
-mixed = np.tanh(mixed * 1.05) / np.tanh(1.05)
+# keep the voice clean: effects + beds step well back whenever he is talking; no saturation on the voice
+bg = SFX * 0.55 * (1 - 0.65 * vv) + AMB * 0.35 * AMB_G * (1 - 0.6 * vv) + MUS * 0.9 * (1 - 0.5 * vv)
+lim = 0.45 / max(0.45, np.max(np.abs(lp(np.abs(bg), int(0.02 * SR)))))  # cap the loudest effect hits
+mixed = VO + bg * lim
 mixed *= 0.94 / max(1e-6, np.max(np.abs(mixed)))
 with wave.open("/tmp/w_mix.wav", "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mixed * 32767).astype(np.int16).tobytes())
@@ -189,6 +191,6 @@ ass.append(f"Dialogue: 0,{ts(0)},{ts(TOTAL + 0.6)},M,,0,0,0,,narravix69")
 open("/tmp/w_caps.ass", "w").write("\n".join(ass) + "\n")
 
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", "/tmp/w_mix.wav", "-vf", "unsharp=5:5:0.5:5:5:0.0,eq=contrast=1.04:saturation=1.05:gamma=0.98,ass=/tmp/w_caps.ass",
-                "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+                "-af", "volume=4dB,alimiter=limit=0.89:attack=4:release=120:level=false", "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out_mp4], check=True)
 print("wrote", out_mp4)
