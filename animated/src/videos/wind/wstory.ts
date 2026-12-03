@@ -57,15 +57,15 @@ const CAMS: Key[][] = [
   // 2 2010: a little Japanese town, cherry blossoms; Itaru walks toward us
   glide(1, cam(STREET, [0.3, 1.55, 3.4], [0.0, 1.5, -6], 54, 0.01), cam(STREET, [0.25, 1.5, 2.4], [0.0, 1.45, -6], 50, 0.0)),
   // 3 his cousin, in the hospital
-  glide(2, cam(HOSP, [0.9, 1.35, 1.3], [0.0, 0.95, -1.4], 48, 0.01), cam(HOSP, [0.7, 1.3, 0.9], [0.0, 0.95, -1.4], 44, 0.0)),
+  glide(2, cam(HOSP, [0.5, 1.4, 1.6], [0.2, 0.95, -1.7], 50, 0.01), cam(HOSP, [0.45, 1.35, 1.2], [0.2, 0.95, -1.7], 46, 0.0)),
   // 4 he couldn't stop missing him (the photo on the table)
   glide(3, cam(HOME, [0.7, 1.0, 1.3], [0.0, 0.62, -1.4], 46, -0.01), cam(HOME, [0.5, 0.92, 0.85], [0.0, 0.62, -1.4], 42, -0.01)),
   // 5 so he puts an old white phone booth on a hill in his garden
   glide(4, cam(GARDEN, [2.6, 1.5, 2.9], [0.0, 1.2, BZ], 50, 0.01), cam(GARDEN, [2.1, 1.4, 2.1], [0.0, 1.15, BZ], 48, 0.0)),
   // 6 looking out over the ocean (from behind the booth, rising)
-  glide(5, cam(GARDEN, [1.0, 1.5, 0.4], [-0.6, 1.3, -9], 52, 0.0), cam(GARDEN, [1.3, 2.5, 1.2], [-0.4, 0.9, -10], 54, 0.0)),
+  glide(5, cam(GARDEN, [1.9, 1.6, 1.3], [-0.6, 1.2, -10], 52, 0.0), cam(GARDEN, [2.3, 2.6, 2.3], [-0.4, 0.9, -11], 54, 0.0)),
   // 7 the phone isn't connected to anything (inside: the dangling plug)
-  glide(6, cam(GARDEN, [0.25, 1.2, -1.05], [0.05, 0.85, BZ - 0.3], 40, 0.0), cam(GARDEN, [0.2, 1.1, -1.2], [0.1, 0.62, BZ - 0.3], 36, 0.0)),
+  glide(6, cam(GARDEN, [0.12, 1.4, BZ + 0.3], [0.04, 0.95, BZ - 0.3], 50, 0.0), cam(GARDEN, [0.14, 1.3, BZ + 0.22], [0.12, 0.6, BZ - 0.28], 46, 0.0)),
   // 8 he picks it up and talks to his cousin anyway
   glide(7, cam(GARDEN, [0.7, 1.5, -0.3], [0.0, 1.42, BZ], 42, 0.0), cam(GARDEN, [0.5, 1.48, -0.55], [0.0, 1.42, BZ], 38, 0.01)),
   // 9 his neighbours think he's crazy... "A phone with no line?" (close on the laughing neighbour)
@@ -86,15 +86,15 @@ const CAMS: Key[][] = [
   glide(15, cam(HALL, [0.05, 1.42, -1.0], [0.0, 1.42, -2.4], 34, 0.0), cam(HALL, [0.05, 1.42, -1.25], [0.0, 1.42, -2.4], 32, 0.0)),
   glide(16, cam(HALL, [0.62, 1.5, -1.0], [0.6, 1.5, -2.4], 34, 0.0), cam(HALL, [0.62, 1.5, -1.3], [0.6, 1.5, -2.4], 31, 0.0)),
   // 18 No goodbyes. (a school bag and a teddy in the mud)
-  glide(17, cam(RUINS, [0.55, 0.5, 0.9], [0.0, 0.18, -0.9], 40, 0.0), cam(RUINS, [0.4, 0.42, 0.55], [0.0, 0.18, -0.9], 36, 0.0)),
+  glide(17, cam(RUINS, [0.35, 0.55, 0.8], [-0.12, 0.18, -0.88], 42, 0.0), cam(RUINS, [0.25, 0.47, 0.45], [-0.12, 0.18, -0.88], 38, 0.0)),
   // 19 so Itaru opens his garden to everyone
   glide(18, cam(GATE, [0.0, 1.45, 3.4], [0.0, 1.2, -1.5], 50, 0.0), cam(GATE, [0.0, 1.4, 2.2], [0.0, 1.2, -1.5], 48, 0.0)),
   // 20 and they came (a line of people up the path to the booth)
-  glide(19, cam(GARDEN, [3.6, 1.7, 3.0], [0.2, 1.1, BZ], 50, 0.0), cam(GARDEN, [3.2, 1.65, 2.5], [0.2, 1.1, BZ], 48, 0.0)),
+  glide(19, cam(GARDEN, [4.4, 1.8, 3.8], [0.6, 1.0, BZ + 0.6], 48, 0.0), cam(GARDEN, [4.0, 1.75, 3.3], [0.6, 1.0, BZ + 0.6], 46, 0.0)),
   // 21 a man calling his wife who never came home
   glide(20, cam(GARDEN, [0.75, 1.5, -0.25], [0.0, 1.42, BZ], 42, 0.0), cam(GARDEN, [0.5, 1.48, -0.55], [0.0, 1.42, BZ], 37, 0.01)),
   // 22 a grandma bringing her grandsons so they could talk to their grandpa
-  glide(21, cam(GARDEN, [1.5, 1.15, 1.1], [0.0, 0.95, BZ], 46, 0.0), cam(GARDEN, [1.2, 1.1, 0.7], [0.0, 0.95, BZ], 42, 0.0)),
+  glide(21, cam(GARDEN, [2.0, 1.25, 1.8], [0.35, 0.95, BZ + 0.3], 46, 0.0), cam(GARDEN, [1.7, 1.2, 1.4], [0.35, 0.95, BZ + 0.3], 43, 0.0)),
   // 23 some people just cry into the phone (rain on the glass)
   glide(22, cam(GARDEN, [0.6, 1.48, -0.35], [0.0, 1.42, BZ], 40, 0.0), cam(GARDEN, [0.45, 1.46, -0.6], [0.0, 1.42, BZ], 36, 0.0)),
   // 24 some finally say the words they never got to say (the sun breaks through)

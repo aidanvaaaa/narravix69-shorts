@@ -123,7 +123,6 @@ export class WWorld {
       const w1 = shop(0, 2.4, false); add(w1, [R0 - 3.2, -0.3, -4.8], 0.6); w1.rotation.z = 0.35; w1.rotation.x = -0.2;
       const w2 = shop(4, 2.4, false); add(w2, [R0 + 3.4, -0.6, -6.2], -0.9); w2.rotation.z = -0.5;
       const pl = pole(); add(pl, [R0 + 1.6, 0, -3.6]); pl.rotation.z = 0.55;
-      const ln = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12).scale(1, 1.35, 1), lam("rn_lan", () => ({ color: "#c8341e" }))); add(ln, [R0 - 0.5, 0.12, -1.0]); ln.rotation.z = 1.4;
       add(randoseru(), [R0 + 0.05, 0.0, -0.95], 0.4).rotation.x = -1.35; }
     // ---- the evacuation centre wall: the board + the three photos ----
     { const H0 = HALL[0], bd = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), lam("mb_boardM", () => ({ map: boardTex() }))); bd.position.set(H0, 1.5, -2.46); R.add(bd);
@@ -183,7 +182,7 @@ export class WWorld {
     TONE.uLambert.value = L0.lambert; TONE.uSideK.value = L0.sideK; TONE.uTerm.value = L0.term; TONE.uBounce.value.set(0, 0, 0); TONE.uSat.value = id === 14 || id === 18 ? 0.7 : 1.05;
     CHAR.uCharTint.value.set(m0.ch[0] * dim, m0.ch[1] * dim, m0.ch[2] * dim); CHAR.uCharShade.value = L0.charShade; CHAR.uGrad.value = L0.charGrad; CHAR.uBodyGrad.value = L0.bodyGrad; CHAR.uSideTint.value.set(...L0.sideTint);
     this.lamp.intensity = id === 4 ? 3 : id === 15 || id === 16 || id === 17 ? 1.5 : 0; if (id === 4) this.lamp.position.set(HOME[0] + 0.8, 1.4, -0.6); if (id >= 15 && id <= 17) this.lamp.position.set(HALL[0], 1.2, -1.6);
-    scene.fog = id === 13 || id === 12 ? new THREE.Fog("#6a7484", 18, 90) : id === 23 || id === 18 ? new THREE.Fog("#5a6270", 8, 50) : null; scene.background = new THREE.Color("#101018");
+    scene.fog = id === 12 ? new THREE.Fog("#7a8494", 80, 420) : id === 13 ? new THREE.Fog("#6a7484", 18, 90) : id === 23 || id === 18 ? new THREE.Fog("#5a6270", 8, 50) : null; scene.background = new THREE.Color("#101018");
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const light2D = (mirror: boolean) => Math.round(Math.atan2(-sunDir.y, sunDir.dot(right) * (mirror ? -1 : 1)) / (Math.PI / 4)) * (Math.PI / 4);
 
@@ -213,7 +212,8 @@ export class WWorld {
     const petals = (cx: number, cz: number, n = 22, up = false, spread = 3.6) => { for (let k = 0; k < n; k++) { const u = (t * (up ? 0.3 : 0.22) + hh(k, 3)) % 1, col = ["#f7c6d4", "#f4b2c4", "#ffe6ee"][k % 3];
       const y = up ? 0.4 + u * 6 : 3.0 - u * 3.0; fxc.push({ key: "pet" + col, cw: 64, ch: 64, draw: PETAL(col), at: [cx - spread / 2 + hh(k, 1) * spread + Math.sin(u * 7 + k) * 0.3 + (up ? u * 1.5 : u * 0.8), y, cz - hh(k, 2) * 2.4 + 0.6], w: 0.07, h: 0.07, rot: u * 9 + k }); } };
     const talk = (rate = 6.5) => ((t * rate + Math.sin(t * 2.3)) % 1 < 0.5 ? "relief_open" : "smile_closed") as Expr;
-    const PHONE: Pz = { r: [0.55, -0.62] }, inBooth = (o: V3): [number, number] => [o[0], o[2] + BZ];
+    const talkSad = (rate = 6) => ((t * rate + Math.sin(t * 2.1)) % 1 < 0.5 ? "sad" : "whistle") as Expr;
+    const PHONE: Pz = { r: [0.5, -0.3] }, inBooth = (o: V3): [number, number] => [o[0], o[2] + BZ];
 
     // weather + water
     const rainOn = id === 18 || id === 23; this.rain.visible = rainOn;
@@ -235,7 +235,7 @@ export class WWorld {
     if (id === 1 || id === 27) { // HOOK / ENDING: Itaru crying into the phone inside the booth on the hill at sunset
       const [x, z] = inBooth(HILL); bh.handset.visible = false;
       const crying = id === 1 ? true : t > KW.somewhere;
-      person("itaru", ITARU, x, z, crying ? "pained" : "relief", { seed: 1, over: (p) => { glasses(p); handset(p); if (crying) tears(p, (t * 0.9) % 1); }, overKey: "gh" + (crying ? q((t * 0.9) % 1, 8) : ""), pose: PHONE, headTilt: -6 + Math.sin(t * 0.8) * 2 });
+      person("itaru", ITARU, x, z, crying ? "cry" : "sad", { seed: 1, over: (p) => { glasses(p); handset(p); if (crying) tears(p, (t * 0.9) % 1); }, overKey: "gh" + (crying ? q((t * 0.9) % 1, 8) : ""), pose: PHONE, headTilt: -2 + Math.sin(t * 0.8) * 1.5 });
       petals(H, BZ, 26, id === 27 && t < SCENES[26] + 3);
       fxc.push({ key: "glow_w", cw: 256, ch: 256, draw: WARM, at: [H - 1.2, 1.9, BZ - 6], w: 5, h: 5, soft: true, op: 0.6 });
       if (id === 27 && t < SCENES[26] + 3.2) for (let k = 0; k < 6; k++) sparkle([H - 1 + k * 0.4, 2.6 + k * 0.5, -6 - k], 0.3, SCENES[26] + k * 0.35);
@@ -246,11 +246,11 @@ export class WWorld {
       petals(ST, -1.5, 30); text("2010", [ST, 2.6, -3.0], KW.y2010 - 0.05, 1.5, "#ffe8c0", 2.2);
     } else if (id === 3) { // the hospital: Itaru holds his cousin's hand... cancer
       const gone = t > KW.cancer + 0.5;
-      person("cousin", COUSIN, HOSP[0] - 0.05, -2.2, gone ? "relief" : "smile_closed", { seed: 3, mode: "sit", y: 0.58, blink: gone ? true : undefined, headTilt: gone ? -10 : -4 });
-      person("itaru", ITARU, HOSP[0] + 0.72, -1.55, t > KW.cancer ? "pained" : "smile", { seed: 1, over: (p) => { glasses(p); if (t > KW.cancer + 0.2) tears(p, (t * 0.8) % 1); }, overKey: "gt" + (t > KW.cancer + 0.2 ? q((t * 0.8) % 1, 8) : ""), pose: { l: [-0.9, 0.55, true] }, mirror: true, headTilt: -8 });
+      person("cousin", COUSIN, HOSP[0] - 0.05, -2.25, gone ? "relief" : "smile_closed", { seed: 3, mode: "sit", y: 0.58, blink: gone ? true : undefined, headTilt: gone ? -10 : -4 });
+      person("itaru", ITARU, HOSP[0] + 0.5, -1.5, t > KW.cancer ? "cry" : "sad", { seed: 1, over: (p) => { glasses(p); if (t > KW.cancer + 0.2) tears(p, (t * 0.8) % 1); }, overKey: "gt" + (t > KW.cancer + 0.2 ? q((t * 0.8) % 1, 8) : ""), pose: { l: [-0.9, 0.55, true] }, mirror: true, headTilt: -8 });
       (this.mon.scr.material as THREE.MeshBasicMaterial).map = monitorTex(gone, (t * 1.2) % 1);
     } else if (id === 4) { // he couldn't stop missing him: alone at the table with the photo
-      person("itaru", ITARU, HOME[0], -1.85, "pained", { seed: 1, mode: "sit", over: (p) => { glasses(p); if (t > KW.missing - 0.3) tears(p, (t * 0.8) % 1); }, overKey: "gt" + (t > KW.missing - 0.3 ? q((t * 0.8) % 1, 8) : ""), headTilt: -12 });
+      person("itaru", ITARU, HOME[0], -1.85, "sad", { seed: 1, mode: "sit", over: (p) => { glasses(p); if (t > KW.missing - 0.3) tears(p, (t * 0.8) % 1); }, overKey: "gt" + (t > KW.missing - 0.3 ? q((t * 0.8) % 1, 8) : ""), headTilt: -3 });
       fxc.push({ key: "glow_w", cw: 256, ch: 256, draw: WARM, at: [HOME[0] + 0.8, 1.3, -0.7], w: 1.4, h: 1.4, soft: true, op: 0.5 });
     } else if (id === 5) { // the booth arrives on the hill in his garden
       const drop = smooth((t - (KW.booth - 0.55)) / 0.5); bg.g.position.y = (1 - drop) * 3.2;
@@ -264,7 +264,7 @@ export class WWorld {
     } else if (id === 8) { // he picks it up and talks to his cousin anyway
       const up = t > KW.picked - 0.1; const [x, z] = inBooth(GARDEN); bg.handset.visible = !up;
       const smileK = t > KW.anyway - 0.2;
-      person("itaru", ITARU, x, z, !up ? "neutral" : smileK ? "smile_closed" : talk(), { seed: 1, over: (p) => { glasses(p); if (up) handset(p); if (smileK) tears(p, 0.15); }, overKey: "g" + (up ? "h" : "") + (smileK ? "t" : ""), pose: up ? PHONE : undefined, headTilt: up ? -5 : 0 });
+      person("itaru", ITARU, x, z, !up ? "neutral" : smileK ? "smile_closed" : talk(), { seed: 1, over: (p) => { glasses(p); if (up) handset(p); if (smileK) tears(p, 0.15); }, overKey: "g" + (up ? "h" : "") + (smileK ? "t" : ""), pose: up ? PHONE : undefined, headTilt: up ? -2 : 0 });
       if (smileK) { heart([x + 0.3, 1.9, z + 0.1], KW.anyway, 0.16); fxc.push({ key: "glow_w", cw: 256, ch: 256, draw: WARM, at: [x, 1.5, z - 0.2], w: 1.6, h: 1.6, soft: true, op: 0.4 * smooth((t - KW.anyway) / 0.6) }); }
     } else if (id === 9) { // the neighbours laugh: "A phone with no line?"
       const [x, z] = inBooth(GARDEN); bg.handset.visible = false;
@@ -304,39 +304,39 @@ export class WWorld {
       person("itaru", ITARU, GATE[0] + 0.1, lerp(-2.4, -0.9, walk), "smile", { seed: 1, over: glasses, overKey: "g", mode: walk > 0 && walk < 1 ? "march" : "stand", phase: (t * 1.2) % 1, pose: op < 1 && t < KW.everyone ? { l: [1.1, 0.0], r: [1.1, 0.0] } : t > KW.everyone ? { l: [1.3, -0.35], r: [1.3, -0.35] } : undefined });
       petals(GATE[0], -1.4, 30); if (op > 0) fxc.push({ key: "glow_w", cw: 256, ch: 256, draw: WARM, at: [GATE[0], 1.4, -4], w: 4, h: 4, soft: true, op: 0.55 * op });
     } else if (id === 20) { // and they came
-      for (let k = 0; k < 7; k++) { const u = clamp01((t - T0) / 2.2 - k * 0.04), d = k * 0.75 + (1 - u) * 1.4; const p = V(G + 0.35, 0, BZ + 0.9).lerp(V(G + 3.6, 0, 3.6), Math.min(1, d / 5.6));
-        person("v" + k, TOWN(k + 9), p.x, p.z, k === 0 ? "pained" : "neutral", { seed: 300 + k, side: true, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 1.1 + k * 0.3) % 1 }); }
+      for (let k = 0; k < 7; k++) { const u = clamp01((t - T0) / 2.2 - k * 0.04), d = k * 0.75 + (1 - u) * 1.4; const p = V(G + 0.35, 0, BZ + 0.9).lerp(V(G + 2.0, 0, 1.6), Math.min(1, d / 5.6));
+        person("v" + k, TOWN(k + 9), p.x, p.z, k === 0 ? "sad" : "neutral", { seed: 300 + k, side: true, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 1.1 + k * 0.3) % 1 }); }
       person("itaru", ITARU, G - 0.9, BZ + 0.7, "smile", { seed: 1, over: glasses, overKey: "g", pose: { r: [1.2, -0.2] } });
     } else if (id === 21) { // a man calling his wife who never came home
       const [x, z] = inBooth(GARDEN); bg.handset.visible = false; const cry = t > KW.home - 0.2;
-      person("old", OLDMAN, x, z, cry ? "pained" : talk(5), { seed: 31, over: (p) => { handset(p); if (cry) tears(p, (t * 0.9) % 1); }, overKey: "h" + (cry ? q((t * 0.9) % 1, 8) : ""), pose: PHONE, headTilt: -8 });
+      person("old", OLDMAN, x, z, cry ? "cry" : talkSad(5), { seed: 31, over: (p) => { handset(p); if (cry) tears(p, (t * 0.9) % 1); }, overKey: "h" + (cry ? q((t * 0.9) % 1, 8) : ""), pose: PHONE, headTilt: -2 });
       const op = smooth((t - (KW.wife - 0.15)) / 0.6) * (1 - smooth((t - (KW.home + 0.3)) / 0.8));
       ghost("wife", WIFE, x - 0.55, z - 1.1, op * 0.8);
     } else if (id === 22) { // a grandma and her grandsons: talking to grandpa
       const [x, z] = inBooth(GARDEN); bg.handset.visible = false; bg.door.rotation.y = -1.35; const happy = t > KW.grandpa - 0.2;
       person("boy", BOY(0), x - 0.05, z, happy ? "grin" : talk(7), { seed: 41, hop: 0.06 + Math.abs(Math.sin(t * 3)) * 0.02, over: handset, overKey: "h", pose: { r: [0.55, -0.55] } });
-      person("gma", GRANDMA, x + 0.75, z + 0.85, happy ? "smile_closed" : "smile", { seed: 42, pose: { r: [-0.6, 0.3, true] }, over: (p) => { if (happy) tears(p, 0.2); }, overKey: happy ? "t" : "", mirror: true, headTilt: -8 });
+      person("gma", GRANDMA, x + 0.72, z + 0.95, happy ? "smile_closed" : "smile", { seed: 42, pose: { r: [-0.6, 0.3, true] }, over: (p) => { if (happy) tears(p, 0.2); }, overKey: happy ? "t" : "", mirror: true, headTilt: -3 });
       person("boy2", BOY(1), x + 1.25, z + 1.15, "smile", { seed: 43, mirror: true });
       if (happy) { heart([x, 1.55, z + 0.1], KW.grandpa, 0.16); heart([x + 0.6, 1.8, z + 0.8], KW.grandpa + 0.6, 0.14); }
     } else if (id === 23) { // some people just cry into the phone (rain on the glass)
       const [x, z] = inBooth(GARDEN); bg.handset.visible = false;
-      person("cw", CRYW, x, z, "pained", { seed: 51, over: (p) => { handset(p); tears(p, (t * 1.1) % 1); }, overKey: "h" + q((t * 1.1) % 1, 8), pose: PHONE, headTilt: -10 + Math.sin(t * 5) * 2, roll: Math.sin(t * 6) * 0.012 });
+      person("cw", CRYW, x, z, "cry", { seed: 51, over: (p) => { handset(p); tears(p, (t * 1.1) % 1); }, overKey: "h" + q((t * 1.1) % 1, 8), pose: PHONE, headTilt: -2 + Math.sin(t * 5) * 1.5, roll: Math.sin(t * 6) * 0.012 });
       for (let k = 0; k < 4; k++) fxc.push({ key: "streak", cw: 256, ch: 256, draw: STREAK, at: [x - 0.35 + k * 0.24, 1.3 + ((t * 0.3 + k * 0.27) % 1) * -0.1, z + 0.47], w: 0.3, h: 0.3, soft: true, op: 0.55 });
     } else if (id === 24) { // some finally say the words they never got to say
       const [x, z] = inBooth(GARDEN); bg.handset.visible = false; const peace = t > KW.say - 0.2;
-      person("ym", YOUNG, x, z, peace ? "smile_closed" : t > KW.words ? talk(6) : "pained", { seed: 61, over: (p) => { handset(p); tears(p, peace ? 0.2 : (t * 1.0) % 1); }, overKey: "h" + (peace ? "p" : q((t * 1.0) % 1, 8)), pose: PHONE, headTilt: peace ? 4 : -8, mirror: true });
+      person("ym", YOUNG, x, z, peace ? "smile_closed" : t > KW.words ? talkSad(6) : "cry", { seed: 61, over: (p) => { handset(p); tears(p, peace ? 0.2 : (t * 1.0) % 1); }, overKey: "h" + (peace ? "p" : q((t * 1.0) % 1, 8)), pose: PHONE, headTilt: peace ? 2 : -2 });
       if (peace) { heart([x - 0.2, 1.9, z + 0.1], KW.say, 0.18); sparkle([x + 0.3, 2.0, z], 0.2, KW.say + 0.2); }
       fxc.push({ key: "glow_w", cw: 256, ch: 256, draw: WARM, at: [x + 1.2, 2.4, z - 3], w: 4, h: 4, soft: true, op: 0.6 * sunK });
     } else if (id === 25) { // more than thirty thousand people have made that call
       const [x, z] = inBooth(GARDEN); bg.handset.visible = false;
-      person("in", TOWN(3), x, z, "pained", { seed: 70, over: handset, overKey: "h", pose: PHONE });
+      person("in", TOWN(3), x, z, "sad", { seed: 70, over: handset, overKey: "h", pose: PHONE });
       for (let k = 0; k < 18; k++) { const u = k / 17, p = V(G + 0.6, 0, BZ + 1.0).lerp(V(G + 3.4, 0, 3.6), u); p.x += Math.sin(u * 7) * 0.5 - u * 1.4; p.z += u * 2.2;
-        person("ql" + k, TOWN(k + 13), p.x, p.z, k % 4 === 0 ? "pained" : "neutral", { seed: 320 + k, side: true, mode: "stand", mirror: true }); }
+        person("ql" + k, TOWN(k + 13), p.x, p.z, k % 4 === 0 ? "sad" : "neutral", { seed: 320 + k, side: true, mode: "stand", mirror: true }); }
       text("30,000+", [G + 0.8, 3.2, BZ - 0.5], KW.thousand - 0.25, 2.6, "#ffe8c0", 3.2); petals(G, BZ + 1, 20, false, 6);
     } else if (id === 26) { // nobody ever answers, but they still keep calling (the handset hanging, swinging)
       const b = bh; b.door.rotation.y = -0.6; b.handset.position.set(0.04, -0.42, 0.12); b.handset.rotation.set(Math.sin(t * 1.6) * 0.35, 0.2, 1.4 + Math.sin(t * 1.6) * 0.2);
       petals(H, BZ, 14);
-      if (t > KW.keep - 0.3) person("next", OLDMAN, H + 1.0, BZ + 1.0, "pained", { seed: 31, mirror: true, mode: "march", phase: (t * 0.8) % 1, side: true });
+      if (t > KW.keep - 0.3) person("next", OLDMAN, H + 1.0, BZ + 1.0, "sad", { seed: 31, mirror: true, mode: "march", phase: (t * 0.8) % 1, side: true });
     }
 
     // ---- cards -> meshes ----

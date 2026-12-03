@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { lam, boxGeo, V } from "../bridge/build";
 import { ctex } from "../bridge/paint";
-import { Pen, bodyFront, Outfit, HANDS } from "../bridge/toon";
+import { Pen, bodyFront, Outfit, HEADC } from "../bridge/toon";
 
 const JP = "'IPAexMincho', 'IPAMincho', 'IPAPMincho', 'IPAGothic', 'Noto Serif CJK JP', serif";
 const INK = "#1c1c22";
@@ -30,14 +30,13 @@ export const booth = () => {
   const wall = (rot: number) => { const w = new THREE.Group(); w.rotation.y = rot;
     w.add(mesh(boxGeo(V(-W, 0.12, -W - 0.02), V(W, 0.55, -W + 0.02)), white));
     for (const y of [0.55, 1.15, 1.75, H - 0.08]) w.add(mesh(boxGeo(V(-W, y - 0.025, -W - 0.025), V(W, y + 0.025, -W + 0.025)), white));
-    w.add(mesh(boxGeo(V(-0.015, 0.55, -W - 0.025), V(0.015, H - 0.08, -W + 0.025)), white));
     w.add(new THREE.Mesh(boxGeo(V(-W, 0.55, -W - 0.004), V(W, H - 0.08, -W + 0.004)), glass)); return w; };
   g.add(wall(0), wall(Math.PI / 2), wall(-Math.PI / 2));
   // the door (front, +z), hinged on the left
   const door = new THREE.Group(); door.position.set(-W, 0, W); g.add(door);
   door.add(mesh(boxGeo(V(0, 0.14, -0.02), V(2 * W, 0.55, 0.02)), white));
   for (const y of [0.55, 1.15, 1.75, H - 0.1]) door.add(mesh(boxGeo(V(0, y - 0.025, -0.025), V(2 * W, y + 0.025, 0.025)), white));
-  for (const x of [0.02, W, 2 * W - 0.02]) door.add(mesh(boxGeo(V(x - 0.02, 0.14, -0.025), V(x + 0.02, H - 0.1, 0.025)), white));
+  for (const x of [0.02, 2 * W - 0.02]) door.add(mesh(boxGeo(V(x - 0.02, 0.14, -0.025), V(x + 0.02, H - 0.1, 0.025)), white));
   door.add(new THREE.Mesh(boxGeo(V(0, 0.55, -0.004), V(2 * W, H - 0.1, 0.004)), glass));
   door.add(mesh(boxGeo(V(2 * W - 0.1, 1.0, 0.025), V(2 * W - 0.07, 1.2, 0.05)), L("wb_handle", "#b8a070")));
   // roof: a shallow pyramid cap with a sign band
@@ -78,8 +77,8 @@ export const sakura = (seed: number, s = 1) => {
   for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + hh(seed, k) * 0.8, len = (1.0 + hh(seed, k + 9) * 0.7) * s;
     const e = top.clone().add(V(Math.cos(a) * len, (0.55 + hh(seed, k + 3) * 0.6) * s, Math.sin(a) * len * 0.8)); limb(top, e, 0.09 * s, 0.04 * s); ends.push(e); }
   const geo = new THREE.IcosahedronGeometry(1, 1);
-  let n = 0; for (const e of ends) for (let k = 0; k < 7; k++) { const r = (0.32 + hh(seed + n, 5) * 0.28) * s, b = new THREE.Mesh(geo, pinks[n % pinks.length]);
-    b.position.copy(e).add(V((hh(seed + n, 1) - 0.5) * 0.9 * s, (hh(seed + n, 2) - 0.3) * 0.6 * s, (hh(seed + n, 3) - 0.5) * 0.9 * s)); b.scale.setScalar(r); b.castShadow = true; g.add(b); n++; }
+  let n = 0; for (const e of ends) for (let k = 0; k < 16; k++) { const r = (0.17 + hh(seed + n, 5) * 0.17) * s, b = new THREE.Mesh(geo, pinks[n % pinks.length]);
+    b.position.copy(e).add(V((hh(seed + n, 1) - 0.5) * 1.2 * s, (hh(seed + n, 2) - 0.3) * 0.75 * s, (hh(seed + n, 3) - 0.5) * 1.2 * s)); b.scale.setScalar(r); b.castShadow = true; g.add(b); n++; }
   // a few fallen petals on the ground under it
   const pet = new THREE.Mesh(new THREE.CircleGeometry(1.6 * s, 24), M("sk_ground", () => new THREE.MeshLambertMaterial({ map: ctex("sk_gT", 256, 256, (c, r) => { c.clearRect(0, 0, 256, 256);
     for (let k = 0; k < 260; k++) { const x = 128 + (r() - 0.5) * 240 * r(), y = 128 + (r() - 0.5) * 240 * r(); c.fillStyle = ["#f7c6d4", "#f4b2c4", "#ffe6ee"][k % 3]; c.beginPath(); c.ellipse(x, y, 4, 2.4, r() * 3, 0, 7); c.fill(); } }), transparent: true, depthWrite: false })));
@@ -149,8 +148,9 @@ export const monitor = () => { const g = new THREE.Group(); g.add(mesh(boxGeo(V(
 /** a low wooden table (chabudai) with a framed photo of the cousin and a small vase */
 export const photoTex = (o: Outfit, label: string, bg = "#e8dcc4", seed = 1, frame = "#2a1a10") => ctex("ph_" + label + o.jacket + bg, 300, 380, (c) => {
   c.fillStyle = frame; c.fillRect(0, 0, 300, 380); c.fillStyle = "#f4ecd8"; c.fillRect(14, 14, 272, 352);
-  c.fillStyle = bg; c.fillRect(28, 28, 244, 260); c.save(); c.beginPath(); c.rect(28, 28, 244, 260); c.clip();
-  c.translate(28 - 60, 28 + 6); c.scale(0.6, 0.6); bodyFront(new Pen(c), o, { expr: "smile", seed, light: -2.2, headTilt: 3 }); c.restore();
+  c.fillStyle = bg; c.fillRect(28, 28, 244, 260);
+  const cv = document.createElement("canvas"); cv.width = 600; cv.height = 1000; bodyFront(new Pen(cv.getContext("2d")!), o, { expr: "smile", seed, light: -2.2, headTilt: 3 });
+  const hy = HEADC.y, u = HEADC.u; c.drawImage(cv, 300 - 75 * u, hy - 62 * u, 150 * u, 160 * u, 28, 28, 244, 260);
   c.fillStyle = "#3a2a20"; c.font = `700 40px ${JP}`; c.textAlign = "center"; c.fillText(label, 150, 340); });
 export const chabudai = (photo: THREE.Texture) => { const g = new THREE.Group(), wd = L("cb_wood", "#7a4a26");
   g.add(mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 32), wd, [0, 0.33, 0])); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.6; g.add(mesh(boxGeo(V(-0.03, 0, -0.03), V(0.03, 0.31, 0.03)), wd, [Math.cos(a) * 0.38, 0, Math.sin(a) * 0.38])); }
@@ -209,11 +209,20 @@ export const setWave = (m: THREE.Mesh, x0: number, z: number, H: number, t: numb
     P.setXYZ(i, x0 + x, y - 0.2, z - h * 0.5 * (1 - v) * (1 - v) + h * 0.28 * lip * lip); }
   P.needsUpdate = true; m.geometry.computeBoundingSphere(); };
 
-/** the handset drawn into a person's raised hand (front cards) */
-export const handset = (p: Pen) => { const g = p.g, [x, y] = HANDS.r; g.save(); g.translate(x - 6, y - 30); g.rotate(-1.15); g.fillStyle = "#151518"; g.strokeStyle = INK; g.lineWidth = 6;
-  g.beginPath(); g.roundRect(-70, -12, 140, 24, 12); g.fill(); g.stroke(); for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * 66, 10, 22, 16, 0, 0, 7); g.fill(); g.stroke(); }
-  g.strokeStyle = "#151518"; g.lineWidth = 5; g.beginPath(); for (let k = 0; k < 9; k++) g.arc(66 - 4, 30 + k * 12, 7, 0, Math.PI * 2 * 0.9); g.stroke(); g.restore(); };
-export const tears = (p: Pen, k: number) => { const g = p.g; g.save(); g.fillStyle = "rgba(122,192,255,0.95)"; g.strokeStyle = "#2a5a9a"; g.lineWidth = 3;
-  for (const [x, o] of [[262, 0], [338, 0.5]] as [number, number][]) { const u = (k + o) % 1; g.beginPath(); g.ellipse(x - 2, 336 + u * 70, 7, 12, 0, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.ellipse(x, 328, 5, 8, 0, 0, 7); g.fill(); }
-  g.strokeStyle = "rgba(122,192,255,0.7)"; g.lineWidth = 5; for (const x of [262, 338]) { g.beginPath(); g.moveTo(x, 322); g.lineTo(x - 2, 336 + ((k * 70) % 70)); g.stroke(); } g.restore(); };
-export const glasses = (p: Pen) => { const g = p.g; g.save(); g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.arc(258, 300, 26, 0, 7); g.arc(342, 300, 26, 0, 7); g.stroke(); g.beginPath(); g.moveTo(284, 298); g.lineTo(316, 298); g.stroke(); g.restore(); };
+/** the handset held to the cheek (front cards; follows the last drawn head) */
+export const handset = (p: Pen) => { const g = p.g, u = HEADC.u, cx = HEADC.x, cy = HEADC.y;
+  const ear: [number, number] = [cx + 47 * u, cy - 4 * u], mic: [number, number] = [cx + 33 * u, cy + 33 * u];
+  g.save(); g.lineCap = "round"; g.strokeStyle = INK; g.lineWidth = 15 * u; g.beginPath(); g.moveTo(...ear); g.lineTo(...mic); g.stroke();
+  g.strokeStyle = "#1e1e24"; g.lineWidth = 10 * u; g.beginPath(); g.moveTo(...ear); g.lineTo(...mic); g.stroke();
+  for (const [x, y, r] of [[ear[0], ear[1], 10], [mic[0], mic[1], 9]] as [number, number, number][]) { g.fillStyle = "#1e1e24"; g.strokeStyle = INK; g.lineWidth = 3 * u; g.beginPath(); g.ellipse(x - 3 * u, y, r * u * 0.8, r * u, 0.3, 0, 7); g.fill(); g.stroke(); }
+  g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(ear[0] + 2 * u, ear[1] - 3 * u, 2.5 * u, 4 * u, 0.3, 0, 7); g.fill();
+  g.strokeStyle = "#1e1e24"; g.lineWidth = 2.2 * u; g.beginPath(); for (let k = 0; k < 10; k++) { g.arc(mic[0] + 4 * u, mic[1] + 10 * u + k * 5 * u, 3.5 * u, -1.2, Math.PI * 1.6); } g.stroke(); g.restore(); };
+/** tear streams + drops falling from the eyes (k = 0..1 drop phase) */
+export const tears = (p: Pen, k: number) => { const g = p.g, u = HEADC.u, cx = HEADC.x, cy = HEADC.y; g.save();
+  for (const [sx, o] of [[-1, 0], [1, 0.5]] as [number, number][]) { const x = cx + sx * 13 * u, uu = (k + o) % 1;
+    g.strokeStyle = "rgba(140,200,255,0.75)"; g.lineWidth = 2.6 * u; g.beginPath(); g.moveTo(x, cy + 5 * u); g.quadraticCurveTo(x + sx * 2 * u, cy + 14 * u, x + sx * u, cy + 22 * u); g.stroke();
+    g.fillStyle = "rgba(122,192,255,0.95)"; g.strokeStyle = "#2a5a9a"; g.lineWidth = 1.2 * u; g.beginPath(); g.ellipse(x + sx * u, cy + 22 * u + uu * 26 * u, 2.6 * u, 4 * u, 0, 0, 7); g.fill(); g.stroke(); }
+  g.restore(); };
+export const glasses = (p: Pen) => { const g = p.g, u = HEADC.u, cx = HEADC.x, cy = HEADC.y; g.save(); g.strokeStyle = INK; g.lineWidth = 2.4 * u;
+  g.beginPath(); g.arc(cx - 13 * u, cy, 9.5 * u, 0, 7); g.stroke(); g.beginPath(); g.arc(cx + 13 * u, cy, 9.5 * u, 0, 7); g.stroke(); g.beginPath(); g.moveTo(cx - 3.5 * u, cy - u); g.lineTo(cx + 3.5 * u, cy - u); g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.22)"; for (const sx of [-1, 1]) { g.beginPath(); g.arc(cx + sx * 13 * u - 3 * u, cy - 3 * u, 2.5 * u, 0, 7); g.fill(); } g.restore(); };
