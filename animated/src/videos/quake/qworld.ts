@@ -181,10 +181,10 @@ export class QWorld {
       for (let k = 0; k < 6; k++) person("dg" + k, RESCUER(k), R0 - 2.4 + k * 0.95, -0.2 - (k % 2) * 0.6, k === 2 && t > KW.found - 0.3 ? "shock" : "neutral", { seed: 60 + k, mode: k % 3 === 0 ? "sit" : "stand", mirror: k > 2, pose: { l: [0.4, Math.sin(t * 3 + k) > 0 ? 0.4 : 0.1], r: [0.5, Math.sin(t * 3 + k) > 0 ? 0.5 : 0.1] } });
       text("THE NEXT DAY", [R0, 2.8, -1.5], T0 + 0.05, 2.6, "#ffe8c0", 2.6); dust(R0, 0.2, -2, 4, 0.35, 6, 3);
     } else if (id === 13) { // still on her knees, hands on the ground, holding up the weight like a shield
-      person("momD", MOM_DUST, R0, MOMZ, "relief", { seed: 2, mode: "sit", blink: true, pose: { l: [0.0, 0.8, true], r: [0.0, 0.8, true] }, headTilt: -12, roll: 0 });
+      person("momD", MOM_DUST, R0, MOMZ, "neutral", { seed: 2, mode: "sit", blink: true, pose: { l: [0.0, 0.8, true], r: [0.0, 0.8, true] }, headTilt: -12, roll: 0 });
       sparkle([R0 + 0.3, 1.05, MOMZ + 0.1], 0.12, KW.shield); dust(R0, 0.1, MOMZ, 3, 0.3, 2, 1.4);
     } else if (id === 14) { // she was gone (the helmets come off)
-      person("momD", MOM_DUST, R0, MOMZ, "relief", { seed: 2, mode: "sit", blink: true, pose: { l: [0.0, 0.8, true], r: [0.0, 0.8, true] }, headTilt: -12, roll: 0 });
+      person("momD", MOM_DUST, R0, MOMZ, "neutral", { seed: 2, mode: "sit", blink: true, pose: { l: [0.0, 0.8, true], r: [0.0, 0.8, true] }, headTilt: -12, roll: 0 });
     } else if (id === 15) { // the baby was alive... not a scratch... sound asleep
       const lift = smooth((t - (KW.alive - 0.5)) / 1.0);
       person("res", RESCUER(0), R0 + 0.1, 0.42, lift > 0.5 ? "smile" : "shock", { seed: 40, pose: HOLD, over: lift > 0.8 ? (p) => tears(p, (t * 0.8) % 1) : undefined, overKey: lift > 0.8 ? "t" + q((t * 0.8) % 1, 8) : "" });

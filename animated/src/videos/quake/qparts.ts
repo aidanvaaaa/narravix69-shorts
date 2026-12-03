@@ -86,10 +86,12 @@ const concreteTex = () => { const t = ctex("qr_conc", 256, 256, (c, r) => { c.fi
 /** a field of broken slabs, chunks, rebar and dust: the collapsed building */
 export const rubble = (seed: number, r = 6) => { const g = new THREE.Group(), conc = new THREE.MeshLambertMaterial({ map: concreteTex() }), rebar = L("qr_rebar", "#5a3e2a"), dust = L("qr_dust", "#a8a094");
   const ground = new THREE.Mesh(new THREE.CircleGeometry(r * 2.4, 32), dust); ground.rotation.x = -Math.PI / 2; ground.position.y = 0.01; ground.receiveShadow = true; g.add(ground);
-  for (let k = 0; k < 26; k++) { const a = hh(seed, k) * 6.28, d = 1.6 + hh(seed, k + 3) * r, w = 1 + hh(seed, k + 5) * 2.4, l = 1 + hh(seed, k + 7) * 2.2;
+  const clear = (x: number, z: number) => z > -0.6 && Math.abs(x) < 4.5;  // keep the rescuers + camera area open
+  for (let k = 0; k < 40; k++) { const a = hh(seed, k) * 6.28, d = 1.6 + hh(seed, k + 3) * r, w = 1 + hh(seed, k + 5) * 2.4, l = 1 + hh(seed, k + 7) * 2.2;
+    if (clear(Math.cos(a) * d, Math.sin(a) * d - 1.5)) continue;
     const s = mesh(new THREE.BoxGeometry(w, 0.22, l), conc, [Math.cos(a) * d, 0.2 + hh(seed, k + 9) * 1.4, Math.sin(a) * d - 1.5]); s.rotation.set((hh(seed, k + 11) - 0.5) * 1.2, hh(seed, k + 13) * 3, (hh(seed, k + 15) - 0.5) * 1.0); g.add(s);
     if (k % 3 === 0) for (let n = 0; n < 4; n++) { const rb = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.8 + hh(k, n) * 0.6, 4), rebar, [s.position.x + (n - 1.5) * 0.15, s.position.y + 0.3, s.position.z]); rb.rotation.set(hh(k, n + 1) - 0.5, 0, hh(k, n + 2) - 0.5); g.add(rb); } }
-  for (let k = 0; k < 40; k++) g.add(mesh(new THREE.DodecahedronGeometry(0.1 + hh(seed, k + 40) * 0.25, 0), conc, [(hh(seed, k + 41) - 0.5) * r * 2, 0.08, (hh(seed, k + 42) - 0.5) * r * 1.6 - 1.5]));
+  for (let k = 0; k < 60; k++) { const x = (hh(seed, k + 41) - 0.5) * r * 2, z = (hh(seed, k + 42) - 0.5) * r * 1.6 - 1.5; if (clear(x, z) && Math.abs(x) < 2.2) continue; g.add(mesh(new THREE.DodecahedronGeometry(0.1 + hh(seed, k + 40) * 0.25, 0), conc, [x, 0.08, z])); }
   // a standing broken wall with exposed floors in the back
   const wall = mesh(boxGeo(V(-3, 0, -0.15), V(3, 6, 0.15)), conc, [0, 0, -r - 1]); wall.rotation.z = 0.04; g.add(wall);
   return g; };
