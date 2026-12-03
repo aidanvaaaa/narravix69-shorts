@@ -7,6 +7,7 @@ import numpy as np
 
 video, voice_mp3, words_json, wtime_ts, out_mp4 = sys.argv[1:6]
 NO_MUSIC = "--no-music" in sys.argv
+AMB_G = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--amb=")), 1.0)  # ambience (wind / rain) level
 SR = 48000
 rng = np.random.default_rng(311)
 
@@ -150,7 +151,7 @@ with wave.open("/tmp/w_voice.wav") as w:
 VO = np.zeros(N); VO[:min(N, len(V))] = V[:N]
 VO *= 0.5 / max(1e-6, np.percentile(np.abs(VO), 99.5))
 ve = lp(np.abs(VO), int(0.15 * SR)); vv = np.clip(ve / 0.04, 0, 1)
-mixed = VO + SFX * 0.55 * (1 - 0.3 * vv) + AMB * 0.35 * (1 - 0.5 * vv) + MUS * 0.9 * (1 - 0.5 * vv)
+mixed = VO + SFX * 0.55 * (1 - 0.3 * vv) + AMB * 0.35 * AMB_G * (1 - 0.5 * vv) + MUS * 0.9 * (1 - 0.5 * vv)
 mixed = np.tanh(mixed * 1.05) / np.tanh(1.05)
 mixed *= 0.94 / max(1e-6, np.max(np.abs(mixed)))
 with wave.open("/tmp/w_mix.wav", "wb") as w:
