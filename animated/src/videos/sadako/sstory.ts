@@ -31,8 +31,8 @@ export const SHOT_BD: Record<number, [string, number, string, Mood]> = {
   9: ["hilly_terrain_01", 0.35, "#e8e4e0", "day"], 10: ["cape_hill", 0.6, "#ffd8b0", "gold"], 11: ["cape_hill", 0.6, "#ffd8b0", "gold"], 12: ["hospital_room", 0.5, "#f4ece4", "soft"],
   13: ["hospital_room", 0.5, "#f4ece4", "soft"], 14: ["hospital_room", 0.5, "#f4ece4", "soft"], 15: ["hospital_room", 0.5, "#f0e8e0", "soft"], 16: ["hospital_room", 0.5, "#d8d0d0", "dim"],
   17: ["childrens_hospital", 0.5, "#e8e0d8", "indoor"], 18: ["old_room", 0.5, "#8a7a6a", "dim"], 19: ["hospital_room", 0.5, "#f8ecdc", "warm"], 20: ["hospital_room", 0.5, "#ffe8c8", "warm"],
-  21: ["hospital_room", 0.5, "#6a78a0", "moon"], 22: ["clarens_night_01", 0.5, "#ffffff", "night"], 23: ["hospital_room", 0.5, "#f4e8dc", "soft"], 24: ["hospital_room", 0.5, "#f4e8dc", "soft"],
-  25: ["hospital_room", 0.5, "#f4e8dc", "soft"], 26: ["hospital_room", 0.5, "#fff0dc", "warm"], 27: ["cambridge", 0.6, "#fff4e4", "day"], 28: ["cape_hill", 0.6, "#ffd8b0", "gold"],
+  21: ["hospital_room", 0.5, "#6a78a0", "moon"], 22: ["clarens_night_01", 0.5, "#2a3256", "night"], 23: ["hospital_room", 0.5, "#f4e8dc", "soft"], 24: ["hospital_room", 0.5, "#f4e8dc", "soft"],
+  25: ["hospital_room", 0.5, "#f4e8dc", "soft"], 26: ["hospital_room", 0.5, "#fff0dc", "warm"], 27: ["hilly_terrain_01", 0.3, "#fff4e4", "day"], 28: ["cape_hill", 0.6, "#ffd8b0", "gold"],
 };
 export const BD_CFG: Record<string, { h: number; r: number }> = {
   hospital_room: { h: 1.6, r: 9 }, childrens_hospital: { h: 1.6, r: 12 }, old_room: { h: 1.6, r: 9 }, hilly_terrain_01: { h: 1.7, r: 40 }, roofless_ruins: { h: 1.7, r: 30 },
@@ -48,11 +48,11 @@ const glide2 = (i: number, a: Cam, b: Cam, tc: number, c: Cam, d: Cam): Key[] =>
 const O = (o: V3, p: V3): V3 => [o[0] + p[0], o[1] + p[1], o[2] + p[2]];
 const cam = (o: V3, pos: V3, look: V3, fov: number, roll = 0): Cam => ({ pos: O(o, pos), look: O(o, look), fov, roll });
 // the loop frame: the film ends exactly where it begins
-export const LOOP_A = cam(ROOM, [0.45, 1.2, -0.95], [0.0, 1.0, SZ], 38, 0.01);
+export const LOOP_A = cam(ROOM, [0.5, 1.28, -0.6], [0.0, 1.1, SZ], 42, 0.01);
 const LOOP_B = cam(ROOM, [1.35, 1.55, 1.3], [0.0, 1.25, -1.9], 50, 0.0);
 /** the bomb's height (miniature units) while it falls */
 export const bombY = (t: number) => lerp(22, 1.6, Math.pow(clamp01((t - (KW.bomb - 0.25)) / (KW.hiroshima - KW.bomb + 0.25)), 1.7));
-const close = cam(ROOM, [0.24, 1.12, -1.2], [0.0, 1.07, SZ], 34, 0.0), close2 = cam(ROOM, [0.22, 1.11, -1.38], [0.0, 1.07, SZ], 31, 0.01);
+const close = cam(ROOM, [0.26, 1.26, -1.05], [0.0, 1.22, SZ], 36, 0.0), close2 = cam(ROOM, [0.24, 1.25, -1.22], [0.0, 1.22, SZ], 33, 0.01);
 
 const CAMS: Key[][] = [
   // 1 HOOK: close on a dying girl folding a crane... pull out: a room hung with a thousand paper cranes
@@ -85,7 +85,7 @@ const CAMS: Key[][] = [
   // 14 so weak... some cranes as small as a grain of rice (extreme close)
   glide(13, cam(ROOM, [0.86, 0.86, -1.72], [0.74, 0.715, -1.98], 34, 0.0), cam(ROOM, [0.8, 0.8, -1.84], [0.74, 0.712, -1.98], 26, 0.0)),
   // 15 she never once said it hurts... (smiling for her parents; the smile drops when they look away)
-  glide(14, cam(ROOM, [0.3, 1.4, 1.5], [-0.25, 1.05, -2.0], 48, 0.0), cam(ROOM, [0.25, 1.35, 1.1], [-0.2, 1.05, -2.0], 45, 0.0)),
+  glide(14, cam(ROOM, [0.1, 1.4, 1.6], [-0.4, 1.05, -2.0], 50, 0.0), cam(ROOM, [0.05, 1.35, 1.2], [-0.4, 1.05, -2.0], 47, 0.0)),
   // 16 she only cried once... when her mom had to leave
   glide(15, cam(ROOM, [-0.75, 1.3, 0.7], [0.0, 1.05, SZ], 44, -0.01), cam(ROOM, [-0.55, 1.25, 0.3], [0.0, 1.05, SZ], 40, -0.01)),
   // 17 she called home: "don't bring any more money"
@@ -110,7 +110,7 @@ const CAMS: Key[][] = [
   // 26 those were her last words (the empty bed; one crane falls)
   glide(25, cam(ROOM, [0.9, 1.45, 1.4], [0.0, 0.9, -2.0], 48, 0.0), cam(ROOM, [0.7, 1.35, 0.8], [0.0, 0.85, -2.0], 45, 0.0)),
   // 27 ten million cranes every year (the monument, looking up)
-  glide(26, cam(PARK, [2.6, 1.3, 6.0], [0.0, 2.6, 0.0], 50, 0.0), cam(PARK, [2.2, 1.25, 4.8], [0.0, 3.2, 0.0], 50, 0.01)),
+  glide(26, cam(PARK, [3.4, 1.4, 8.2], [0.0, 2.5, 0.0], 52, 0.0), cam(PARK, [3.0, 1.35, 7.0], [0.0, 2.8, 0.0], 52, 0.01)),
   // 28 for a little girl... (cranes into the sunset) ...who folded over a thousand paper cranes (back to the hook frame: loop)
   [K(S[27], cam(SEA, [0.0, 1.4, 3.0], [0.0, 3.0, -10], 54, 0.0)), K(S[27] + 0.02, cam(SEA, [0.0, 1.6, 2.4], [0.0, 4.0, -10], 56, 0.0), Math.max(0.5, KW.folded2 - 0.45 - S[27])),
     K(KW.folded2 - 0.4, LOOP_B, 0, true), K(KW.folded2 - 0.38, LOOP_A, Math.max(0.6, TOTAL_S - KW.folded2 + 0.38))],

@@ -48,7 +48,7 @@ export const craneHeap = (n: number, r: number, h: number, seed: number) => { co
 export const miniCity = (seed: number, ruined: boolean) => { const g = new THREE.Group();
   const roof = ["#4a4e56", "#5a3e2e", "#6a6a70", "#3a3e46", "#7a5a40"].map((c, i) => L("mc_r" + i + ruined, ruined ? new THREE.Color(c).lerp(new THREE.Color("#2a2420"), 0.6).getStyle() : c));
   const wall = ["#d8cbb4", "#c9a98c", "#e6dfd0", "#b9b0a2"].map((c, i) => L("mc_w" + i + ruined, ruined ? "#5a4a3a" : c));
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(30, 48), L("mc_g" + ruined, ruined ? "#4a3a2e" : "#7a8a5a")); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(160, 64), L("mc_g" + ruined, ruined ? "#4a3a2e" : "#7a8a5a")); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
   const river = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 60), L("mc_river", "#5a7a8a", { emissive: "#1a2a30" })); river.rotation.x = -Math.PI / 2; river.rotation.z = 0.35; river.position.set(4, 0.01, 0); g.add(river);
   const road = L("mc_road" + ruined, ruined ? "#3a302a" : "#6a6a6a");
   for (let k = -6; k <= 6; k++) { const r1 = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 50), road); r1.rotation.x = -Math.PI / 2; r1.position.set(k * 3.2, 0.012, 0); g.add(r1); const r2 = r1.clone(); r2.rotation.z = Math.PI / 2; r2.position.set(0, 0.012, k * 3.2); g.add(r2); }
