@@ -231,7 +231,7 @@ for i, ch in enumerate(chunks):
     text = " ".join(x for x in toks if x)
     if not text: continue
     style = "K" if any(re.sub(r"[^A-Z0-9]", "", x) in KEY for x in toks) else "W"
-    ass.append(f"Dialogue: 0,{ts(a - 0.04)},{ts(end - 0.04)},{style},,0,0,0,,{{\\fscx106\\fscy106\\t(0,70,\\fscx100\\fscy100)}}{text}")
+    ass.append(f"Dialogue: 0,{ts(a - 0.04)},{ts(end - 0.04)},{style},,0,0,{170 if 59.0 <= a < 67.4 else 0},,{{\\fscx106\\fscy106\\t(0,70,\\fscx100\\fscy100)}}{text}")
 ass.append(f"Dialogue: 0,{ts(0)},{ts(TOTAL + 0.6)},M,,0,0,0,,narravix69")
 open("/tmp/w_caps.ass", "w").write("\n".join(ass) + "\n")
 
