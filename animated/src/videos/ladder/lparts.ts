@@ -28,9 +28,9 @@ export const setSky = (m: THREE.Mesh, top: string, hor: string, sun: string, dir
 /** a field of steep, round-topped karst peaks around a centre (Guilin / Chongqing style), fading into mist with distance */
 export const karstPeaks = (seed: number, n = 70, rMin = 70, rMax = 260) => { const g = new THREE.Group();
   const prof = (h: number, r: number) => { const pts: THREE.Vector2[] = []; for (let k = 0; k <= 14; k++) { const u = k / 14; const rr = r * (u < 0.15 ? 1 - u * 0.6 : 0.91 * Math.pow(1 - (u - 0.15) / 0.85, 0.35)); pts.push(new THREE.Vector2(Math.max(0.01, rr), u * h)); } return pts; };
-  for (let k = 0; k < n; k++) { const a = hh(seed, k) * Math.PI * 2, d = rMin + Math.pow(hh(seed, k + 50), 0.7) * (rMax - rMin), h = 35 + hh(seed, k + 90) * 70 * (d / rMax + 0.4), r = 9 + hh(seed, k + 130) * 16;
+  for (let k = 0; k < n; k++) { const a = hh(seed, k) * Math.PI * 2, d = rMin + Math.pow(hh(seed, k + 50), 0.7) * (rMax - rMin), h = 40 + hh(seed, k + 90) * 45 * (d / rMax + 0.5), r = 17 + hh(seed, k + 130) * 18;
     const geo = new THREE.LatheGeometry(prof(h, r), 18), pos = geo.attributes.position, cols: number[] = [];
-    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / h, nz = hh(i + k * 1000, 3); const c = new THREE.Color().setHSL(0.27 + nz * 0.04, 0.38 + nz * 0.1, 0.18 + y * 0.12 + nz * 0.05);
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / h, nz = hh(i + k * 1000, 3); const c = new THREE.Color().setHSL(0.26 + nz * 0.05, 0.45 + nz * 0.12, 0.2 + y * 0.14 + nz * 0.05);
       if (nz > 0.86) c.setHSL(0.1, 0.1, 0.42 + y * 0.1); cols.push(c.r, c.g, c.b); pos.setX(i, pos.getX(i) * (1 + (nz - 0.5) * 0.12)); pos.setZ(i, pos.getZ(i) * (1 + (hh(i, 7) - 0.5) * 0.12)); }
     geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, M("kp_mat", () => new THREE.MeshLambertMaterial({ vertexColors: true }))); m.position.set(Math.cos(a) * d, -45, Math.sin(a) * d); m.rotation.y = hh(seed, k + 7) * 6; g.add(m); }
@@ -43,21 +43,21 @@ export const karstPeaks = (seed: number, n = 70, rMin = 70, rMax = 260) => { con
 const rockTex = (k: string, base: string) => { const t = ctex("rk_" + k, 256, 256, (c, r) => { c.fillStyle = base; c.fillRect(0, 0, 256, 256);
   for (let y = 0; y < 256; y += 6 + r() * 10) { c.fillStyle = `rgba(${r() < 0.5 ? "40,34,28" : "220,210,190"},${0.08 + r() * 0.12})`; c.fillRect(0, y, 256, 2 + r() * 4); }
   for (let k2 = 0; k2 < 700; k2++) { c.fillStyle = `rgba(${r() < 0.5 ? "30,26,22" : "200,196,180"},${r() * 0.18})`; c.fillRect(r() * 256, r() * 256, 2 + r() * 6, 2 + r() * 3); }
-  for (let k2 = 0; k2 < 26; k2++) { c.fillStyle = `rgba(70,110,50,${0.25 + r() * 0.3})`; c.beginPath(); c.ellipse(r() * 256, r() * 256, 10 + r() * 30, 5 + r() * 12, 0, 0, 7); c.fill(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  for (let k2 = 0; k2 < 60; k2++) { c.fillStyle = `rgba(70,110,50,${0.2 + r() * 0.3})`; c.beginPath(); c.ellipse(r() * 256, r() * 256, 3 + r() * 10, 2 + r() * 5, 0, 0, 7); c.fill(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 export const FLIGHT = 60, NSTEP = 180, RUN = 0.3, RISE = 0.2, STEP_Z = -2.6;
 /** where step i sits (its top centre), in cliff-local coordinates */
 export const stepPos = (i: number): [number, number, number] => { const f = Math.floor(i / FLIGHT), j = i % FLIGHT, dir = f % 2 ? -1 : 1;
   return [dir > 0 ? -9 + j * RUN : 9 - j * RUN, (f * FLIGHT + j + 1) * RISE, STEP_Z]; };
 /** the cliff mass, the base ledge and the 180 carved steps (an InstancedMesh: set .count to show only the steps carved so far) */
 export const cliff = () => { const g = new THREE.Group();
-  const rt = rockTex("cliff", "#8a8270"); rt.repeat.set(6, 8); const rock = new THREE.MeshLambertMaterial({ map: rt });
-  g.add(mesh(boxGeo(V(-16, -12, -16), V(16, 42, -3)), rock));
-  for (let k = 0; k < 14; k++) { const b = mesh(new THREE.DodecahedronGeometry(2 + hh(k, 1) * 3, 1), rock, [-15 + hh(k, 2) * 30, hh(k, 3) * 40, -4.2 - hh(k, 4) * 1.5]); b.scale.set(1.6, 1, 0.5); g.add(b); }
-  const lt = rockTex("ledge", "#7a7464"); lt.repeat.set(5, 2); g.add(mesh(boxGeo(V(-16, -12, -3), V(16, 0, 3.5)), new THREE.MeshLambertMaterial({ map: lt })));
+  const rt = rockTex("cliff", "#8a8472"); rt.repeat.set(10, 14); const rock = new THREE.MeshLambertMaterial({ map: rt });
+  g.add(mesh(boxGeo(V(-11, -12, -14), V(11, 40, -3)), rock));
+  for (let k = 0; k < 10; k++) { const b = mesh(new THREE.DodecahedronGeometry(3 + hh(k, 1) * 3, 1), rock, [(k % 2 ? -1 : 1) * (11 + hh(k, 2) * 2), hh(k, 3) * 38, -7 - hh(k, 4) * 3]); b.scale.set(0.8, 1.4, 1); g.add(b); }
+  const lt = rockTex("ledge", "#7a7464"); lt.repeat.set(8, 3); g.add(mesh(boxGeo(V(-16, -12, -3), V(16, 0, 3.5)), new THREE.MeshLambertMaterial({ map: lt })));
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(32, 6.5), M("cl_grass", () => new THREE.MeshLambertMaterial({ map: (() => { const t = ctex("cl_grassT", 256, 256, (c, r) => { c.fillStyle = "#5a7a38"; c.fillRect(0, 0, 256, 256);
     for (let k = 0; k < 4000; k++) { c.strokeStyle = ["#4a6a2c", "#6a8a42", "#7a9a4c"][k % 3]; c.beginPath(); const x = r() * 256, y = r() * 256; c.moveTo(x, y); c.lineTo(x + (r() - 0.5) * 4, y - 3 - r() * 6); c.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 2); return t; })() })));
   grass.rotation.x = -Math.PI / 2; grass.position.set(0, 0.01, 0.25); grass.receiveShadow = true; g.add(grass);
-  const stoneT = rockTex("step", "#a8a294"); const stone = new THREE.MeshLambertMaterial({ map: stoneT });
+  const stoneT = ctex("rk_stepplain", 128, 64, (c, r) => { c.fillStyle = "#b0aa9a"; c.fillRect(0, 0, 128, 64); for (let k2 = 0; k2 < 300; k2++) { c.fillStyle = `rgba(${r() < 0.5 ? "60,56,48" : "230,226,214"},${r() * 0.25})`; c.fillRect(r() * 128, r() * 64, 2 + r() * 4, 1 + r() * 2); } c.fillStyle = "rgba(40,36,30,0.35)"; c.fillRect(0, 0, 128, 3); }); const stone = new THREE.MeshLambertMaterial({ map: stoneT });
   const steps = new THREE.InstancedMesh(new THREE.BoxGeometry(RUN * 1.02, RISE * 1.05, 0.85), stone, NSTEP); const m4 = new THREE.Matrix4();
   for (let i = 0; i < NSTEP; i++) { const [x, y, z] = stepPos(i); m4.makeTranslation(x, y - RISE / 2, z + (hh(i, 9) - 0.5) * 0.04); steps.setMatrixAt(i, m4); }
   steps.castShadow = true; steps.receiveShadow = true; g.add(steps);
@@ -72,9 +72,9 @@ export const cliff = () => { const g = new THREE.Group();
   const pineM = L("cl_pine", "#2e4a2a"), trunk = L("cl_trunk", "#4a3424"), shrub = ["#4a6a30", "#5a7a38", "#3a5a2a"].map((c, i) => L("cl_sh" + i, c));
   const pine = (x: number, y: number, z: number, s: number) => { const p = new THREE.Group(); p.position.set(x, y, z); p.scale.setScalar(s); p.add(mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.2, 6), trunk, [0, 0.6, 0]));
     for (let k = 0; k < 4; k++) { const c = mesh(new THREE.ConeGeometry(0.9 - k * 0.18, 0.9, 8), pineM, [0, 1.0 + k * 0.5, 0]); c.rotation.z = (hh(k + x * 10, 2) - 0.5) * 0.2; p.add(c); } g.add(p); };
-  for (let k = 0; k < 16; k++) pine(-15 + hh(k, 11) * 30, 2 + hh(k, 12) * 36, -3.4, 0.8 + hh(k, 13) * 0.8);
+  for (let k = 0; k < 16; k++) pine(-10 + hh(k, 11) * 20, 2 + hh(k, 12) * 36, -3.4, 0.8 + hh(k, 13) * 0.8);
   for (let k = 0; k < 8; k++) pine(-14 + k * 4 + hh(k, 21), 0, -2.0 + hh(k, 22) * 0.3, 1.0 + hh(k, 23) * 0.5);
-  for (let k = 0; k < 60; k++) { const s = mesh(new THREE.IcosahedronGeometry(0.25 + hh(k, 31) * 0.35, 0), shrub[k % 3], [-15 + hh(k, 32) * 30, hh(k, 33) * 38, -3.0 - hh(k, 34) * 0.4]); s.scale.y = 0.7; g.add(s); }
+  for (let k = 0; k < 60; k++) { const s = mesh(new THREE.IcosahedronGeometry(0.25 + hh(k, 31) * 0.35, 0), shrub[k % 3], [-10.5 + hh(k, 32) * 21, hh(k, 33) * 38, -3.0 - hh(k, 34) * 0.4]); s.scale.y = 0.7; g.add(s); }
   return { g, steps, ramp };
 };
 
@@ -143,8 +143,8 @@ export const toolRow = () => { const g = new THREE.Group(), iron = M("tl_iron", 
 /** hammer in the right hand, chisel in the left (front cards) */
 export const chisel = (p: Pen) => { const g = p.g, [lx, ly] = HANDS.l, [rx, ry] = HANDS.r; g.save(); g.lineCap = "round";
   g.strokeStyle = INK; g.lineWidth = 16; g.beginPath(); g.moveTo(lx, ly - 20); g.lineTo(lx + 10, ly + 70); g.stroke(); g.strokeStyle = "#9a9aa2"; g.lineWidth = 9; g.beginPath(); g.moveTo(lx, ly - 20); g.lineTo(lx + 10, ly + 70); g.stroke();
-  g.strokeStyle = INK; g.lineWidth = 15; g.beginPath(); g.moveTo(rx, ry + 10); g.lineTo(rx - 18, ry - 70); g.stroke(); g.strokeStyle = "#8a5a32"; g.lineWidth = 8; g.beginPath(); g.moveTo(rx, ry + 10); g.lineTo(rx - 18, ry - 70); g.stroke();
-  g.fillStyle = "#5a5a62"; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.roundRect(rx - 50, ry - 96, 64, 34, 6); g.fill(); g.stroke(); g.restore(); };
+  g.strokeStyle = INK; g.lineWidth = 15; g.beginPath(); g.moveTo(rx - 10, ry + 6); g.lineTo(rx + 70, ry - 20); g.stroke(); g.strokeStyle = "#8a5a32"; g.lineWidth = 8; g.beginPath(); g.moveTo(rx - 10, ry + 6); g.lineTo(rx + 70, ry - 20); g.stroke();
+  g.fillStyle = "#5a5a62"; g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.roundRect(rx + 56, ry - 50, 34, 62, 6); g.fill(); g.stroke(); g.restore(); };
 /** a conical straw hat on the last drawn head */
 export const strawHat = (p: Pen) => { const g = p.g, u = HEADC.u, cx = HEADC.x, cy = HEADC.y - 44 * u; g.save(); g.fillStyle = "#d8b878"; g.strokeStyle = INK; g.lineWidth = 3.5 * u;
   g.beginPath(); g.moveTo(cx - 72 * u, cy + 14 * u); g.lineTo(cx, cy - 34 * u); g.lineTo(cx + 72 * u, cy + 14 * u); g.quadraticCurveTo(cx, cy + 26 * u, cx - 72 * u, cy + 14 * u); g.fill(); g.stroke();

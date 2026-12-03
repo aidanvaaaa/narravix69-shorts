@@ -41,8 +41,8 @@ const cam = (o: V3, pos: V3, look: V3, fov: number, roll = 0): Cam => ({ pos: O(
 const add3 = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const C40 = SP(CARVE_I);
 // the loop frame: close on the old man carving; the film ends where it begins
-export const LOOP_A: Cam = { pos: add3(C40, [-1.3, 0.75, 1.75]), look: add3(C40, [0.15, 0.55, 0.0]), fov: 42, roll: 0.01 };
-const WIDE_H: Cam = { pos: [-7, 15, 14], look: [0, 13, -3], fov: 54 };
+export const LOOP_A: Cam = { pos: add3(C40, [1.5, 1.45, 0.9]), look: add3(C40, [-2.0, 0.1, 2.2]), fov: 46, roll: 0.01 };
+const WIDE_H: Cam = { pos: [16, 15, 20], look: [0, 12, -3], fov: 56 };
 /** how many steps exist at time t (steps appear as they are carved) */
 export const stepsAt = (t: number, id: number) => {
   if (id === 13) return Math.floor(1 + clamp01((t - KW.carving) / (S[13] - KW.carving)) * 2);
@@ -55,7 +55,7 @@ export const carveI = (t: number, id: number) => Math.max(0, stepsAt(t, id) - 1)
 
 const CAMS: Key[][] = [
   // 1 HOOK: close on an old man hammering a step... crane out: thousands of steps zigzag up a misty cliff; she waits above
-  [K(S[0], LOOP_A), K(S[0] + 0.02, { pos: add3(C40, [-1.6, 0.9, 2.2]), look: add3(C40, [0.15, 0.6, 0]), fov: 44 }, 2.2), K(S[0] + 2.3, WIDE_H, 3.6)],
+  [K(S[0], LOOP_A), K(S[0] + 0.02, { pos: add3(C40, [1.8, 1.6, 1.3]), look: add3(C40, [-2.0, 0.1, 2.2]), fov: 48 }, 2.2), K(S[0] + 2.3, WIDE_H, 3.6)],
   // 2 the 1950s: a tiny village in China
   glide(1, cam(VILLAGE, [0.0, 4.2, 13], [0.0, 1.6, -3], 52, 0.0), cam(VILLAGE, [0.0, 3.6, 10.5], [0.0, 1.5, -3], 50, 0.0)),
   // 3 a teenage boy named Liu fell in love
@@ -72,35 +72,35 @@ const CAMS: Key[][] = [
   // 8 so they ran away, together (night, a lantern)
   glide(7, cam(VILLAGE, [1.0, 1.35, 7.0], [0.0, 1.0, 1.0], 48, 0.0), cam(VILLAGE, [0.9, 1.3, 6.4], [0.0, 1.0, 1.5], 46, 0.0)),
   // 9 up a mountain, where nobody could judge them (dawn mist)
-  glide(8, cam(CLIFF, [-13, 3.2, 9], [-5.5, 2.4, -2.6], 52, 0.0), cam(CLIFF, [-12, 3.6, 8], [-5.0, 2.8, -2.6], 50, 0.0)),
+  glide(8, cam(CLIFF, [-1.0, 4.2, 3.2], [-8.0, 1.6, 1.0], 50, 0.0), cam(CLIFF, [-1.5, 4.4, 2.8], [-8.0, 1.8, 1.2], 48, 0.0)),
   // 10 they lived in a cave... just each other
   glide(9, cam(CAVE, [0.8, 1.2, 2.0], [0.0, 0.8, -1.0], 46, 0.0), cam(CAVE, [0.6, 1.15, 1.5], [0.0, 0.8, -1.0], 43, 0.0)),
   // 11 the mountain was so steep... one day Xu slipped and got hurt
-  glide(10, cam(CLIFF, [-0.6, 5.6, 2.2], [-3.0, 4.5, -2.6], 48, 0.0), cam(CLIFF, [-0.9, 5.4, 1.6], [-3.0, 4.4, -2.6], 46, 0.0)),
+  glide(10, cam(CLIFF, [-5.6, 4.6, 1.4], [-2.6, 4.6, -1.6], 48, 0.0), cam(CLIFF, [-5.3, 4.6, 0.9], [-2.6, 4.6, -1.6], 46, 0.0)),
   // 12 so Liu made her a promise
-  glide(11, cam(CLIFF, [-2.2, 4.85, -0.9], [-3.0, 4.6, -2.6], 40, 0.0), cam(CLIFF, [-2.35, 4.82, -1.2], [-3.0, 4.6, -2.6], 37, 0.0)),
+  glide(11, cam(CLIFF, [-1.9, 5.3, -0.2], [-2.9, 5.0, -2.4], 44, 0.0), cam(CLIFF, [-2.05, 5.28, -0.5], [-2.9, 5.0, -2.4], 41, 0.0)),
   // 13 he picked up a chisel and started carving steps into the rock
-  glide(12, cam(CLIFF, [-7.4, 1.3, 0.6], [-9.0, 0.6, -2.6], 44, 0.0), cam(CLIFF, [-7.7, 1.2, 0.1], [-9.0, 0.6, -2.6], 41, 0.0)),
+  glide(12, cam(CLIFF, [-6.9, 1.4, 0.4], [-9.6, 0.5, -1.4], 46, 0.0), cam(CLIFF, [-7.2, 1.3, 0.0], [-9.6, 0.5, -1.4], 43, 0.0)),
   // 14 one step. then another. every single day. (the camera climbs with him)
-  [K(S[13], (t) => { const p = SP(carveI(t, 14)); return { pos: add3(p, [1.6, 1.4, 3.2]), look: add3(p, [-0.4, 0.6, 0]), fov: 48 }; })],
+  [K(S[13], (t) => { const p = SP(carveI(t, 14)); return { pos: add3(p, [2.4, 1.6, 2.6]), look: add3(p, [-1.0, 0.4, 0.8]), fov: 50 }; })],
   // 15 for over 50 years (seasons turn; the staircase climbs the cliff)
-  glide(14, cam(CLIFF, [-3.5, 9.5, 18], [0.0, 15, -3], 56, 0.0), cam(CLIFF, [-4.0, 11, 19], [0.0, 17, -3], 56, 0.0)),
+  glide(14, cam(CLIFF, [17, 10, 22], [-1.0, 14, -3], 56, 0.0), cam(CLIFF, [18, 12, 23], [-1.0, 17, -3], 56, 0.0)),
   // 16 in 2001, hikers found the old couple... couldn't believe what they saw
   glide(15, cam(CLIFF, [-5.2, 1.6, 4.8], [-8.2, 1.2, -1.6], 46, 0.0), cam(CLIFF, [-5.5, 1.55, 4.2], [-8.2, 1.2, -1.6], 44, 0.0)),
   // 17 6,208 hand-carved steps, all the way down the mountain (from the top, down into the mist)
-  glide(16, cam(CLIFF, [7.0, 40, 7.0], [-1.0, 20, -3.0], 52, 0.0), cam(CLIFF, [9.0, 33, 12.0], [-1.0, 12, -3.0], 54, 0.0)),
+  glide(16, cam(CLIFF, [14, 41, 10], [-1.0, 20, -3.0], 54, 0.0), cam(CLIFF, [17, 34, 16], [-1.0, 12, -3.0], 56, 0.0)),
   // 18 he wore out more than 20 tools... just so she'd never fall again
   glide2(17, cam(CLIFF, [-10.6, 0.9, 1.6], [-11.0, 0.12, 0.6], 40, 0.0), cam(CLIFF, [-10.7, 0.75, 1.35], [-11.0, 0.12, 0.6], 36, 0.0), KW.never - 0.4,
     { pos: add3(SP(24), [1.2, 1.1, 2.6]), look: add3(SP(22), [0, 0.8, 0]), fov: 46 }, { pos: add3(SP(24), [1.0, 1.05, 2.2]), look: add3(SP(22), [0, 0.8, 0]), fov: 44 }),
   // 19 China named it the greatest love story of the year (dusk, lanterns, fireworks)
   glide(18, cam(VILLAGE, [0.0, 1.7, 6.0], [0.0, 1.6, -0.5], 52, 0.0), cam(VILLAGE, [0.0, 1.65, 5.2], [0.0, 1.7, -0.5], 50, 0.0)),
   // 20 today couples come from all over the country to climb it, holding hands (sunset)
-  glide(19, cam(CLIFF, [-6.5, 3.4, 6.5], [-2.0, 4.0, -2.6], 50, 0.0), cam(CLIFF, [-6.0, 3.6, 5.8], [-2.0, 4.2, -2.6], 48, 0.0)),
+  glide(19, cam(CLIFF, [7.5, 6.5, 5.5], [-3.0, 4.0, -1.0], 50, 0.0), cam(CLIFF, [7.0, 6.6, 5.0], [-3.0, 4.2, -1.0], 48, 0.0)),
   // 21 they call it the Ladder of Love (the gate)
   glide(20, cam(CLIFF, [-10.5, 1.5, 6.2], [-10.5, 2.7, -1.2], 50, 0.0), cam(CLIFF, [-10.5, 1.5, 5.4], [-10.5, 2.8, -1.2], 50, 0.0)),
   // 22 because one man loved one woman so much... (the old couple at sunset; then back into the hook frame)
-  [K(S[21], { pos: add3(SP(LANDING_I), [-1.8, 1.0, 3.0]), look: add3(SP(LANDING_I), [0.2, 0.9, 0]), fov: 44 }),
-    K(S[21] + 0.02, { pos: add3(SP(LANDING_I), [-2.1, 1.1, 3.6]), look: add3(SP(LANDING_I), [0.2, 0.9, 0]), fov: 46 }, Math.max(0.6, KW.much - S[21] - 0.2)),
+  [K(S[21], { pos: add3(SP(LANDING_I), [-1.6, 1.2, 2.6]), look: add3(SP(LANDING_I), [0.3, 1.0, 0.3]), fov: 46 }),
+    K(S[21] + 0.02, { pos: add3(SP(LANDING_I), [-2.0, 1.4, 3.4]), look: add3(SP(LANDING_I), [0.3, 1.0, 0.3]), fov: 48 }, Math.max(0.6, KW.much - S[21] - 0.2)),
     K(KW.much - 0.15, LOOP_A, Math.max(0.6, TOTAL_S - KW.much + 0.15))],
 ];
 export const camAt = (f: number): Cam => {

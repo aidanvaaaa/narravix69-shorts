@@ -62,7 +62,7 @@ export class LWorld {
   private pool = new Pool(); private actors: Actor[] = []; private fxs: Fx[] = [];
   private sun: THREE.DirectionalLight; private hemi: THREE.HemisphereLight; private lamp: THREE.PointLight;
   private bds: Record<string, THREE.Mesh> = {}; private catcher: THREE.Mesh; private sky: THREE.Mesh; private peaks: THREE.Group;
-  private cl!: ReturnType<typeof cliff>; private v = new THREE.Vector3();
+  private cl!: ReturnType<typeof cliff>; private v = new THREE.Vector3(); private gate!: THREE.Object3D; private tools!: THREE.Object3D; private plinths!: THREE.Group;
 
   constructor(A: Assets) {
     const R = this.root;
@@ -78,8 +78,8 @@ export class LWorld {
     const add = <T extends THREE.Object3D>(o: T, p?: V3, ry = 0) => { if (p) o.position.set(...p); o.rotation.y = ry; o.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); R.add(o); return o; };
     // ---- the cliff + staircase, the gate, the bronze-statue plinths, the tools ----
     this.cl = cliff(); add(this.cl.g, CLIFF);
-    add(paifang(), [CLIFF[0] - 10.5, 0, -1.0]); add(toolRow(), [CLIFF[0] - 11.0, 0, 0.6], 0.2);
-    for (const x of [-13.6, -7.4]) add(new THREE.Mesh(boxGeo(V(-0.4, 0, -0.4), V(0.4, 0.6, 0.4)), new THREE.MeshLambertMaterial({ color: "#8a867a" })), [CLIFF[0] + x, 0, 0.2]);
+    this.gate = add(paifang(), [CLIFF[0] - 10.5, 0, -1.0]); this.tools = add(toolRow(), [CLIFF[0] - 11.0, 0, 0.6], 0.2);
+    this.plinths = new THREE.Group(); R.add(this.plinths); for (const x of [-13.6, -7.4]) { const pl = new THREE.Mesh(boxGeo(V(-0.4, 0, -0.4), V(0.4, 0.6, 0.4)), new THREE.MeshLambertMaterial({ color: "#8a867a" })); pl.position.set(CLIFF[0] + x, 0, 0.2); this.plinths.add(pl); }
     // ---- the village: houses around a little square, a well, terraces falling away in front ----
     { const V0 = VILLAGE[0];
       ([[-6.2, -5, 0], [0, -5.4, 0], [6.2, -5, 0], [-9.6, 0.5, Math.PI / 2], [9.6, 0.5, -Math.PI / 2], [-12, -9, 0.2], [5, -11, -0.1], [-3, -12, 0]] as [number, number, number][]).forEach(([x, z, ry], i) => add(cnHouse(i), [V0 + x, 0, z], ry));
@@ -117,12 +117,12 @@ export class LWorld {
       for (const [n, m] of Object.entries(this.bds)) { m.visible = n === bn; if (!m.visible) continue; m.position.set(c0.pos[0], BD_CFG[n].h, c0.pos[2]); m.rotation.y = 2 * Math.PI * (1 - u0) - Math.PI - ang; (m.material as THREE.MeshBasicMaterial).color.set(tint); }
       this.catcher.position.set(c0.pos[0], 0.003, c0.pos[2]); this.catcher.visible = bn !== ""; }
     const MD: Record<Mood, { top: string; hor: string; sunC: string; sun: string; sunI: number; hemi: number; dir: V3; lit: V3; shade: V3; ch: V3; fog: [number, number] }> = {
-      day: { top: "#6a9ad0", hor: "#dce8e4", sunC: "#fff0d0", sun: "#fff2e0", sunI: 2.2, hemi: 0.6, dir: [-0.45, 0.72, 0.5], lit: [1.5, 1.45, 1.32], shade: [0.5, 0.5, 0.6], ch: [1, 1, 1], fog: [40, 300] },
-      mist: { top: "#a8b8c4", hor: "#eef0ec", sunC: "#fff8e8", sun: "#f4f0e8", sunI: 1.5, hemi: 0.7, dir: [-0.4, 0.7, 0.5], lit: [1.38, 1.38, 1.34], shade: [0.55, 0.56, 0.62], ch: [0.98, 0.98, 1.0], fog: [18, 190] },
-      dawn: { top: "#8aa0c8", hor: "#f8d8c0", sunC: "#ffd8a0", sun: "#ffd8b0", sunI: 1.8, hemi: 0.6, dir: [0.6, 0.35, -0.6], lit: [1.5, 1.32, 1.18], shade: [0.5, 0.48, 0.6], ch: [1.04, 0.98, 0.94], fog: [20, 200] },
+      day: { top: "#6a9ad0", hor: "#dce8e4", sunC: "#fff0d0", sun: "#fff2e0", sunI: 2.2, hemi: 0.6, dir: [-0.45, 0.72, 0.5], lit: [1.5, 1.45, 1.32], shade: [0.5, 0.5, 0.6], ch: [1, 1, 1], fog: [70, 560] },
+      mist: { top: "#a8b8c4", hor: "#eef0ec", sunC: "#fff8e8", sun: "#f4f0e8", sunI: 1.5, hemi: 0.7, dir: [-0.4, 0.7, 0.5], lit: [1.38, 1.38, 1.34], shade: [0.55, 0.56, 0.62], ch: [0.98, 0.98, 1.0], fog: [35, 360] },
+      dawn: { top: "#8aa0c8", hor: "#f8d8c0", sunC: "#ffd8a0", sun: "#ffd8b0", sunI: 2.3, hemi: 0.75, dir: [0.6, 0.35, -0.6], lit: [1.5, 1.32, 1.18], shade: [0.5, 0.48, 0.6], ch: [1.04, 0.98, 0.94], fog: [35, 340] },
       night: { top: "#0e1630", hor: "#2a3458", sunC: "#000000", sun: "#a8b8f0", sunI: 0.7, hemi: 0.35, dir: [-0.5, 0.6, 0.4], lit: [0.8, 0.85, 1.1], shade: [0.2, 0.22, 0.36], ch: [0.72, 0.74, 0.94], fog: [30, 220] },
       dusk: { top: "#3a3a6a", hor: "#f0a070", sunC: "#ffb070", sun: "#ffb080", sunI: 1.4, hemi: 0.5, dir: [0.5, 0.25, -0.7], lit: [1.4, 1.1, 0.95], shade: [0.4, 0.34, 0.5], ch: [1.0, 0.88, 0.84], fog: [30, 240] },
-      sunset: { top: "#5a6aa8", hor: "#ffc080", sunC: "#ffcf8a", sun: "#ffc080", sunI: 2.2, hemi: 0.55, dir: [0.55, 0.3, 0.6], lit: [1.7, 1.38, 1.05], shade: [0.55, 0.45, 0.56], ch: [1.08, 0.95, 0.84], fog: [35, 260] },
+      sunset: { top: "#5a6aa8", hor: "#ffc080", sunC: "#ffcf8a", sun: "#ffc080", sunI: 2.2, hemi: 0.55, dir: [0.55, 0.3, 0.6], lit: [1.7, 1.38, 1.05], shade: [0.55, 0.45, 0.56], ch: [1.08, 0.95, 0.84], fog: [60, 480] },
       cave: { top: "#000000", hor: "#000000", sunC: "#000000", sun: "#ffc890", sunI: 1.1, hemi: 0.45, dir: [0.3, 0.6, 0.6], lit: [1.3, 1.1, 0.9], shade: [0.36, 0.3, 0.32], ch: [0.96, 0.86, 0.76], fog: [100, 500] },
       spring: { top: "#7aa8d8", hor: "#f4e8ec", sunC: "#fff0e0", sun: "#fff2e8", sunI: 2.0, hemi: 0.65, dir: [-0.45, 0.72, 0.5], lit: [1.5, 1.44, 1.38], shade: [0.52, 0.5, 0.6], ch: [1, 1, 1], fog: [35, 260] },
       autumn: { top: "#7a98c0", hor: "#f0d8b0", sunC: "#ffd8a0", sun: "#ffd8a8", sunI: 2.0, hemi: 0.6, dir: [-0.4, 0.55, 0.5], lit: [1.6, 1.38, 1.1], shade: [0.5, 0.42, 0.45], ch: [1.05, 0.96, 0.86], fog: [35, 260] },
@@ -138,7 +138,7 @@ export class LWorld {
     CHAR.uCharTint.value.set(...m0.ch); CHAR.uCharShade.value = L0.charShade; CHAR.uGrad.value = L0.charGrad; CHAR.uBodyGrad.value = L0.bodyGrad; CHAR.uSideTint.value.set(...L0.sideTint);
     this.lamp.intensity = id === 10 ? 4 : id === 8 ? 2.5 : 0; if (id === 10) this.lamp.position.set(CAVE[0], 0.6, -0.6); if (id === 8) this.lamp.position.set(VILLAGE[0] + 0.2, 1.2, 3.0);
     // the staircase: only the steps carved so far
-    this.cl.steps.count = Math.min(NSTEP, stepsAt(t, id)); this.cl.ramp.visible = id >= 9 && id <= 13;
+    this.cl.steps.count = Math.min(NSTEP, stepsAt(t, id)); this.cl.ramp.visible = id >= 9 && id <= 13; this.gate.visible = id >= 20; this.tools.visible = id === 18; this.plinths.visible = id === 21;
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const light2D = (mirror: boolean) => Math.round(Math.atan2(-sunDir.y, sunDir.dot(right) * (mirror ? -1 : 1)) / (Math.PI / 4)) * (Math.PI / 4);
 
@@ -238,7 +238,7 @@ export class LWorld {
       onStep("liuO", LIU_O, 3, "smile", { seed: 1, pose: { r: [1.2, -0.6] } }, 0.25); onStep("xuO", XU_O, 1, "smile_closed", { seed: 2, mirror: true }, 0.4);
       text("2001", [CLIFF[0] - 7.5, 3.4, -1.2], T0 + 0.1, 1.6, "#ffe8c0", 2.2);
     } else if (id === 17) { // 6,208 hand-carved steps, all the way down
-      text("6,208", [CLIFF[0] + 1, 30, -1.0], KW["208"] - 0.5, 9, "#ffe8c0", 4.0); text("STEPS", [CLIFF[0] + 1, 26.5, -1.0], KW["208"] + 0.4, 5, "#ffffff", 3.2);
+      text("6,208", [CLIFF[0] + 6, 31, 2.0], KW["208"] - 0.5, 6.5, "#ffe8c0", 4.0); text("STEPS", [CLIFF[0] + 6, 28, 2.0], KW["208"] + 0.4, 4, "#ffffff", 3.2);
       mist(0, -10, 8, 6, 0.6); for (let k = 0; k < 10; k++) { const i = 20 + k * 16; onStep("sv" + k, k % 2 ? XU_O : LIU_O, i, "smile", { seed: k % 2 ? 2 : 1, mirror: k % 2 === 1 }, 0.2); if (k > 0) break; }
     } else if (id === 18) { // the worn-out tools... just so she'd never fall again
       if (t < KW.never - 0.4) sparkle([CLIFF[0] - 11, 0.35, 0.6], 0.25, KW.tools);
