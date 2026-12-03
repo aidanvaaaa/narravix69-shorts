@@ -147,3 +147,111 @@ export const monument = () => { const g = new THREE.Group(), gran = L("mn_gran",
     for (let s = 0; s < 22; s++) { const st = craneString(8, k * 30 + s, 0.06); st.position.set(-0.6 + (s % 11) * 0.12, 1.55, -0.2 + Math.floor(s / 11) * 0.3); bx.add(st); }
     bx.add(new THREE.Mesh(boxGeo(V(-0.72, 0.5, -0.37), V(0.72, 1.65, 0.37)), M("mn_glass", () => new THREE.MeshPhongMaterial({ color: "#d8e8f0", transparent: true, opacity: 0.15, depthWrite: false, shininess: 100 })))); }
   return g; };
+
+// ---------------- built interiors (so the hospital, corridor and barber shop are real rooms, not floating sets) ----------------
+const tileTex = (k: string, a: string, b: string, n = 8) => { const t = ctex("it_" + k, 256, 256, (c) => { const s = 256 / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { c.fillStyle = (i + j) % 2 ? a : b; c.fillRect(i * s, j * s, s, s); }
+    c.strokeStyle = "rgba(0,0,0,0.12)"; c.lineWidth = 2; for (let i = 0; i <= n; i++) { c.beginPath(); c.moveTo(i * s, 0); c.lineTo(i * s, 256); c.moveTo(0, i * s); c.lineTo(256, i * s); c.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+/** a 1950s hospital wall: cream plaster above, green paint below, a wooden rail between */
+const wallTex = (k: string, top: string, low: string) => { const t = ctex("iw_" + k, 256, 512, (c, r) => { c.fillStyle = top; c.fillRect(0, 0, 256, 512); c.fillStyle = low; c.fillRect(0, 330, 256, 182);
+    c.fillStyle = "#7a5a3a"; c.fillRect(0, 322, 256, 12); for (let k2 = 0; k2 < 900; k2++) { c.fillStyle = `rgba(0,0,0,${r() * 0.04})`; c.fillRect(r() * 256, r() * 512, 3, 3); } }); t.wrapS = THREE.RepeatWrapping; return t; };
+const box = (g: THREE.Group, a: THREE.Vector3, b: THREE.Vector3, m: THREE.Material) => { const me = new THREE.Mesh(boxGeo(a, b), m); me.castShadow = true; me.receiveShadow = true; g.add(me); return me; };
+/** walls with UVs per metre so the paint band sits at a fixed height */
+const wallMat = (k: string, top: string, low: string, w: number) => { const t = wallTex(k, top, low).clone(); t.needsUpdate = true; t.repeat.set(w / 1.4, 1); return new THREE.MeshLambertMaterial({ map: t }); };
+const wallPlane = (g: THREE.Group, w: number, h: number, m: THREE.Material, pos: [number, number, number], ry: number) => { const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); me.position.set(...pos); me.rotation.y = ry; me.receiveShadow = true; g.add(me); return me; };
+
+/** the hospital room: x -1.8..1.8, z -3.0..2.4, ceiling 2.8; a window hole in the back wall at x -0.9 (1.1 x 1.3, centre y 1.55) */
+export const hospitalRoom = () => { const g = new THREE.Group(), H = 2.8, X = 1.8, Z0 = -3.0, Z1 = 2.4;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, Z1 - Z0), new THREE.MeshLambertMaterial({ map: (() => { const t = tileTex("hosp", "#b8c4bc", "#d8ddd4"); t.repeat.set(4, 6); return t; })() }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.002, (Z0 + Z1) / 2); floor.receiveShadow = true; g.add(floor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, Z1 - Z0), L("ir_ceil", "#efeae0")); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, (Z0 + Z1) / 2); g.add(ceil);
+  const back = new THREE.MeshLambertMaterial({ map: (() => { const t = wallTex("hosp", "#ece4d0", "#8aa898").clone(); t.needsUpdate = true; return t; })() });
+  // back wall in four pieces around the window
+  const wx0 = -1.45, wx1 = -0.35, wy0 = 0.9, wy1 = 2.2;
+  const piece = (x0: number, x1: number, y0: number, y1: number) => { const me = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), back.clone()); const t = (me.material as THREE.MeshLambertMaterial).map!.clone(); t.needsUpdate = true;
+    t.repeat.set((x1 - x0) / 1.4, (y1 - y0) / H); t.offset.set(0, y0 / H); (me.material as THREE.MeshLambertMaterial).map = t; me.position.set((x0 + x1) / 2, (y0 + y1) / 2, Z0); me.receiveShadow = true; g.add(me); };
+  piece(-X, wx0, 0, H); piece(wx1, X, 0, H); piece(wx0, wx1, 0, wy0); piece(wx0, wx1, wy1, H);
+  wallPlane(g, Z1 - Z0, H, wallMat("hL", "#ece4d0", "#8aa898", Z1 - Z0), [-X, H / 2, (Z0 + Z1) / 2], Math.PI / 2);
+  wallPlane(g, Z1 - Z0, H, wallMat("hR", "#ece4d0", "#8aa898", Z1 - Z0), [X, H / 2, (Z0 + Z1) / 2], -Math.PI / 2);
+  wallPlane(g, 2 * X, H, wallMat("hF", "#ece4d0", "#8aa898", 2 * X), [0, H / 2, Z1], Math.PI);
+  const wood = L("ir_wood", "#7a5a3a"), white = L("ir_white", "#f4f2ec");
+  // window frame + sill + cross bars
+  box(g, V(wx0 - 0.06, wy0 - 0.06, Z0 - 0.02), V(wx1 + 0.06, wy0, Z0 + 0.12), wood); box(g, V(wx0 - 0.06, wy1, Z0 - 0.02), V(wx1 + 0.06, wy1 + 0.06, Z0 + 0.04), wood);
+  for (const x of [wx0 - 0.06, wx1]) box(g, V(x, wy0, Z0 - 0.02), V(x + 0.06, wy1, Z0 + 0.04), wood);
+  box(g, V((wx0 + wx1) / 2 - 0.02, wy0, Z0 - 0.01), V((wx0 + wx1) / 2 + 0.02, wy1, Z0 + 0.03), wood); box(g, V(wx0, (wy0 + wy1) / 2 - 0.02, Z0 - 0.01), V(wx1, (wy0 + wy1) / 2 + 0.02, Z0 + 0.03), wood);
+  // a white curtain gathered at the window side
+  const cur = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 1.5), new THREE.MeshLambertMaterial({ map: ctex("ir_curt", 128, 256, (c) => { c.fillStyle = "#f8f4ec"; c.fillRect(0, 0, 128, 256); c.fillStyle = "rgba(160,150,140,0.35)"; for (let x = 8; x < 128; x += 22) c.fillRect(x, 0, 8, 256); }), side: THREE.DoubleSide }));
+  cur.position.set(wx1 + 0.22, 1.55, Z0 + 0.08); g.add(cur); box(g, V(wx0 - 0.3, wy1 + 0.12, Z0 + 0.04), V(wx1 + 0.45, wy1 + 0.15, Z0 + 0.1), L("ir_rail", "#c8c8c8"));
+  // ceiling lights
+  for (const z of [-1.6, 0.6]) { box(g, V(-0.5, H - 0.08, z - 0.12), V(0.5, H, z + 0.12), white); const lt = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.18), new THREE.MeshBasicMaterial({ color: "#fffbe8" })); lt.rotation.x = Math.PI / 2; lt.position.set(0, H - 0.085, z); g.add(lt); }
+  // the door on the left wall, a sink, a clock, an IV stand, a chair, a cabinet
+  box(g, V(-X, 0, -0.1), V(-X + 0.04, 2.1, 0.85), L("ir_door", "#9a7a54")); box(g, V(-X + 0.04, 1.0, 0.7), V(-X + 0.08, 1.06, 0.78), L("ir_knob", "#c8b070"));
+  box(g, V(-X, 2.1, -0.16), V(-X + 0.06, 2.18, 0.91), wood);
+  box(g, V(-X + 0.02, 0.8, -2.55), V(-X + 0.5, 0.95, -2.1), white); box(g, V(-X + 0.02, 0, -2.45), V(-X + 0.12, 0.8, -2.2), white);
+  const clock = new THREE.Mesh(new THREE.CircleGeometry(0.16, 24), new THREE.MeshBasicMaterial({ map: ctex("ir_clock", 128, 128, (c) => { c.fillStyle = "#f8f4ea"; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill(); c.strokeStyle = "#2a2a2a"; c.lineWidth = 6; c.stroke();
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; c.fillStyle = "#2a2a2a"; c.fillRect(64 + Math.cos(a) * 48 - 2, 64 + Math.sin(a) * 48 - 2, 5, 5); } c.lineWidth = 5; c.beginPath(); c.moveTo(64, 64); c.lineTo(64, 28); c.moveTo(64, 64); c.lineTo(92, 70); c.stroke(); }) }));
+  clock.position.set(0.9, 2.25, Z0 + 0.01); g.add(clock);
+  const iv = new THREE.Group(); iv.position.set(-0.75, 0, -2.2); g.add(iv); const steel = L("ir_steel", "#c8ccd2");
+  iv.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.9, 8), steel, [0, 0.95, 0])); iv.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 5), steel, [0, 0.02, 0]));
+  iv.add(mesh(boxGeo(V(-0.06, 1.62, -0.025), V(0.06, 1.82, 0.025)), M("ir_bag", () => new THREE.MeshPhongMaterial({ color: "#e8f4ff", transparent: true, opacity: 0.7 }))));
+  const tube = new THREE.CatmullRomCurve3([V(0, 1.62, 0), V(0.1, 1.3, 0.05), V(0.45, 1.0, 0.1), V(0.7, 0.85, 0.1)]); iv.add(mesh(new THREE.TubeGeometry(tube, 20, 0.004, 4), M("ir_tube", () => new THREE.MeshBasicMaterial({ color: "#d8e8f0" }))));
+  const chair = new THREE.Group(); chair.position.set(1.15, 0, -1.35); chair.rotation.y = -0.6; g.add(chair);
+  box(chair, V(-0.22, 0.42, -0.22), V(0.22, 0.46, 0.22), wood); box(chair, V(-0.22, 0.46, -0.24), V(0.22, 0.9, -0.2), wood); for (const [x, z] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) box(chair, V(x - 0.02, 0, z - 0.02), V(x + 0.02, 0.42, z + 0.02), wood);
+  box(g, V(1.3, 0, -2.95), V(1.78, 1.1, -2.45), L("ir_cab", "#d8d0c0"));
+  for (let k = 0; k < 3; k++) box(g, V(1.32, 0.15 + k * 0.33, -2.44), V(1.76, 0.17 + k * 0.33, -2.43), wood);
+  return g; };
+
+/** the hospital corridor: x -1.3..1.3, z 2.5..-14, doors along both walls, lights, a bench, a bright window at the end */
+export const corridor = () => { const g = new THREE.Group(), H = 2.8, X = 1.3, Z0 = -14, Z1 = 2.5;
+  const fl = (() => { const t = tileTex("corr", "#a8b0a8", "#c8ccc4"); t.repeat.set(3, 18); return t; })();
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, Z1 - Z0), new THREE.MeshLambertMaterial({ map: fl })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.002, (Z0 + Z1) / 2); floor.receiveShadow = true; g.add(floor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, Z1 - Z0), L("ic_ceil", "#efeae0")); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, (Z0 + Z1) / 2); g.add(ceil);
+  for (const sx of [-1, 1]) wallPlane(g, Z1 - Z0, H, wallMat("c" + sx, "#ece4d0", "#8aa898", Z1 - Z0), [sx * X, H / 2, (Z0 + Z1) / 2], -sx * Math.PI / 2);
+  const end = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, H), new THREE.MeshBasicMaterial({ map: ctex("ic_end", 256, 280, (c) => { c.fillStyle = "#ece4d0"; c.fillRect(0, 0, 256, 280); const gr = c.createLinearGradient(0, 40, 0, 220); gr.addColorStop(0, "#d8ecff"); gr.addColorStop(1, "#fff4e0"); c.fillStyle = gr; c.fillRect(60, 40, 136, 170);
+    c.fillStyle = "#f4b2c4"; for (let k = 0; k < 30; k++) { c.beginPath(); c.arc(70 + hh(k, 1) * 116, 150 + hh(k, 2) * 60, 8 + hh(k, 3) * 10, 0, 7); c.fill(); } c.strokeStyle = "#7a5a3a"; c.lineWidth = 8; c.strokeRect(60, 40, 136, 170); c.beginPath(); c.moveTo(128, 40); c.lineTo(128, 210); c.stroke(); }) }));
+  end.position.set(0, H / 2, Z0); g.add(end);
+  const door = L("ic_door", "#9a7a54"), wood = L("ic_wood", "#7a5a3a"), white = L("ic_white", "#f4f2ec");
+  for (let k = 0; k < 4; k++) for (const sx of [-1, 1]) { const z = 0.5 - k * 3.6 + (sx > 0 ? 1.6 : 0); box(g, V(sx * X - 0.03, 0, z - 0.45), V(sx * X + 0.03, 2.1, z + 0.45), door); box(g, V(sx * X - 0.04, 2.1, z - 0.5), V(sx * X + 0.04, 2.18, z + 0.5), wood);
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.1), new THREE.MeshBasicMaterial({ map: ctex("ic_pl" + k + sx, 128, 44, (c) => { c.fillStyle = "#f4f0e4"; c.fillRect(0, 0, 128, 44); c.fillStyle = "#2a2a30"; c.font = `700 30px ${JP}`; c.textAlign = "center"; c.fillText(`${(sx > 0 ? 201 : 202) + k * 2}`, 64, 34); }) }));
+    plate.position.set(sx * (X - 0.04), 1.85, z + 0.62); plate.rotation.y = -sx * Math.PI / 2; g.add(plate); }
+  for (let k = 0; k < 6; k++) { const z = 1.2 - k * 2.6; box(g, V(-0.4, H - 0.06, z - 0.1), V(0.4, H, z + 0.1), white); const lt = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.14), new THREE.MeshBasicMaterial({ color: "#fffbe8" })); lt.rotation.x = Math.PI / 2; lt.position.set(0, H - 0.065, z); g.add(lt); }
+  const bench = new THREE.Group(); bench.position.set(1.05, 0, -3.4); g.add(bench); box(bench, V(-0.2, 0.42, -0.8), V(0.2, 0.47, 0.8), wood); box(bench, V(0.16, 0.47, -0.8), V(0.22, 0.85, 0.8), wood); for (const z of [-0.7, 0.7]) box(bench, V(-0.18, 0, z - 0.03), V(0.18, 0.42, z + 0.03), wood);
+  return g; };
+
+/** the barber shop room: dark wood walls, a checker floor, a night window on the left wall */
+export const barberRoom = () => { const g = new THREE.Group(), H = 2.7, X = 2.0, Z0 = -2.35, Z1 = 2.4;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, Z1 - Z0), new THREE.MeshLambertMaterial({ map: (() => { const t = tileTex("barb", "#1e1e22", "#e8e2d4", 8); t.repeat.set(3, 3.5); return t; })() }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.002, (Z0 + Z1) / 2); floor.receiveShadow = true; g.add(floor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, Z1 - Z0), L("ib_ceil", "#d8cfbf")); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, (Z0 + Z1) / 2); g.add(ceil);
+  const wm = (k: string, w: number) => wallMat(k, "#d8c8a8", "#6a4a2e", w);
+  wallPlane(g, 2 * X, H, wm("bB", 2 * X), [0, H / 2, Z0 - 0.01], 0); wallPlane(g, Z1 - Z0, H, wm("bL", Z1 - Z0), [-X, H / 2, (Z0 + Z1) / 2], Math.PI / 2);
+  wallPlane(g, Z1 - Z0, H, wm("bR", Z1 - Z0), [X, H / 2, (Z0 + Z1) / 2], -Math.PI / 2); wallPlane(g, 2 * X, H, wm("bF", 2 * X), [0, H / 2, Z1], Math.PI);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), new THREE.MeshBasicMaterial({ map: ctex("ib_win", 256, 214, (c) => { c.fillStyle = "#141c34"; c.fillRect(0, 0, 256, 214); c.fillStyle = "#ffd890"; for (let k = 0; k < 14; k++) c.fillRect(hh(k, 1) * 240, 120 + hh(k, 2) * 80, 8, 10);
+    c.fillStyle = "#f8f0d0"; c.beginPath(); c.arc(200, 50, 18, 0, 7); c.fill(); c.strokeStyle = "#5a3e26"; c.lineWidth = 12; c.strokeRect(0, 0, 256, 214); c.beginPath(); c.moveTo(128, 0); c.lineTo(128, 214); c.stroke(); }) }));
+  win.position.set(-X + 0.01, 1.55, -0.6); win.rotation.y = Math.PI / 2; g.add(win);
+  const cal = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.55), new THREE.MeshLambertMaterial({ map: ctex("ib_cal", 128, 176, (c) => { c.fillStyle = "#f4ecd8"; c.fillRect(0, 0, 128, 176); c.fillStyle = "#c83a2e"; c.fillRect(0, 0, 128, 40); c.fillStyle = "#fff"; c.font = "700 26px monospace"; c.fillText("1955", 30, 30);
+    c.fillStyle = "#2a2a30"; for (let k = 0; k < 30; k++) c.fillRect(10 + (k % 7) * 16, 56 + Math.floor(k / 7) * 22, 9, 9); }) }));
+  cal.position.set(X - 0.01, 1.7, -1.4); cal.rotation.y = -Math.PI / 2; g.add(cal);
+  return g; };
+
+// ---------------- the river street with a streetcar (Hiroshima) ----------------
+/** a green-and-cream streetcar (Hiroshima's trams); front at -z */
+export const tram = () => { const g = new THREE.Group(), green = M("tm_g", () => new THREE.MeshPhongMaterial({ color: "#2e6a4a", shininess: 40 })), cream = M("tm_c", () => new THREE.MeshPhongMaterial({ color: "#efe6cc", shininess: 30 })), dk = L("tm_dk", "#1e1e22");
+  const glass = M("tm_gl", () => new THREE.MeshLambertMaterial({ color: "#ffe6b0", emissive: "#5a4a28" }));
+  box(g, V(-1.1, 0.25, -5), V(1.1, 1.3, 5), green); box(g, V(-1.1, 1.3, -5), V(1.1, 2.2, 5), cream); box(g, V(-1.15, 2.2, -5.1), V(1.15, 2.4, 5.1), dk);
+  for (let k = 0; k < 7; k++) for (const sx of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.6), glass); w.position.set(sx * 1.105, 1.75, -4.1 + k * 1.35); w.rotation.y = sx * Math.PI / 2; g.add(w); }
+  const fw = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), glass); fw.position.set(0, 1.78, -5.005); fw.rotation.y = Math.PI; g.add(fw);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.22), new THREE.MeshBasicMaterial({ map: ctex("tm_sign", 256, 56, (c) => { c.fillStyle = "#f4f0e4"; c.fillRect(0, 0, 256, 56); c.fillStyle = "#1c1c22"; c.font = `900 40px ${JP}`; c.textAlign = "center"; c.fillText("広島駅", 128, 44); }) }));
+  sign.position.set(0, 2.3, -5.11); sign.rotation.y = Math.PI; g.add(sign);
+  const hl = new THREE.Mesh(new THREE.CircleGeometry(0.12, 16), new THREE.MeshBasicMaterial({ color: "#fff6d8" })); hl.position.set(0, 0.8, -5.01); hl.rotation.y = Math.PI; g.add(hl);
+  for (const z of [-3.5, 3.5]) { box(g, V(-0.9, 0.0, z - 0.8), V(0.9, 0.3, z + 0.8), dk); }
+  const pg = new THREE.Group(); pg.position.set(0, 2.4, 0); g.add(pg); for (const s of [-1, 1]) { const arm = mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 6), dk); arm.position.set(0, 0.45, s * 0.3); arm.rotation.x = s * 0.6; pg.add(arm); } box(pg, V(-0.6, 0.9, -0.05), V(0.6, 0.95, 0.05), dk);
+  return g; };
+/** the river side of the street: a stone embankment, an iron railing, the water, and the far bank */
+export const riverside = () => { const g = new THREE.Group();
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(24, 60), new THREE.MeshLambertMaterial({ color: "#4a7a8a", emissive: "#14303a", map: ctex("rv_w", 256, 256, (c, r) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, 256, 256); for (let k = 0; k < 300; k++) { c.fillStyle = `rgba(${r() < 0.5 ? "255,255,255" : "40,80,100"},${r() * 0.4})`; c.fillRect(r() * 256, r() * 256, 10 + r() * 30, 2); } }) }));
+  water.rotation.x = -Math.PI / 2; water.position.set(15, -0.8, -20); g.add(water);
+  box(g, V(2.6, -0.8, -50), V(3.0, 0.05, 10), L("rv_stone", "#8a867c"));
+  const iron = L("rv_iron", "#2a2a2e"); box(g, V(2.75, 0.9, -50), V(2.82, 0.95, 10), iron); box(g, V(2.75, 0.5, -50), V(2.82, 0.53, 10), iron);
+  for (let z = 10; z > -50; z -= 1.2) box(g, V(2.74, 0.05, z - 0.03), V(2.83, 0.95, z + 0.03), iron);
+  for (let k = 0; k < 10; k++) { const h = 1.5 + hh(k, 1) * 3; box(g, V(26, -0.8, -40 + k * 5), V(29, h, -36 + k * 5), L("rv_far" + (k % 3), ["#c8b8a0", "#a8a49c", "#d8cbb4"][k % 3])); }
+  return g; };

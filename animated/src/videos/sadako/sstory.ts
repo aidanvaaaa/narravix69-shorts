@@ -26,13 +26,13 @@ export const SZ = -2.25;                  // where she sits up in bed
 export type Mood = "day" | "warm" | "sepia" | "sky" | "fire" | "gold" | "indoor" | "dim" | "night" | "moon" | "soft";
 /** per shot: [photo ("" = painted sky), column behind the action, tint, light mood] */
 export const SHOT_BD: Record<number, [string, number, string, Mood]> = {
-  1: ["hospital_room", 0.5, "#f4ece4", "soft"], 2: ["hospital_room", 0.5, "#e8e0dc", "soft"], 3: ["hilly_terrain_01", 0.6, "#fff4e4", "day"], 4: ["hilly_terrain_01", 0.6, "#f0dcc0", "sepia"],
+  1: ["", 0.5, "#f4ece4", "soft"], 2: ["", 0.5, "#e8e0dc", "soft"], 3: ["hilly_terrain_01", 0.6, "#fff4e4", "day"], 4: ["hilly_terrain_01", 0.6, "#f0dcc0", "sepia"],
   5: ["", 0.5, "#ffffff", "sky"], 6: ["", 0.5, "#ffffff", "sky"], 7: ["roofless_ruins", 0.5, "#e89a6a", "fire"], 8: ["hilly_terrain_01", 0.35, "#fff4e4", "day"],
-  9: ["hilly_terrain_01", 0.35, "#e8e4e0", "day"], 10: ["cape_hill", 0.6, "#ffd8b0", "gold"], 11: ["cape_hill", 0.6, "#ffd8b0", "gold"], 12: ["hospital_room", 0.5, "#f4ece4", "soft"],
-  13: ["hospital_room", 0.5, "#f4ece4", "soft"], 14: ["hospital_room", 0.5, "#f4ece4", "soft"], 15: ["hospital_room", 0.5, "#f0e8e0", "soft"], 16: ["hospital_room", 0.5, "#d8d0d0", "dim"],
-  17: ["childrens_hospital", 0.5, "#e8e0d8", "indoor"], 18: ["old_room", 0.5, "#8a7a6a", "dim"], 19: ["hospital_room", 0.5, "#f8ecdc", "warm"], 20: ["hospital_room", 0.5, "#ffe8c8", "warm"],
-  21: ["hospital_room", 0.5, "#6a78a0", "moon"], 22: ["clarens_night_01", 0.5, "#2a3256", "night"], 23: ["hospital_room", 0.5, "#f4e8dc", "soft"], 24: ["hospital_room", 0.5, "#f4e8dc", "soft"],
-  25: ["hospital_room", 0.5, "#f4e8dc", "soft"], 26: ["hospital_room", 0.5, "#fff0dc", "warm"], 27: ["hilly_terrain_01", 0.3, "#fff4e4", "day"], 28: ["cape_hill", 0.6, "#ffd8b0", "gold"],
+  9: ["hilly_terrain_01", 0.35, "#e8e4e0", "day"], 10: ["cape_hill", 0.6, "#ffd8b0", "gold"], 11: ["cape_hill", 0.6, "#ffd8b0", "gold"], 12: ["", 0.5, "#f4ece4", "soft"],
+  13: ["", 0.5, "#f4ece4", "soft"], 14: ["", 0.5, "#f4ece4", "soft"], 15: ["", 0.5, "#f0e8e0", "soft"], 16: ["", 0.5, "#d8d0d0", "dim"],
+  17: ["", 0.5, "#e8e0d8", "indoor"], 18: ["", 0.5, "#8a7a6a", "dim"], 19: ["", 0.5, "#f8ecdc", "warm"], 20: ["", 0.5, "#ffe8c8", "warm"],
+  21: ["", 0.5, "#6a78a0", "moon"], 22: ["clarens_night_01", 0.5, "#2a3256", "night"], 23: ["", 0.5, "#f4e8dc", "soft"], 24: ["", 0.5, "#f4e8dc", "soft"],
+  25: ["", 0.5, "#f4e8dc", "soft"], 26: ["", 0.5, "#fff0dc", "warm"], 27: ["hilly_terrain_01", 0.3, "#fff4e4", "day"], 28: ["cape_hill", 0.6, "#ffd8b0", "gold"],
 };
 export const BD_CFG: Record<string, { h: number; r: number }> = {
   hospital_room: { h: 1.6, r: 9 }, childrens_hospital: { h: 1.6, r: 12 }, old_room: { h: 1.6, r: 9 }, hilly_terrain_01: { h: 1.7, r: 40 }, roofless_ruins: { h: 1.7, r: 30 },

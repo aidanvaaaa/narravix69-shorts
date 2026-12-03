@@ -16,6 +16,7 @@ import { Assets } from "../germs/gassets";
 import { shop, pole, wire, lanternString, torii, toro } from "../hachi/hjapan";
 import { sakura, grassDisc, street, hospitalBed, debris, handset, tears } from "../wind/wparts";
 import { FPS, KW, V3, SCENES, shotAt, camAt, shakeAt, SHOT_BD, BD_CFG, Mood, ROOM, STREET, AERIAL, RUINS, TRACK, SHRINE, HALLWAY, BARBER, NIGHT, PARK, SEA, SZ, bombY, clamp01, lerp, smooth } from "./sstory";
+import { hospitalRoom, corridor, barberRoom, tram, riverside } from "./sparts";
 import { crane, craneString, craneHeap, miniCity, bomber, bombMesh, mushroom, barberPole, barberChair, mirrorWall, billsTex, payphone, medsTex, bowl, track, monument, hh, CRANE_COLS } from "./sparts";
 
 const L0 = LIGHTS.day;
@@ -87,7 +88,7 @@ export class SWorld {
     const at = (o: V3, x: number, z: number, y = 0): V3 => [o[0] + x, y, o[2] + z];
 
     // ---- the hospital room: bed, bedside table (medicine packets, cranes), window with blossoms, strings of cranes ----
-    { add(hospitalBed(), at(ROOM, 0, -1.6));
+    { const hr = hospitalRoom(); hr.position.set(ROOM[0], 0, 0); R.add(hr); add(hospitalBed(), at(ROOM, 0, -1.6));
       add(new THREE.Mesh(boxGeo(V(-0.22, 0, -0.22), V(0.22, 0.7, 0.22)), lam("sr_table", () => ({ color: "#c8b498" }))), at(ROOM, 0.74, -1.98));
       const meds = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), new THREE.MeshLambertMaterial({ map: medsTex(), transparent: true, alphaTest: 0.1 })); meds.rotation.x = -Math.PI / 2; meds.position.set(ROOM[0] + 0.7, 0.703, -1.95); R.add(meds);
       for (let k = 0; k < 9; k++) { const c = crane(k < 5 ? "#f8f4ea" : CRANE_COLS[k], 0.05); c.position.set(ROOM[0] + 0.62 + (k % 3) * 0.08, 0.72, -2.1 + Math.floor(k / 3) * 0.06); c.rotation.y = hh(k, 4) * 6; R.add(c); this.tableCranes.push(c); }
@@ -98,17 +99,20 @@ export class SWorld {
         if (night) { c.fillStyle = "#fff"; for (let k = 0; k < 60; k++) { c.globalAlpha = 0.4 + hh(k, 9) * 0.6; c.beginPath(); c.arc(hh(k, 1) * 256, hh(k, 2) * 200, 1 + hh(k, 3) * 1.8, 0, 7); c.fill(); } c.globalAlpha = 1; c.fillStyle = "#f8f0d0"; c.beginPath(); c.arc(190, 70, 24, 0, 7); c.fill(); }
         c.fillStyle = night ? "#6a5a78" : "#f4b2c4"; for (let k = 0; k < 60; k++) { c.beginPath(); c.arc(20 + hh(k, 1) * 216, 200 + hh(k, 2) * 120, 10 + hh(k, 3) * 14, 0, 7); c.fill(); }
         c.strokeStyle = "#f4f4f4"; c.lineWidth = 14; c.strokeRect(0, 0, 256, 320); c.beginPath(); c.moveTo(128, 0); c.lineTo(128, 320); c.moveTo(0, 160); c.lineTo(256, 160); c.stroke(); });
-      for (const night of [false, true]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.3), new THREE.MeshBasicMaterial({ map: winT(night) })); w.position.set(ROOM[0] - 0.9, 1.55, -2.95); w.layers.set(NOINK); R.add(w); if (night) this.winNight = w; else this.winDay = w; }
+      for (const night of [false, true]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.3), new THREE.MeshBasicMaterial({ map: winT(night) })); w.position.set(ROOM[0] - 0.9, 1.55, -3.04); w.layers.set(NOINK); R.add(w); if (night) this.winNight = w; else this.winDay = w; }
       for (let k = 0; k < 72; k++) { const s = craneString(10, k * 3, 0.085); const ix = k % 12, iz = Math.floor(k / 12);
-        s.position.set(ROOM[0] - 1.35 + ix * 0.245 + (iz % 2) * 0.1, 2.45, -3.0 + iz * 0.42); s.rotation.y = hh(k, 2) * 6; R.add(s); this.strings.push(s); } }
-    // ---- a Hiroshima street: shops (a ramen shop, a barber), lanterns, wires, cherry trees ----
+        s.position.set(ROOM[0] - 1.35 + ix * 0.245 + (iz % 2) * 0.1, 2.78, -2.9 + iz * 0.42); s.rotation.y = hh(k, 2) * 6; R.add(s); this.strings.push(s); } }
+    // ---- a Hiroshima river street: wooden shops on one side, the river + railing + cherry trees on the other, a streetcar ----
     { const S0 = STREET[0];
-      for (let k = 0; k < 10; k++) { add(shop(k, 2.4, false), [S0 - 2.6, 0, -0.4 - k * 2.6], Math.PI / 2); add(shop(k + 3, 2.4, false), [S0 + 2.6, 0, -2.8 - k * 2.6], -Math.PI / 2); }
-      for (let k = 0; k < 6; k++) R.add(lanternString(new THREE.Vector3(S0 - 2.2, 4.0, -1.5 - k * 3.6), new THREE.Vector3(S0 + 2.2, 4.0, -1.5 - k * 3.6), 9, false));
-      const pts: THREE.Vector3[] = []; for (let k = 0; k < 5; k++) { add(pole(), [S0 + 2.05, 0, -1 - k * 5.5], Math.PI / 2); pts.push(new THREE.Vector3(S0 + 2.05, 6.42, -1 - k * 5.5)); }
-      for (let k = 0; k < pts.length - 1; k++) R.add(wire(pts[k], pts[k + 1], 0.45));
-      add(sakura(21, 0.9), [S0 - 1.75, 0, -2.6]); add(sakura(23, 0.85), [S0 + 1.8, 0, -7.5]); add(sakura(29, 0.8), [S0 - 1.8, 0, -13]);
-      const bp = barberPole(); add(bp.g, [S0 - 1.5, 1.2, -0.9]); const st = street(46, 4.0); st.position.set(S0, 0, 0); R.add(st); }
+      for (let k = 0; k < 12; k++) add(shop(k + 2, 2.4, false), [S0 - 2.6, 0, -0.4 - k * 2.6], Math.PI / 2);
+      const rv = riverside(); rv.position.set(S0, 0, 0); R.add(rv);
+      for (let k = 0; k < 5; k++) add(sakura(70 + k, 0.95), [S0 + 2.25, 0, -1.5 - k * 4.6]);
+      const pts: THREE.Vector3[] = []; for (let k = 0; k < 6; k++) { add(pole(), [S0 + 2.0, 0, -0.5 - k * 5.2], Math.PI / 2); pts.push(new THREE.Vector3(S0 + 1.0, 5.3, -0.5 - k * 5.2)); }
+      for (let k = 0; k < pts.length - 1; k++) R.add(wire(pts[k], pts[k + 1], 0.12));
+      const st = street(46, 5.2); st.position.set(S0 + 0.1, 0, 0); R.add(st);
+      const rail = lam("ss_rail", () => ({ color: "#3a3a3e" })); for (const x of [0.5, 1.5]) R.add(new THREE.Mesh(boxGeo(V(S0 + x - 0.03, 0, -40), V(S0 + x + 0.03, 0.03, 6)), rail));
+      this.props.tram = add(tram(), [S0 + 1.0, 0, -30]);
+      const bp = barberPole(); add(bp.g, [S0 - 1.45, 1.2, -3.5]); }
     // ---- the city from the sky (before + after), the bomber, the bomb, the cloud ----
     { this.cityA = miniCity(1, false); this.cityB = miniCity(1, true); for (const c of [this.cityA, this.cityB]) { c.position.set(AERIAL[0], 0, 0); R.add(c); }
       this.plane = bomber(); this.plane.scale.setScalar(0.5); R.add(this.plane); this.bomb = bombMesh(); this.bomb.scale.setScalar(0.5); R.add(this.bomb);
@@ -130,9 +134,9 @@ export class SWorld {
       for (let k = 0; k < 70; k++) { const c = crane(CRANE_COLS[k % CRANE_COLS.length], 0.3 + hh(k, 5) * 0.15); R.add(c); this.flock.push(c); }
       this.gold = crane("#e8b830", 0.4); this.gold.material = new THREE.MeshPhongMaterial({ color: "#f2c040", emissive: "#6a4a00", shininess: 90, specular: "#fff0b0", side: THREE.DoubleSide }); R.add(this.gold); }
     // ---- the corridor + pink pay phone ----
-    add(payphone(), at(HALLWAY, -0.55, -1.6));
+    { const cr = corridor(); cr.position.set(HALLWAY[0], 0, 0); R.add(cr); add(payphone(), at(HALLWAY, -0.85, -1.6)); }
     // ---- the barber shop ----
-    { const B0 = BARBER[0]; add(mirrorWall(), [B0, 0, -2.3]); add(barberChair(), [B0 + 0.6, 0, -1.6], 0.3);
+    { const B0 = BARBER[0]; const br = barberRoom(); br.position.set(B0, 0, 0); R.add(br); add(mirrorWall(), [B0, 0, -2.3]); add(barberChair(), [B0 + 0.6, 0, -1.6], 0.3);
       add(new THREE.Mesh(boxGeo(V(-0.6, 0, -0.35), V(0.6, 0.85, 0.35)), lam("sb_counter", () => ({ color: "#6a4a2e" }))), [B0 - 0.55, 0, -1.25]);
       const bills = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.5), new THREE.MeshLambertMaterial({ map: billsTex() })); bills.rotation.x = -Math.PI / 2; bills.position.set(B0 - 0.55, 0.853, -1.2); R.add(bills);
       this.pole = barberPole(); add(this.pole.g, [B0 + 1.5, 0.9, -2.1]);
@@ -226,6 +230,7 @@ export class SWorld {
     this.flock.forEach((cr) => (cr.visible = false)); this.gold.visible = false;
     this.pole.tex.offset.y = -t * 0.3;
 
+    const tr = this.props.tram as THREE.Object3D; tr.visible = id === 3 || id === 4; tr.position.z = id === 3 ? lerp(-34, -11, clamp01((t - T0) / (SCENES[3] - T0))) : -24;
     const P = ROOM[0];
     // ================= the shots =================
     if (id === 1 || loopEnd) { // HOOK / LOOP: folding a crane in the hospital bed

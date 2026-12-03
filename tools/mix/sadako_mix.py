@@ -193,8 +193,8 @@ with wave.open("/tmp/w_mix.wav", "wb") as w:
 # ---------- captions: 1-2 words at a time ----------
 words = [w for w in json.load(open(words_json))]
 # Whisper missed the opening line and invented a repeat around 30 s: fix both
-words = [w for w in words if abs(w[1] - 59.5) > 0.005]
-while len(words) > 3 and abs(words[-3][1] - 89.48) < 0.01: words.pop(-3)   # drop the doubled "a thousand" Whisper invented at the end
+words = [w for w in words if abs(w[1] - 59.5) > 0.005 and abs(w[1] - 64.674) > 0.005]
+while len(words) > 3 and (abs(words[-3][1] - 89.48) < 0.01 or abs(words[-3][1] - 97.261) < 0.01): words.pop(-3)   # drop the doubled "a thousand" Whisper invented at the end
 words = [w for i, w in enumerate(words) if not (i and abs(w[1] - words[i - 1][1]) < 0.005 and w[0].lower().strip(".,") == "cranes")]
 def ts(s): s = max(0, s); return f"{int(s // 3600)}:{int(s % 3600 // 60):02d}:{s % 60:05.2f}"
 ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "", "[V4+ Styles]",
