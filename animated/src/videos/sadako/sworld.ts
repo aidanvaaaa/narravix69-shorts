@@ -183,7 +183,7 @@ export class SWorld {
       moon: { sun: "#a8b8f0", sunI: 0.9, hemi: 0.4, dir: [-0.7, 0.5, 0.2], lit: [0.95, 1.0, 1.25], shade: [0.26, 0.28, 0.42], ch: [0.8, 0.82, 0.98] },
     };
     const m0 = MD[mood], dim = id === 6 ? 1 + 2.5 * flashK * (1 - clamp01((t - KW.hiroshima - 0.1) / 0.5)) : 1;
-    const sunDir = V(...m0.dir).normalize();
+    const sunDir = (id === 28 && t >= KW.girl - 0.12 ? V(-0.4, 0.75, 0.55) : V(...m0.dir)).normalize();
     this.hemi.intensity = m0.hemi * dim; this.hemi.color.set(m0.sun); this.hemi.groundColor.set("#6a6070");
     this.sun.color.set(m0.sun); this.sun.intensity = m0.sunI * dim; this.sun.position.copy(focus).addScaledVector(sunDir, 40); this.sun.target.position.copy(focus);
     const scam = this.sun.shadow.camera; const big = id === 5 || id === 6; scam.left = big ? -30 : -8; scam.right = big ? 30 : 8; scam.top = big ? 30 : 8; scam.bottom = big ? -30 : -8; scam.near = 1; scam.far = 160; scam.updateProjectionMatrix(); this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.02;
