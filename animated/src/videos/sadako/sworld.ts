@@ -237,7 +237,7 @@ export class SWorld {
       const u = clamp01((t - T0) / (SCENES[3] - T0));
       person("sdrun", SADAKO_RUN, STREET[0] + 0.2, lerp(-6, -1.6, u), "grin", { seed: 4, mode: "march", phase: (t * 2.2) % 1, pose: { l: [0.9, -0.2], r: [0.9, -0.2] } });
       for (let k = 0; k < 4; k++) person("tw" + k, TOWN(k), STREET[0] + (k % 2 ? 1.2 : -1.3), -3 - k * 2, "smile", { seed: 200 + k, side: true, mode: "march", mirror: k % 2 === 1, phase: (t * 1.2 + k * 0.3) % 1 });
-      petals(STREET[0], -1.4, 30); text("SADAKO", [STREET[0], 2.5, -3.0], KW.sadako - 0.1, 1.6, "#ffe8c0", 2.5);
+      petals(STREET[0], -1.4, 30); text("SADAKO", [STREET[0] + 0.15, 2.05, -1.6], KW.sadako - 0.1, 1.1, "#ffe8c0", 2.5);
     } else if (id === 4) { // when she was two (1945)
       person("mom", MOM, STREET[0] + 0.25, -1.5, "smile", { seed: 5, pose: { l: [-0.5, 0.75, true] }, mirror: true });
       person("tod", TODDLER, STREET[0] - 0.22, -1.35, "grin", { seed: 6, scale: 0.62, pose: { r: [0.6, -0.4] }, hop: Math.abs(Math.sin(t * 5)) * 0.03 });
@@ -303,7 +303,7 @@ export class SWorld {
     } else if (id === 19) { // a thousand cranes... she didn't wish to live
       const wish = t > KW.live - 0.5;
       bed("sd", wish ? "smile_closed" : "sad", { seed: 3, pose: wish ? { l: [-0.3, 0.35, true], r: [-0.3, 0.35, true] } : FOLD, over: fold("#f2c230"), overKey: "f" + (wish ? "w" : ""), blink: wish ? true : undefined });
-      text("1,000", [P, 1.78, SZ + 0.25], KW.thousand2 - 0.15, 0.55, "#ffe8c0", 2.2);
+      text("1,000", [P + 0.05, 1.6, SZ + 0.45], KW.thousand2 - 0.15, 0.42, "#ffe8c0", 2.2);
     } else if (id === 20 && t < KW.debt2 - 0.25) { // the golden crane lifts off from her hands
       bed("sd", "smile_closed", { seed: 3, pose: { l: [-0.2, -0.1, true], r: [-0.2, -0.1, true] }, blink: true });
       const u = smooth((t - KW.wished) / 1.2); this.gold.visible = true; this.gold.scale.setScalar(0.07); this.gold.position.set(P + u * 0.4, 1.35 + u * 0.8, SZ + 0.15 + u * 0.2); this.gold.rotation.set(0, t * 2, 0.2);
@@ -341,7 +341,7 @@ export class SWorld {
     } else if (id === 27) { // ten million cranes a year: the monument, children with cranes
       person("statue", BRONZE, PARK[0], 0.0, "smile_closed", { seed: 9, y: 3.25, blink: true, pose: { l: [0.35, -1.1], r: [0.35, -1.1] }, scale: 0.9, roll: 0 });
       for (let k = 0; k < 6; k++) person("kd" + k, KID(k), PARK[0] - 2.4 + k * 0.95, 2.2 + (k % 2) * 0.5, "smile", { seed: 30 + k, pose: { l: [-0.15, 0.5, true], r: [-0.15, 0.5, true] }, over: fold(CRANE_COLS[k]), overKey: "f" + k, mirror: k > 2 });
-      text("10,000,000", [PARK[0], 5.0, 0.4], KW.million - 0.3, 2.3, "#ffe8c0", 3.5); petals(PARK[0], 1.6, 30, undefined, 7);
+      text("10,000,000", [PARK[0], 4.3, 1.0], KW.million - 0.3, 1.8, "#ffe8c0", 3.5); petals(PARK[0], 1.6, 30, undefined, 7);
     } else if (id === 28) { // for a little girl...: cranes fly off into the sunset over the sea
       this.flock.forEach((cr, k) => { const u = (t - T0) * (0.5 + hh(k, 2) * 0.4) + hh(k, 3) * 2; cr.visible = hh(k, 6) < 0.85;
         cr.position.set(SEA[0] + (hh(k, 1) - 0.5) * 7 + Math.sin(u + k) * 0.3, 1.0 + hh(k, 4) * 4 + u * 0.6, 1.0 - u * 3.0 - hh(k, 5) * 4); cr.rotation.set(0.2, Math.PI / 2 + (hh(k, 7) - 0.5) * 0.4, Math.sin(t * 6 + k) * 0.2); });

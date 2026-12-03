@@ -72,7 +72,7 @@ const CAMS: Key[][] = [
   // 8 ten years later (1955: the school race)
   glide(7, cam(TRACK, [3.2, 1.2, 2.2], [0.0, 0.9, -0.6], 48, 0.0), cam(TRACK, [2.9, 1.2, 1.9], [0.0, 0.9, -0.6], 46, 0.0)),
   // 9 she got leukemia. From the bomb. (she collapses... the shadow of the cloud in the sky)
-  glide2(8, cam(TRACK, [1.4, 1.0, 1.6], [0.0, 0.5, -0.6], 46, 0.02), cam(TRACK, [1.2, 0.95, 1.3], [0.0, 0.5, -0.6], 44, 0.0), KW.bomb2 - 0.35,
+  glide2(8, cam(TRACK, [1.0, 1.55, 2.3], [-0.45, 0.35, -0.3], 50, 0.02), cam(TRACK, [0.85, 1.5, 2.0], [-0.45, 0.35, -0.3], 48, 0.0), KW.bomb2 - 0.35,
     cam(TRACK, [0.6, 0.8, 3.0], [0.0, 3.5, -12], 54, 0.0), cam(TRACK, [0.6, 0.8, 2.7], [0.0, 3.8, -12], 52, 0.0)),
   // 10 there's an old legend in Japan (the torii hung with cranes at sunset)
   glide(9, cam(SHRINE, [0.0, 1.5, 4.6], [0.0, 2.2, -3], 50, 0.0), cam(SHRINE, [0.0, 1.5, 3.6], [0.0, 2.3, -3], 48, 0.0)),
@@ -110,7 +110,7 @@ const CAMS: Key[][] = [
   // 26 those were her last words (the empty bed; one crane falls)
   glide(25, cam(ROOM, [0.9, 1.45, 1.4], [0.0, 0.9, -2.0], 48, 0.0), cam(ROOM, [0.7, 1.35, 0.8], [0.0, 0.85, -2.0], 45, 0.0)),
   // 27 ten million cranes every year (the monument, looking up)
-  glide(26, cam(PARK, [3.4, 1.4, 8.2], [0.0, 2.5, 0.0], 52, 0.0), cam(PARK, [3.0, 1.35, 7.0], [0.0, 2.8, 0.0], 52, 0.01)),
+  glide(26, cam(PARK, [3.4, 1.4, 8.2], [0.0, 2.5, 0.0], 56, 0.0), cam(PARK, [3.0, 1.35, 7.2], [0.0, 2.7, 0.0], 56, 0.01)),
   // 28 for a little girl... (cranes into the sunset) ...who folded over a thousand paper cranes (back to the hook frame: loop)
   [K(S[27], cam(SEA, [0.0, 1.4, 3.0], [0.0, 3.0, -10], 54, 0.0)), K(S[27] + 0.02, cam(SEA, [0.0, 1.6, 2.4], [0.0, 4.0, -10], 56, 0.0), Math.max(0.5, KW.folded2 - 0.45 - S[27])),
     K(KW.folded2 - 0.4, LOOP_B, 0, true), K(KW.folded2 - 0.38, LOOP_A, Math.max(0.6, TOTAL_S - KW.folded2 + 0.38))],
