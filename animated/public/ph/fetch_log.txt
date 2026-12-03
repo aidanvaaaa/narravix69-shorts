@@ -362,3 +362,13 @@ backdrop jpg cambridge 4575564
 backdrop hdr cambridge
 backdrop jpg cobblestone_parish_road 29714623
 backdrop hdr cobblestone_parish_road
+backdrop jpg cape_hill 5003452
+backdrop hdr cape_hill
+backdrop jpg dalkey_view 36674551
+backdrop hdr dalkey_view
+backdrop jpg fish_hoek_beach 2179730
+backdrop hdr fish_hoek_beach
+backdrop jpg petit_port 40279144
+backdrop hdr petit_port
+backdrop jpg hilly_terrain_01 5053168
+backdrop hdr hilly_terrain_01
