@@ -212,7 +212,7 @@ export class WWorld {
     const petals = (cx: number, cz: number, n = 22, up = false, spread = 3.6) => { for (let k = 0; k < n; k++) { const u = (t * (up ? 0.3 : 0.22) + hh(k, 3)) % 1, col = ["#f7c6d4", "#f4b2c4", "#ffe6ee"][k % 3];
       const y = up ? 0.4 + u * 6 : 3.0 - u * 3.0; fxc.push({ key: "pet" + col, cw: 64, ch: 64, draw: PETAL(col), at: [cx - spread / 2 + hh(k, 1) * spread + Math.sin(u * 7 + k) * 0.3 + (up ? u * 1.5 : u * 0.8), y, cz - hh(k, 2) * 2.4 + 0.6], w: 0.07, h: 0.07, rot: u * 9 + k }); } };
     const talk = (rate = 6.5) => ((t * rate + Math.sin(t * 2.3)) % 1 < 0.5 ? "relief_open" : "smile_closed") as Expr;
-    const talkSad = (rate = 6) => ((t * rate + Math.sin(t * 2.1)) % 1 < 0.5 ? "sad" : "whistle") as Expr;
+    const talkSad = (rate = 6) => ((t * rate + Math.sin(t * 2.1)) % 1 < 0.5 ? "sad" : "nervous") as Expr;
     const PHONE: Pz = { r: [0.5, -0.3] }, inBooth = (o: V3): [number, number] => [o[0], o[2] + BZ];
 
     // weather + water
@@ -220,7 +220,7 @@ export class WWorld {
     if (rainOn) { const pa = this.rain.geometry.attributes.position as THREE.BufferAttribute, a = pa.array as Float32Array, B = this.rainBase, cx = cam.position.x, cz = cam.position.z;
       for (let i = 0; i < a.length; i += 6) { const y = ((B[i + 1] - t * 9) % 7 + 7) % 7; a[i] = cx + B[i]; a[i + 1] = y; a[i + 2] = cz + B[i + 2]; a[i + 3] = cx + B[i + 3]; a[i + 4] = y - 0.36; a[i + 5] = cz + B[i + 5]; } pa.needsUpdate = true; }
     this.wave.visible = false; this.flood.visible = false; this.sea.visible = false;
-    if (id === 12) { const k = smooth((t - T0 - 0.1) / (SCENES[12] - T0)); this.wave.visible = true; setWave(this.wave, BEACH[0], lerp(-150, -70, k), lerp(3, 16, Math.pow(k, 0.8)), t); }
+    if (id === 12) { const k = smooth((t - T0 - 0.1) / (SCENES[12] - T0)); this.wave.visible = true; setWave(this.wave, BEACH[0], lerp(-37, -14, k), lerp(1.5, 8.5, Math.pow(k, 0.8)), t); }
     if (id === 13) { const k = clamp01((t - T0) / (KW.town + 0.6 - T0)); const z = lerp(-42, 6, Math.pow(k, 1.5)), H = lerp(8, 12, k); this.wave.visible = true; setWave(this.wave, STREET[0], z, H, t);
       this.flood.visible = true; this.flood.position.set(STREET[0], lerp(0.3, 1.6, k), z - 30); this.flood.scale.set(30, 60, 1); }
     // the booths: doors, handsets
@@ -283,7 +283,7 @@ export class WWorld {
       for (let i = 0; i < 4; i++) person("q" + i, TOWN(i + 2), ST - 1.1 + i * 0.75, -2.4 - (i % 2) * 0.8, k > 0.3 ? "shock" : "smile", { seed: 240 + i, mode: k > 0.5 && i % 2 ? "sit" : "stand", pose: k > 0.3 ? { l: [0.25, -1.0, true], r: [0.25, -1.0, true] } : undefined, mirror: i % 2 === 1, roll: Math.sin(t * 40 + i) * 0.05 * k });
       if (k > 0) for (let i = 0; i < 10; i++) { const u = ((t - KW.earthquake) * 1.6 + hh(i, 3)) % 1; fxc.push({ key: "dust", cw: 128, ch: 128, draw: FLASH, at: [ST - 2 + hh(i, 1) * 4, 4.2 - u * 4, -2 - hh(i, 2) * 6], w: 0.12, h: 0.12, soft: true, op: 0.5 }); }
     } else if (id === 12) { // then the tsunami: from the shore
-      for (let k = 0; k < 6; k++) { const u = ((t * 0.7 + k / 6) % 1); fxc.push({ key: "spray", cw: 256, ch: 256, draw: SPRAY, at: [BEACH[0] - 20 + k * 8, lerp(6, 14, smooth((t - T0) / 1.5)), lerp(-148, -70, smooth((t - T0 - 0.1) / (SCENES[12] - T0))) + 2], w: 10, h: 6, soft: true, op: 0.55 + 0.2 * u }); }
+      for (let k = 0; k < 6; k++) { const u = ((t * 0.7 + k / 6) % 1); fxc.push({ key: "spray", cw: 256, ch: 256, draw: SPRAY, at: [BEACH[0] - 10 + k * 4, lerp(2, 8, smooth((t - T0) / 1.5)), lerp(-36, -13, smooth((t - T0 - 0.1) / (SCENES[12] - T0))) + 1], w: 5, h: 3, soft: true, op: 0.55 + 0.2 * u }); }
     } else if (id === 13) { // thirty-foot waves crash into the town
       for (let k = 0; k < 7; k++) { const u = (t - T0 - k * 0.15) / 2.6; if (u < 0) continue; const z = lerp(-9 - k * 0.9, 2.5, Math.min(1, u));
         person("run" + k, TOWN(k + 4), ST - 1.3 + (k % 4) * 0.85, z, "shock", { seed: 260 + k, mode: "march", phase: (t * 2.4 + k * 0.3) % 1, pose: { l: [0.9, -0.5], r: [0.9, -0.5] }, lean: Math.sin(t * 9 + k) * 0.04 }); }
@@ -304,9 +304,9 @@ export class WWorld {
       person("itaru", ITARU, GATE[0] + 0.1, lerp(-2.4, -0.9, walk), "smile", { seed: 1, over: glasses, overKey: "g", mode: walk > 0 && walk < 1 ? "march" : "stand", phase: (t * 1.2) % 1, pose: op < 1 && t < KW.everyone ? { l: [1.1, 0.0], r: [1.1, 0.0] } : t > KW.everyone ? { l: [1.3, -0.35], r: [1.3, -0.35] } : undefined });
       petals(GATE[0], -1.4, 30); if (op > 0) fxc.push({ key: "glow_w", cw: 256, ch: 256, draw: WARM, at: [GATE[0], 1.4, -4], w: 4, h: 4, soft: true, op: 0.55 * op });
     } else if (id === 20) { // and they came
-      for (let k = 0; k < 7; k++) { const u = clamp01((t - T0) / 2.2 - k * 0.04), d = k * 0.75 + (1 - u) * 1.4; const p = V(G + 0.35, 0, BZ + 0.9).lerp(V(G + 2.0, 0, 1.6), Math.min(1, d / 5.6));
-        person("v" + k, TOWN(k + 9), p.x, p.z, k === 0 ? "sad" : "neutral", { seed: 300 + k, side: true, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 1.1 + k * 0.3) % 1 }); }
-      person("itaru", ITARU, G - 0.9, BZ + 0.7, "smile", { seed: 1, over: glasses, overKey: "g", pose: { r: [1.2, -0.2] } });
+      for (let k = 0; k < 7; k++) { const u = clamp01((t - T0) / 2.2 - k * 0.04), d = k * 0.75 + (1 - u) * 1.4; const p = V(G + 0.1, 0, BZ + 1.0).lerp(V(G - 3.2, 0, 1.4), Math.min(1, d / 5.6));
+        person("v" + k, TOWN(k + 9), p.x, p.z, k === 0 ? "sad" : "neutral", { seed: 300 + k, side: true, mode: u < 1 ? "march" : "stand", mirror: false, phase: (t * 1.1 + k * 0.3) % 1 }); }
+      person("itaru", ITARU, G + 0.95, BZ + 0.75, "smile", { seed: 1, over: glasses, overKey: "g", pose: { r: [1.2, -0.2] } });
     } else if (id === 21) { // a man calling his wife who never came home
       const [x, z] = inBooth(GARDEN); bg.handset.visible = false; const cry = t > KW.home - 0.2;
       person("old", OLDMAN, x, z, cry ? "cry" : talkSad(5), { seed: 31, over: (p) => { handset(p); if (cry) tears(p, (t * 0.9) % 1); }, overKey: "h" + (cry ? q((t * 0.9) % 1, 8) : ""), pose: PHONE, headTilt: -2 });
@@ -315,8 +315,8 @@ export class WWorld {
     } else if (id === 22) { // a grandma and her grandsons: talking to grandpa
       const [x, z] = inBooth(GARDEN); bg.handset.visible = false; bg.door.rotation.y = -1.35; const happy = t > KW.grandpa - 0.2;
       person("boy", BOY(0), x - 0.05, z, happy ? "grin" : talk(7), { seed: 41, hop: 0.06 + Math.abs(Math.sin(t * 3)) * 0.02, over: handset, overKey: "h", pose: { r: [0.55, -0.55] } });
-      person("gma", GRANDMA, x + 0.72, z + 0.95, happy ? "smile_closed" : "smile", { seed: 42, pose: { r: [-0.6, 0.3, true] }, over: (p) => { if (happy) tears(p, 0.2); }, overKey: happy ? "t" : "", mirror: true, headTilt: -3 });
-      person("boy2", BOY(1), x + 1.25, z + 1.15, "smile", { seed: 43, mirror: true });
+      person("gma", GRANDMA, x + 0.85, z + 0.75, happy ? "smile_closed" : "smile", { seed: 42, pose: { r: [-0.6, 0.3, true] }, over: (p) => { if (happy) tears(p, 0.2); }, overKey: happy ? "t" : "", mirror: true, headTilt: -3 });
+      person("boy2", BOY(1), x + 1.4, z + 0.6, "smile", { seed: 43, mirror: true });
       if (happy) { heart([x, 1.55, z + 0.1], KW.grandpa, 0.16); heart([x + 0.6, 1.8, z + 0.8], KW.grandpa + 0.6, 0.14); }
     } else if (id === 23) { // some people just cry into the phone (rain on the glass)
       const [x, z] = inBooth(GARDEN); bg.handset.visible = false;

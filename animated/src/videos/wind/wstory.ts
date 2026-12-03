@@ -29,7 +29,7 @@ export const SHOT_BD: Record<number, [string, number, string, Mood]> = {
   5: ["dalkey_view", 0.5, "#fff0dc", "gold"], 6: ["dalkey_view", 0.5, "#ffe8cc", "gold"], 7: ["dalkey_view", 0.5, "#ffe8cc", "gold"], 8: ["dalkey_view", 0.5, "#ffecd8", "gold"],
   9: ["dalkey_view", 0.5, "#fff4e4", "day"], 10: ["hilly_terrain_01", 0.6, "#fff4e4", "day"], 11: ["hilly_terrain_01", 0.6, "#e0d8d0", "grey"], 12: ["fish_hoek_beach", 0.5, "#a8b0c0", "storm"],
   13: ["hilly_terrain_01", 0.6, "#909aa8", "storm"], 14: ["roofless_ruins", 0.5, "#a8a49c", "ash"], 15: ["school_hall", 0.5, "#e8dcc8", "indoor"], 16: ["school_hall", 0.5, "#e8dcc8", "indoor"],
-  17: ["school_hall", 0.5, "#e8dcc8", "indoor"], 18: ["roofless_ruins", 0.5, "#8a8c90", "rain"], 19: ["hilly_terrain_01", 0.3, "#fff0d8", "gold"], 20: ["dalkey_view", 0.5, "#f4ece0", "day"],
+  17: ["school_hall", 0.5, "#e8dcc8", "indoor"], 18: ["roofless_ruins", 0.5, "#a8aab0", "grey"], 19: ["hilly_terrain_01", 0.3, "#fff0d8", "gold"], 20: ["dalkey_view", 0.5, "#f4ece0", "day"],
   21: ["dalkey_view", 0.5, "#d8d8e0", "grey"], 22: ["dalkey_view", 0.5, "#fff0e0", "day"], 23: ["dalkey_view", 0.5, "#9aa0ac", "rain"], 24: ["dalkey_view", 0.5, "#ffe4c0", "gold"],
   25: ["dalkey_view", 0.5, "#fff0dc", "day"], 26: ["cape_hill", 0.6, "#d89a90", "dusk"], 27: ["cape_hill", 0.6, "#ffd8b0", "sunset"],
 };
@@ -65,7 +65,7 @@ const CAMS: Key[][] = [
   // 6 looking out over the ocean (from behind the booth, rising)
   glide(5, cam(GARDEN, [1.9, 1.6, 1.3], [-0.6, 1.2, -10], 52, 0.0), cam(GARDEN, [2.3, 2.6, 2.3], [-0.4, 0.9, -11], 54, 0.0)),
   // 7 the phone isn't connected to anything (inside: the dangling plug)
-  glide(6, cam(GARDEN, [0.12, 1.4, BZ + 0.3], [0.04, 0.95, BZ - 0.3], 50, 0.0), cam(GARDEN, [0.14, 1.3, BZ + 0.22], [0.12, 0.6, BZ - 0.28], 46, 0.0)),
+  glide(6, cam(GARDEN, [0.14, 1.5, BZ + 0.36], [0.04, 0.98, BZ - 0.3], 56, 0.0), cam(GARDEN, [0.14, 1.3, BZ + 0.22], [0.12, 0.6, BZ - 0.28], 46, 0.0)),
   // 8 he picks it up and talks to his cousin anyway
   glide(7, cam(GARDEN, [0.7, 1.5, -0.3], [0.0, 1.42, BZ], 42, 0.0), cam(GARDEN, [0.5, 1.48, -0.55], [0.0, 1.42, BZ], 38, 0.01)),
   // 9 his neighbours think he's crazy... "A phone with no line?" (close on the laughing neighbour)
@@ -90,11 +90,11 @@ const CAMS: Key[][] = [
   // 19 so Itaru opens his garden to everyone
   glide(18, cam(GATE, [0.0, 1.45, 3.4], [0.0, 1.2, -1.5], 50, 0.0), cam(GATE, [0.0, 1.4, 2.2], [0.0, 1.2, -1.5], 48, 0.0)),
   // 20 and they came (a line of people up the path to the booth)
-  glide(19, cam(GARDEN, [4.4, 1.8, 3.8], [0.6, 1.0, BZ + 0.6], 48, 0.0), cam(GARDEN, [4.0, 1.75, 3.3], [0.6, 1.0, BZ + 0.6], 46, 0.0)),
+  glide(19, cam(GARDEN, [2.6, 1.8, 4.4], [-1.0, 1.0, BZ + 1.2], 50, 0.0), cam(GARDEN, [2.3, 1.75, 3.8], [-1.0, 1.0, BZ + 1.2], 48, 0.0)),
   // 21 a man calling his wife who never came home
   glide(20, cam(GARDEN, [0.75, 1.5, -0.25], [0.0, 1.42, BZ], 42, 0.0), cam(GARDEN, [0.5, 1.48, -0.55], [0.0, 1.42, BZ], 37, 0.01)),
   // 22 a grandma bringing her grandsons so they could talk to their grandpa
-  glide(21, cam(GARDEN, [2.0, 1.25, 1.8], [0.35, 0.95, BZ + 0.3], 46, 0.0), cam(GARDEN, [1.7, 1.2, 1.4], [0.35, 0.95, BZ + 0.3], 43, 0.0)),
+  glide(21, cam(GARDEN, [1.0, 1.5, 2.1], [0.35, 1.0, BZ + 0.2], 46, 0.0), cam(GARDEN, [0.9, 1.45, 1.7], [0.35, 1.0, BZ + 0.2], 43, 0.0)),
   // 23 some people just cry into the phone (rain on the glass)
   glide(22, cam(GARDEN, [0.6, 1.48, -0.35], [0.0, 1.42, BZ], 40, 0.0), cam(GARDEN, [0.45, 1.46, -0.6], [0.0, 1.42, BZ], 36, 0.0)),
   // 24 some finally say the words they never got to say (the sun breaks through)
