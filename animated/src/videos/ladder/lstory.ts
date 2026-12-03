@@ -41,7 +41,7 @@ const cam = (o: V3, pos: V3, look: V3, fov: number, roll = 0): Cam => ({ pos: O(
 const add3 = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const C40 = SP(CARVE_I);
 // the loop frame: close on the old man carving; the film ends where it begins
-export const LOOP_A: Cam = { pos: add3(C40, [1.5, 1.45, 0.9]), look: add3(C40, [-2.0, 0.1, 2.2]), fov: 46, roll: 0.01 };
+export const LOOP_A: Cam = { pos: add3(C40, [3.1, 1.05, 1.5]), look: add3(C40, [-3.0, 0.2, 1.4]), fov: 40, roll: 0.01 };
 const WIDE_H: Cam = { pos: [16, 15, 20], look: [0, 12, -3], fov: 56 };
 /** how many steps exist at time t (steps appear as they are carved) */
 export const stepsAt = (t: number, id: number) => {
@@ -55,7 +55,7 @@ export const carveI = (t: number, id: number) => Math.max(0, stepsAt(t, id) - 1)
 
 const CAMS: Key[][] = [
   // 1 HOOK: close on an old man hammering a step... crane out: thousands of steps zigzag up a misty cliff; she waits above
-  [K(S[0], LOOP_A), K(S[0] + 0.02, { pos: add3(C40, [1.8, 1.6, 1.3]), look: add3(C40, [-2.0, 0.1, 2.2]), fov: 48 }, 2.2), K(S[0] + 2.3, WIDE_H, 3.6)],
+  [K(S[0], LOOP_A), K(S[0] + 0.02, { pos: add3(C40, [3.6, 1.25, 1.8]), look: add3(C40, [-3.0, 0.2, 1.4]), fov: 42 }, 2.2), K(S[0] + 2.3, WIDE_H, 3.6)],
   // 2 the 1950s: a tiny village in China
   glide(1, cam(VILLAGE, [0.0, 4.2, 13], [0.0, 1.6, -3], 52, 0.0), cam(VILLAGE, [0.0, 3.6, 10.5], [0.0, 1.5, -3], 50, 0.0)),
   // 3 a teenage boy named Liu fell in love

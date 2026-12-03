@@ -74,7 +74,7 @@ export class LWorld {
       const mm = m.material as THREE.MeshBasicMaterial; mm.depthWrite = true; m.layers.set(NOINK); m.visible = false; m.frustumCulled = false; R.add(m); this.bds[n] = m; }
     this.catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: "#2a1d3a", opacity: 0.4, depthWrite: false })); this.catcher.rotation.x = -Math.PI / 2; this.catcher.receiveShadow = true; this.catcher.renderOrder = 1; R.add(this.catcher);
     this.sky = skyDome(); this.sky.layers.set(NOINK); R.add(this.sky);
-    this.peaks = karstPeaks(5, 90, 130, 300); this.peaks.position.set(...PEAKS_C); this.peaks.traverse((o) => o.layers.set(NOINK)); R.add(this.peaks);
+    this.peaks = karstPeaks(5, 90, 185, 330); this.peaks.position.set(...PEAKS_C); this.peaks.traverse((o) => o.layers.set(NOINK)); R.add(this.peaks);
     const add = <T extends THREE.Object3D>(o: T, p?: V3, ry = 0) => { if (p) o.position.set(...p); o.rotation.y = ry; o.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); R.add(o); return o; };
     // ---- the cliff + staircase, the gate, the bronze-statue plinths, the tools ----
     this.cl = cliff(); add(this.cl.g, CLIFF);
@@ -231,7 +231,7 @@ export class LWorld {
     } else if (id === 15) { // for over 50 years: the seasons turn; he grows old
       const ci = carveI(t, 15), age = clamp01((t - T0) / (SCENES[15] - T0)); carving(age > 0.5 ? LIU_O : LIU_Y, ci, "liu15" + (age > 0.5 ? "o" : "y"), strawHat);
       const p = SP(ci); if (season === 0) particles("petal", p[0], p[1], 0, 40, 14); if (season === 2) particles("leaf", p[0], p[1], 0, 40, 14); if (season === 3) particles("snow", p[0], p[1], 0, 80, 16);
-      text("50 YEARS", [CLIFF[0] - 1, 21, -1.5], T0 + 0.15, 7, "#ffe8c0", 2.0); mist(0, -6, 4, 5, 0.5);
+      text("50 YEARS", [CLIFF[0] + 4, 19, 3.0], T0 + 0.15, 5, "#ffe8c0", 2.0); mist(0, -6, 4, 5, 0.5);
     } else if (id === 16) { // in 2001, hikers found the old couple... couldn't believe it
       const u = smooth((t - T0) / 1.8);
       for (let k = 0; k < 3; k++) person("hk" + k, HIKER(k), CLIFF[0] - 4.6 - k * 0.55 - (1 - u) * 2, 0.9 + k * 0.35, t > KW.believe - 0.3 ? "shock" : "smile", { seed: 140 + k, side: u < 1, mode: u < 1 ? "march" : "stand", mirror: true, phase: (t * 1.3 + k * 0.3) % 1, pose: t > KW.believe ? { l: [0.4, -0.9, true], r: [0.4, -0.9, true] } : undefined });

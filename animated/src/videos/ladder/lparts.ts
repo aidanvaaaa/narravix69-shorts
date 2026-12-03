@@ -50,7 +50,7 @@ export const stepPos = (i: number): [number, number, number] => { const f = Math
   return [dir > 0 ? -9 + j * RUN : 9 - j * RUN, (f * FLIGHT + j + 1) * RISE, STEP_Z]; };
 /** the cliff mass, the base ledge and the 180 carved steps (an InstancedMesh: set .count to show only the steps carved so far) */
 export const cliff = () => { const g = new THREE.Group();
-  const rt = rockTex("cliff", "#8a8472"); rt.repeat.set(10, 14); const rock = new THREE.MeshLambertMaterial({ map: rt });
+  const rt = rockTex("cliff", "#7e8672"); rt.repeat.set(10, 14); const rock = new THREE.MeshLambertMaterial({ map: rt });
   g.add(mesh(boxGeo(V(-11, -12, -14), V(11, 40, -3)), rock));
   for (let k = 0; k < 10; k++) { const b = mesh(new THREE.DodecahedronGeometry(3 + hh(k, 1) * 3, 1), rock, [(k % 2 ? -1 : 1) * (11 + hh(k, 2) * 2), hh(k, 3) * 38, -7 - hh(k, 4) * 3]); b.scale.set(0.8, 1.4, 1); g.add(b); }
   const lt = rockTex("ledge", "#7a7464"); lt.repeat.set(8, 3); g.add(mesh(boxGeo(V(-16, -12, -3), V(16, 0, 3.5)), new THREE.MeshLambertMaterial({ map: lt })));
@@ -73,7 +73,7 @@ export const cliff = () => { const g = new THREE.Group();
   const pine = (x: number, y: number, z: number, s: number) => { const p = new THREE.Group(); p.position.set(x, y, z); p.scale.setScalar(s); p.add(mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.2, 6), trunk, [0, 0.6, 0]));
     for (let k = 0; k < 4; k++) { const c = mesh(new THREE.ConeGeometry(0.9 - k * 0.18, 0.9, 8), pineM, [0, 1.0 + k * 0.5, 0]); c.rotation.z = (hh(k + x * 10, 2) - 0.5) * 0.2; p.add(c); } g.add(p); };
   for (let k = 0; k < 16; k++) pine(-10 + hh(k, 11) * 20, 2 + hh(k, 12) * 36, -3.4, 0.8 + hh(k, 13) * 0.8);
-  for (let k = 0; k < 8; k++) pine(-14 + k * 4 + hh(k, 21), 0, -2.0 + hh(k, 22) * 0.3, 1.0 + hh(k, 23) * 0.5);
+  for (let k = 0; k < 6; k++) pine((k % 2 ? 1 : -1) * (12 + Math.floor(k / 2) * 1.4), 0, -1.6 + hh(k, 22) * 3.5, 1.0 + hh(k, 23) * 0.5);
   for (let k = 0; k < 60; k++) { const s = mesh(new THREE.IcosahedronGeometry(0.25 + hh(k, 31) * 0.35, 0), shrub[k % 3], [-10.5 + hh(k, 32) * 21, hh(k, 33) * 38, -3.0 - hh(k, 34) * 0.4]); s.scale.y = 0.7; g.add(s); }
   return { g, steps, ramp };
 };
