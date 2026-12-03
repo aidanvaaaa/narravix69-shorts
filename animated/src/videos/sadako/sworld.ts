@@ -298,7 +298,7 @@ export class SWorld {
       const cry = t > KW.leave - 0.5;
       bed("sd", cry ? "cry" : "sad", { seed: 3, over: (p) => { if (cry) tears(p, (t * 0.9) % 1); }, overKey: cry ? "t" + q((t * 0.9) % 1, 8) : "", pose: cry ? { l: [0.2, -0.15], r: [0.2, -0.15] } : undefined });
       const go = smooth((t - KW.leave + 0.6) / 1.6);
-      person("mom", MOM, P - 0.6 - go * 1.2, -0.75 - go * 0.2, "sad", { seed: 5, pose: go < 0.1 ? { l: [1.2, -0.6] } : undefined, side: go > 0.1, mode: go > 0.1 ? "march" : "stand", mirror: true, phase: (t * 1.0) % 1 });
+      person("mom", MOM, P - 1.0 - go * 1.0, -1.1 - go * 0.2, "sad", { seed: 5, pose: go < 0.1 ? { l: [1.2, -0.6] } : undefined, side: go > 0.1, mode: go > 0.1 ? "march" : "stand", mirror: true, phase: (t * 1.0) % 1 });
     } else if (id === 17) { // she called home: "don't bring any more money"
       const brave = t > KW.money - 0.2;
       person("sd", SADAKO, HALLWAY[0] + 0.05, -1.25, brave ? "smile" : ((t * 6) % 1 < 0.5 ? "sad" : "nervous"), { seed: 3, over: handset, overKey: "h", pose: { r: [0.5, -0.3] } });
