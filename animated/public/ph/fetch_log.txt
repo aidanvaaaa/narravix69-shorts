@@ -374,3 +374,17 @@ backdrop jpg hilly_terrain_01 5053168
 backdrop hdr hilly_terrain_01
 backdrop jpg clarens_night_01 55659242
 backdrop hdr clarens_night_01
+backdrop jpg fouriesburg_mountain_cloudy 35756917
+backdrop hdr fouriesburg_mountain_cloudy
+backdrop jpg hikers_cave 9518853
+backdrop hdr hikers_cave
+backdrop jpg herkulessaulen 9375310
+backdrop hdr herkulessaulen
+backdrop jpg glasshouse_sunset 23215795
+backdrop hdr glasshouse_sunset
+backdrop jpg horn-koppe_snow 33095963
+backdrop hdr horn-koppe_snow
+backdrop jpg fouriesburg_mountain_midday 37287009
+backdrop hdr fouriesburg_mountain_midday
+backdrop jpg autumn_hill_view 44704910
+backdrop hdr autumn_hill_view
