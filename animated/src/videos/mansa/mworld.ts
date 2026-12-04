@@ -254,7 +254,7 @@ export class MWorld {
       const shake = id === 10 ? Math.sin((t - T0) * 9) * 10 * Math.max(0, 1 - (t - T0) / 1.4) : undefined;
       person("mansa", MANSA, P + (id === 11 ? -2.2 : 0.05), mz, id === 10 ? "stern" : id === 11 ? "smile_closed" : "neutral", { seed: 7, mode: id === 8 && t - T0 < 1.6 ? "march" : "stand", phase: t * 0.9, headTilt: shake ?? 0 });
       if (point) text("KISS THE GROUND", [P, 2.45, -6.2], KW.kiss - 0.1, 1.8, "#ffffff", 1.8);
-      if (id === 10) text("NO.", [P + 0.4, 1.5, -4.3], KW.no - 0.05, 0.42, "#ffd860", 1.6);
+      if (id === 10) text("NO.", [P + 0.05, 1.0, -4.3], KW.no - 0.05, 0.42, "#ffd860", 1.6);
       if (id === 11) beams([[P - 4.6, 3.2, -3.0], [P - 3.8, 2.8, -3.3]], 5.5, 1.1, -0.9, 0.6);
       motes([P, 2.0, -5], 6, 14, 0.55);
     } else if (id === 12) { // gifts: every officer, every official, every man at court

@@ -55,7 +55,7 @@ const CAMS: Key[][] = [
   // 11 He had come to pray, and nothing else (by the window, a beam of light)
   glide(10, cam(PAL, [0.5, 1.6, -0.6], [-2.8, 1.5, -3.6], 44, 0), cam(PAL, [0.2, 1.58, -1.0], [-2.8, 1.5, -3.6], 42, 0)),
   // 12 Then he started giving gifts... every officer, every official, every man at the royal court got a load of gold
-  [K(S[11], cam(PAL, [2.5, 2.5, -1.2], [5.0, 0.8, -4.4], 46, 0)), K(S[11] + 0.02, cam(PAL, [0, 1.7, -0.5], [0, 1.5, -6], 44, 0), KW.every1 - S[11] - 0.1),
+  [K(S[11], cam(PAL, [2.9, 2.0, -3.0], [3.9, 1.0, -4.7], 40, 0)), K(S[11] + 0.02, cam(PAL, [0, 1.7, -0.5], [0, 1.5, -6], 44, 0), KW.every1 - S[11] - 0.1),
     K(KW.every1 - 0.08, cam(PAL, [-2.4, 1.6, -2.6], [-2.6, 1.4, -6], 40, 0), 0.05, true), K(KW.every1, cam(PAL, [-2.3, 1.55, -3.0], [-2.6, 1.4, -6], 38, 0), 1.0),
     K(KW.every2 - 0.08, cam(PAL, [2.4, 1.6, -2.6], [2.6, 1.4, -6], 40, 0), 0.05, true), K(KW.every2, cam(PAL, [2.3, 1.55, -3.0], [2.6, 1.4, -6], 38, 0), 1.0),
     K(KW.every3 - 0.08, cam(PAL, [0, 2.8, 2.5], [0, 1.4, -6], 52, 0), 0.05, true), K(KW.every3, cam(PAL, [0, 2.4, 1.4], [0, 1.4, -6], 50, 0), end(11) - KW.every3)],
