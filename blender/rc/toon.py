@@ -155,7 +155,7 @@ class Toon:
         if o.hair_style == "bob":
             sh = M.ellipsoid(n + "_hair", (HEAD[0] * 1.07, HEAD[1] * 1.08, HEAD[2] * 1.06), (0, 0.006, 0.01), hm, self.head)
             # open the face below a fringe line, and cut the bob off at the jaw
-            self._cut(sh, lambda v: (v.y < -0.25 and v.z < 0.42 + 0.1 * abs(v.x)) or v.z < -0.42 or (v.y < 0.1 and v.z < -0.1 and abs(v.x) < 0.75))
+            self._cut(sh, lambda v: (v.y < -0.25 and v.z < 0.64 + 0.12 * abs(v.x)) or v.z < -0.42 or (v.y < 0.1 and v.z < -0.1 and abs(v.x) < 0.75))
             M.outline(sh, 0.012)
         elif o.hair_style == "short":
             sh = M.ellipsoid(n + "_hair", (HEAD[0] * 1.04, HEAD[1] * 1.05, HEAD[2] * 1.04), (0, 0.008, 0.012), hm, self.head)

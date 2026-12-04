@@ -70,7 +70,7 @@ def build(extra):
         M.ellipsoid("slipper%d" % k, (0.05, 0.12, 0.025), (x, -1.0, 0.025), M.mat("slipper", "#e85a8a", rough=0.8), ink=0.004).rotation_euler = (0, 0, 0.3)
     # ---------------- outside ----------------
     P.world_sky("#6a9ae0", "#ffe6cc", strength=float(extra.get("sky", 1.3)))
-    P.mountains((0, Y1), n=11, rmin=55, rmax=170, seed=4)
+    P.mountains((0, Y1), n=13, rmin=130, rmax=320, seed=4)
     for k, (x, y) in enumerate(((-16, 40), (-5, 52), (8, 44), (20, 56), (-28, 60))):
         P.apartment_block((x, y, -12.0), w=8, d=6, floors=3 + k % 2, seed=k + 2)
     M.box("ground_out", (-80, 8, -9.2), (80, 140, -9.0), M.mat("ground_out", "#7a9a5a", rough=1.0))
@@ -87,7 +87,7 @@ def build(extra):
     P.area((-1.3, -1.4, 2.3), (0.05, 0.3, 1.3), "#ffd8b8", energy=float(extra.get("key", 140)), size=1.4, name="Key")
     P.area((1.5, -1.2, 1.4), (0.0, 0.3, 1.1), "#9ab8ff", energy=float(extra.get("fill", 45)), size=1.6, name="Fill", shadow=False)
     P.point((0.2, 0.2, 2.15), "#ffd8a0", energy=30, radius=0.1)
-    if extra.get("haze", "1") == "1": P.haze((0, -0.6, 1.4), (4.4, 5.4, 2.9), density=float(extra.get("hz", 0.012)))
+    if extra.get("haze", "0") == "1": P.haze((0, -0.6, 1.4), (4.4, 5.4, 2.9), density=float(extra.get("hz", 0.012)))
     # ---------------- camera ----------------
     W["cam"] = look.camera((-0.3, -2.4, 1.28), (0.05, 0.35, 1.12), lens=32, fstop=float(extra.get("fstop", 2.2)), focus=(0.05, 0.1, 1.2))
 

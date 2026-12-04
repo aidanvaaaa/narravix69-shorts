@@ -334,7 +334,7 @@ def mountains(center, n=9, rmin=60, rmax=160, seed=4, col="#4f8a52", far="#8ab0a
     for k in range(n):
         a = math.radians(rnd.uniform(-60, 60)); r = rnd.uniform(rmin, rmax)
         x, y = center[0] + math.sin(a) * r, center[1] + math.cos(a) * r
-        h = rnd.uniform(25, 60) * (r / rmin) ** 0.5; rad = h * rnd.uniform(0.35, 0.55)
+        h = rnd.uniform(40, 90) * (r / rmin) ** 0.6; rad = h * rnd.uniform(0.35, 0.55)
         me = bpy.data.meshes.new("peak"); bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=False, segments=24, radius1=rad, radius2=rad * 0.12, depth=h)
         bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=3, use_grid_fill=True)

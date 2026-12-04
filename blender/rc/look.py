@@ -19,7 +19,7 @@ def engine(sc, name="eevee", extra=None):
     extra = extra or {}
     r = sc.render
     r.resolution_x, r.resolution_y = 1080, 1920
-    r.resolution_percentage = int(extra.get("res", 100))
+    r.resolution_percentage = int(extra.get("res", 75))
     r.fps = 30
     r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGB"; r.image_settings.color_depth = "8"
     r.film_transparent = False
@@ -35,9 +35,9 @@ def engine(sc, name="eevee", extra=None):
     else:
         r.engine = "BLENDER_EEVEE_NEXT"
         e = sc.eevee
-        _try(e, "taa_render_samples", int(extra.get("samples", 32)))
+        _try(e, "taa_render_samples", int(extra.get("samples", 16)))
         _try(e, "use_shadows", True); _try(e, "shadow_ray_count", 1); _try(e, "shadow_step_count", 4)
-        _try(e, "use_raytracing", extra.get("rt", "1") == "1")
+        _try(e, "use_raytracing", extra.get("rt", "0") == "1")
         _try(e, "ray_tracing_method", "SCREEN")
         _try(e, "use_fast_gi", True)
         _try(e, "fast_gi_method", "GLOBAL_ILLUMINATION")
@@ -72,7 +72,7 @@ def grade(sc, extra=None):
     try: sat.inputs["Saturation"].default_value = 1.0 + 0.12 * k
     except Exception as e: print("[grade] sat", e)
     gl = t.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.quality = "MEDIUM"
-    _try(gl, "threshold", 0.85); _try(gl, "mix", -0.75); _try(gl, "size", 8)
+    _try(gl, "threshold", 1.1); _try(gl, "mix", -0.88); _try(gl, "size", 8)
     # vignette
     em = t.nodes.new("CompositorNodeEllipseMask"); em.width, em.height = 1.05, 1.0
     bl = t.nodes.new("CompositorNodeBlur"); bl.use_relative = True; bl.factor_x = bl.factor_y = 0.35; bl.filter_type = "GAUSS"
