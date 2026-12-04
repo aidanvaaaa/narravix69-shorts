@@ -1,0 +1,4 @@
+build 0.3s engine=cycles
+frame 1: 23.0s
+frame 1000: 22.6s
+total 45.9s
