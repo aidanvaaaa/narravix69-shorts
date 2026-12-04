@@ -15,7 +15,7 @@ import { HachiShort, HACHI_FRAMES } from "./videos/hachi/Hachi";
 import { WindShort, WIND_FRAMES } from "./videos/wind/Wind";
 import { SadakoShort, SADAKO_FRAMES } from "./videos/sadako/Sadako";
 import { LadderShort, LADDER_FRAMES } from "./videos/ladder/Ladder";
-import { QuakeShort, QUAKE_FRAMES } from "./videos/quake/Quake";
+import { QuakeShort, QuakeShortFlat, QUAKE_FRAMES } from "./videos/quake/Quake";
 import { TestCube } from "./Test";
 
 export const Root: React.FC = () => (
@@ -28,6 +28,7 @@ export const Root: React.FC = () => (
     <Composition id="MinceShort" component={MinceShort} durationInFrames={MINCE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="VanShort" component={VanShort} durationInFrames={VAN_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="QuakeShort" component={QuakeShort} durationInFrames={QUAKE_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="QuakeShortFlat" component={QuakeShortFlat} durationInFrames={QUAKE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="LadderShort" component={LadderShort} durationInFrames={LADDER_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SadakoShort" component={SadakoShort} durationInFrames={SADAKO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="WindShort" component={WindShort} durationInFrames={WIND_FRAMES} fps={30} width={1080} height={1920} />

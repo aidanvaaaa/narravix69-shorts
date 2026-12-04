@@ -21,11 +21,11 @@ const toggles = (): Toggles => ({ composer: true, ink: true, lens: true, bloom: 
 const CINF: Record<number, number> = { 1: 12, 2: 0, 3: 10, 4: 12, 5: 10, 6: 10, 7: 0, 8: 3, 9: 9, 10: 10, 11: 6, 12: 4, 13: 10, 14: 14, 15: 11, 16: 12, 17: 8, 18: 8, 19: 7, 20: 9 };
 const fwd = new THREE.Vector3();
 
-const Inner: React.FC = () => {
+const Inner: React.FC<{ flat?: boolean }> = ({ flat }) => {
   const f = useCurrentFrame();
   const { camera, scene, gl } = useThree();
   const world = useMemo(() => new QWorld(), []);
-  const on = useMemo(toggles, []);
+  const on = useMemo(() => ({ ...toggles(), ...(flat ? { composer: false } : {}) }), [flat]);
   const fx = useMemo(() => ({
     ink: new InkPass(scene, camera as THREE.PerspectiveCamera),
     lens: new LensBlur({ maxCoC: 22, nearScale: 1.2 }),
@@ -41,7 +41,7 @@ const Inner: React.FC = () => {
   fx.lens.focus = Math.max(0.15, focus.clone().sub(cam.position).dot(fwd));
   fx.lens.cInf = CINF[shotAt(f).id] ?? 0;
   const post = useMemo(() => (
-    <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType}>
+    <EffectComposer multisampling={4}>
       {on.ink ? <primitive object={fx.ink} dispose={null} /> : <></>}
       {on.lens ? <primitive object={fx.lens.pre} dispose={null} /> : <></>}
       {on.lens ? <primitive object={fx.lens.main} dispose={null} /> : <></>}
@@ -57,7 +57,8 @@ const Inner: React.FC = () => {
   );
 };
 
-export const QuakeShort: React.FC = () => {
+export const QuakeShortFlat: React.FC = () => <QuakeShort flat />;
+export const QuakeShort: React.FC<{ flat?: boolean }> = ({ flat }) => {
   const f = useCurrentFrame(), t = f / FPS;
   // the walls fall: everything goes dark, then the next morning fades up
   const black = t >= KW.fell && t < SCENES[11] ? Math.min(1, (t - KW.fell) / 0.9) : t >= SCENES[11] && t < SCENES[11] + 0.9 ? 1 - (t - SCENES[11]) / 0.9 : 0;
@@ -67,8 +68,8 @@ export const QuakeShort: React.FC = () => {
     <AbsoluteFill style={{ background: "#101018" }}>
       <AbsoluteFill style={{ filter: "saturate(1.16) contrast(1.06)" }}>
         <ThreeCanvas width={1080} height={1920} shadows camera={{ fov: 50, near: 0.02, far: 800 }}
-          gl={{ preserveDrawingBuffer: true, antialias: true, stencil: false, powerPreference: "high-performance" }}>
-          <Inner />
+          gl={{ preserveDrawingBuffer: true, antialias: !!flat, stencil: false, powerPreference: "high-performance" }}>
+          <Inner flat={flat} />
         </ThreeCanvas>
       </AbsoluteFill>
       {/* colour grade: blue-violet lift in the shadows, warm peach in the light */}
