@@ -353,6 +353,7 @@ def mountains(center, n=9, rmin=60, rmax=160, seed=4, col="#4f8a52", far="#8ab0a
         c = M.hexf(col) * (1 - t) + M.hexf(far) * t
         me.materials.append(M.fog_mat("peak_%d_%d" % (seed, k), "#%02x%02x%02x" % tuple(int(v * 255) for v in c), haze, d0=rmin * 0.5, d1=rmax * 1.6, k=0.8))
         for p in me.polygons: p.use_smooth = True
+        ob.visible_shadow = False   # far peaks must not shade the set
         out.append(ob)
     return out
 
