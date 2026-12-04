@@ -1,0 +1,12 @@
+build 2.7s engine=eevee
+frame 1150: 30.9s
+frame 1258: 14.2s
+frame 1395: 13.7s
+frame 1492: 14.1s
+frame 1592: 13.8s
+frame 1723: 12.5s
+frame 1830: 10.9s
+frame 1953: 11.0s
+frame 2066: 12.8s
+frame 2171: 19.4s
+total 156.1s
