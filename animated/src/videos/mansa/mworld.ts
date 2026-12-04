@@ -91,7 +91,7 @@ export class MWorld {
     { const g = set("DES", DES); g.add(desertGround());
       add(g, pyramid(84), -30, 0, -120); add(g, pyramid(66), 36, 0, -165); add(g, pyramid(40), 4, 0, -215);
       for (let k = 0; k < 3; k++) add(g, pyramid(8, false), -62 + k * 12, 0, -70);
-      add(g, sphinx(), 16, 0, -40, -0.25, 0.9);
+      add(g, sphinx(), 7, 0, -30, -0.35, 0.9);
       add(g, obelisk(9), -9, 0, -24); add(g, obelisk(9), 9.5, 0, -24);
       const nl = nile(420, 24); nl.position.set(62, 0, 30); g.add(nl);
       for (let k = 0; k < 6; k++) add(g, felucca(k), 58 + (k % 2) * 7, 0, -10 - k * 34, Math.PI * (k % 2));
@@ -221,26 +221,26 @@ export class MWorld {
         for (let k = 0; k < 4; k++) person("eg" + k, MERCHANT(k), D + (k < 2 ? -2.6 - k * 0.9 : 2.6 + (k - 2) * 0.9), -2.6 - (k % 2), t > KW.broke ? "shock" : "neutral", { seed: 60 + k, mirror: k >= 2 }); }
       sand([D, 0.1, -6], 3, 0.2, 4); motes([D, 1.6, -1], 5, 12, 0.5);
     } else if (id === 2) { // Mansa Musa, ruler of Mali, on his throne
-      person("mansaS", MANSA, Mx, -5.6, "neutral", { seed: 7, mode: "sit", y: 0.55, headTilt: -2 });
+      person("mansaS", MANSA, Mx, -5.25, "neutral", { seed: 7, mode: "sit", y: 0.95, headTilt: -2 });
       for (const sx of [-1, 1]) person("mg" + sx, { ...MALIAN(sx > 0 ? 1 : 3), spear: true, build: "tall" }, Mx + sx * 2.6, -5.0, "neutral", { seed: 30 + sx, mirror: sx > 0 });
       text("MANSA MUSA", [Mx, 4.2, -6.5], KW.mansa - 0.1, 3.2, "#ffd860", 4); text("KING OF MALI", [Mx, 3.4, -6.5], KW.mali - 0.1, 2.4, "#ffffff", 3);
       sparkle([Mx + 1.2, 1.6, -4.6], 0.3, KW.mansa + 0.3); fxc.push({ key: "warm", cw: 256, ch: 256, draw: WARM, at: [Mx, 2.2, -6.4], w: 3.4, h: 3.4, soft: true, op: 0.4 });
     } else if (id === 3) { // the richest empire in Africa: gold everywhere
-      person("mansaS", MANSA, Mx, -5.6, "smile", { seed: 7, mode: "sit", y: 0.55 });
+      person("mansaS", MANSA, Mx, -5.25, "smile", { seed: 7, mode: "sit", y: 0.95 });
       for (let k = 0; k < 10; k++) { const x = Mx + (k % 2 ? 1 : -1) * (2 + (k >> 1) * 1.7), z = -2 - (k % 3) * 1.4; person("mc" + (k % 5), MALIAN(k), x, z, "smile", { seed: 40 + k, pose: HOLD, mirror: k % 2 === 1 }); sack([x, 1.1, z + 0.25], 0.42); }
       for (let k = 0; k < 6; k++) sparkle([Mx + (hh(k, 5) - 0.5) * 12, 1 + hh(k, 6) * 3, -6 - hh(k, 7) * 4], 0.5, KW.richest + k * 0.25);
-      text("RICHEST EMPIRE IN AFRICA", [Mx, 8.5, -14], KW.richest, 6.5, "#ffd860", 2.4);
+      text("RICHEST", [Mx, 9.2, -14], KW.richest, 7.5, "#ffd860", 2.4); text("IN AFRICA", [Mx, 7.4, -14], KW.africa - 0.1, 6.0, "#ffffff", 1.2);
     } else if (id === 4 || id === 5) { // the caravan sets off / sixty thousand people
       const ph = t * 0.9;
       walkMansa(D + 0.4, 1.0 - (t - T0) * 0.4, ph);
       caravan(D - 0.3, -0.8 - (t - T0) * 0.4, id === 5 ? 18 : 12, ph);
       if (id === 5) { for (let r = 0; r < 6; r++) for (let k = 0; k < 9; k++) { const x = D + (k - 4) * 2.3 + (r % 2) * 1.1, z = -16 - r * 5.5 - (t - T0) * 0.4;
           person("crowd" + ((r * 9 + k) % 8), MALIAN(r * 9 + k), x, z, "neutral", { seed: 80 + ((r * 9 + k) % 8), mode: "march", phase: ph + k * 0.13 + r * 0.31 }); if ((r + k) % 4 === 0) camel(x + 1.1, z - 1, ph + k * 0.2, true, 2.4, true); }
-        text("60,000", [D, 6.0, -12], KW.sixty - 0.05, 6.0, "#ffd860", 2.2); }
+        text("60,000", [D, 6.5, -12], KW.sixty - 0.05, 10.0, "#ffd860", 2.2); }
       sand([D, 0.2, -10], 5, 0.28, 6);
     } else if (id === 6) { // camels loaded with gold
-      for (let k = 0; k < 4; k++) camel(D + 3.2 - ((t - T0) * 1.2 + k * 3.0) % 12, -1.2 - k * 1.6, t * 1.0 + k * 0.25, true, 2.8, true);
-      for (let k = 0; k < 3; k++) person("cw" + k, MALIAN(k + 2), D + 1.8 - ((t - T0) * 1.2 + k * 3.0 + 1.3) % 12, 0.2 - k * 1.6, "neutral", { seed: 90 + k, mode: "march", phase: t + k * 0.3 });
+      for (let k = 0; k < 7; k++) camel(D + 4.5 - ((t - T0) * 1.0 + k * 2.2) % 15, -1.0 - (k % 3) * 1.5, t * 1.0 + k * 0.25, true, 2.9, true);
+      for (let k = 0; k < 5; k++) person("cw" + k, MALIAN(k + 2), D + 3.6 - ((t - T0) * 1.0 + k * 2.9 + 1.1) % 15, 0.3 - (k % 2) * 2.6, "neutral", { seed: 90 + k, mode: "march", phase: t + k * 0.3 });
       for (let k = 0; k < 4; k++) sparkle([D - 1 + k * 1.2, 2.4 + (k % 2) * 0.3, -1.2], 0.25, KW.gold1 - 0.2 + k * 0.15);
       sand([D, 0.1, -2], 3, 0.25, 3);
     } else if (id === 7) { // Cairo
@@ -250,10 +250,10 @@ export class MWorld {
       const point = id === 9 && t > KW.kiss - 0.3;
       for (const sx of [-1, 1]) person("guard" + sx, GUARD(sx > 0 ? 1 : 0), P + sx * 1.15, -6.0, id === 10 ? "shock" : "stern", { seed: 10 + sx, mirror: sx > 0, pose: point && sx < 0 ? { r: [0.9, 1.1, true] } : undefined });
       for (let k = 0; k < 6; k++) person("off" + k, OFFICIAL(k), P + (k % 2 ? 1 : -1) * (2.2 + (k >> 1) * 0.9), -8.2 - (k >> 1) * 0.8, id === 10 ? "shock" : "neutral", { seed: 50 + k, mirror: k % 2 === 1 });
-      const mz = id === 8 ? -2.0 - Math.min(1, (t - T0) / 1.6) * 2.4 : -4.6;
+      const mz = id === 8 ? -2.0 - Math.min(1, (t - T0) / 1.6) * 2.4 : id === 11 ? -4.0 : -4.6;
       const shake = id === 10 ? Math.sin((t - T0) * 9) * 10 * Math.max(0, 1 - (t - T0) / 1.4) : undefined;
-      person("mansa", MANSA, P + 0.05, mz, id === 10 ? "stern" : id === 11 ? "smile_closed" : "neutral", { seed: 7, mode: id === 8 && t - T0 < 1.6 ? "march" : "stand", phase: t * 0.9, headTilt: shake ?? 0 });
-      if (point) text("KISS THE GROUND", [P, 3.4, -6.4], KW.kiss - 0.1, 2.6, "#ffffff", 1.8);
+      person("mansa", MANSA, P + (id === 11 ? -3.0 : 0.05), mz, id === 10 ? "stern" : id === 11 ? "smile_closed" : "neutral", { seed: 7, mode: id === 8 && t - T0 < 1.6 ? "march" : "stand", phase: t * 0.9, headTilt: shake ?? 0 });
+      if (point) text("KISS THE GROUND", [P - 0.4, 2.5, -6.2], KW.kiss - 0.1, 2.2, "#ffffff", 1.8);
       if (id === 10) text("NO.", [P, 2.35, -5.2], KW.no - 0.05, 0.9, "#ffd860", 1.6);
       if (id === 11) beams([[P - 5.2, 3.2, -3.4], [P - 4.4, 2.8, -3.8]], 5.5, 1.1, -0.9, 0.6);
       motes([P, 2.0, -5], 6, 14, 0.55);
@@ -275,9 +275,9 @@ export class MWorld {
         if (id === 13) coinRain(C + side * 2.9, z, 4, KW.fortunes + k * 0.1, 0.6, 1.8, 0.1); }
       if (id === 13) { for (let k = 0; k < 3; k++) person("cv" + k, MALIAN(k), C + (k - 1) * 0.9, -2.4 - k * 0.6, "smile", { seed: 20 + k, mode: "stroll", phase: t * 0.7 + k * 0.3 });
         person("mansa", MANSA, C + 0.2, -0.6, "smile", { seed: 7, mode: "stroll", phase: t * 0.6 }); text("FORTUNES", [C, 3.6, -6], KW.fortunes - 0.1, 3.0, "#ffd860", 2.0); }
-      else { person("kid", KID, C - 0.8, -1.0, "laugh", { seed: 5, pose: { r: [0.7, -0.4, true] } }); fxc.push({ key: "bar", cw: 128, ch: 128, draw: drawBar, at: [C - 0.55, 1.55, -0.9], w: 0.32, h: 0.32 });
-        for (let k = 0; k < 3; k++) person("eld" + k, ELDER(k), C + 0.9 + k * 0.7, -3.5 - k * 0.7, "smile", { seed: 100 + k, pose: HOLD });
-        for (let k = 0; k < 3; k++) sack([C + 0.9 + k * 0.7, 1.0, -3.2 - k * 0.7], 0.34);
+      else { person("kid", KID, C - 0.55, -0.6, "laugh", { seed: 5, pose: { r: [0.7, -0.4, true] } }); fxc.push({ key: "bar", cw: 128, ch: 128, draw: drawBar, at: [C - 0.3, 1.25, -0.5], w: 0.3, h: 0.3 });
+        for (let k = 0; k < 3; k++) person("eld" + k, ELDER(k), C - 0.5 + k * 0.85, -2.6 - k * 0.9, "smile", { seed: 100 + k, pose: HOLD });
+        for (let k = 0; k < 3; k++) sack([C - 0.5 + k * 0.85, 1.0, -2.3 - k * 0.9], 0.34);
         if (t > KW.stops - 0.2) { const u = t - (KW.stops - 0.2); person("bored", MERCHANT(2), C - 2.2, -6.0, "neutral", { seed: 73, pose: { r: [0.9, -0.8, true] } });
           fxc.push({ key: "coin", cw: 128, ch: 128, draw: drawCoin, at: [C - 2.0 + u * 0.8, 2.1 + u * 1.6 - u * u * 3.2, -5.9], w: 0.16, h: 0.16 * Math.abs(Math.cos(u * 12)), rot: u * 6 }); }
         coinRain(C, -4, 12, T0, 6, 4, 0.12); }
