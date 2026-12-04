@@ -118,10 +118,10 @@ export class MWorld {
       for (let k = 0; k < 6; k++) add(g, palm(40 + k, 6.5), (k % 2 ? 1 : -1) * 11, 0, -50 - k * 8);
       // money changer's table (scale drawn as a card), tea house cushions + low table
       { const tb = new THREE.Mesh(boxGeo(V(-0.6, 0, -0.4), V(0.6, 0.8, 0.4)), new THREE.MeshLambertMaterial({ color: "#6a4a2a" })); tb.position.set(3.2, 0, -7.5); tb.castShadow = true; g.add(tb); }
-      { const tt = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.35, 16), new THREE.MeshLambertMaterial({ color: "#8a5a32" })); tt.position.set(2.5, 0.18, -19); g.add(tt);
-        for (let k = 0; k < 4; k++) { const cs = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.7), new THREE.MeshLambertMaterial({ color: ["#c8302a", "#2a6ad0", "#e8a020", "#2a8a4a"][k] })); const a = (k / 4) * Math.PI * 2 + 0.4; cs.position.set(2.5 + Math.cos(a) * 1.2, 0.09, -19 + Math.sin(a) * 1.2); g.add(cs); }
-        for (let k = 0; k < 3; k++) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.1, 8), new THREE.MeshLambertMaterial({ color: "#f2c23a" })); cup.position.set(2.3 + k * 0.2, 0.42, -19 + (k - 1) * 0.15); g.add(cup); }
-        const pot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshLambertMaterial({ color: "#c8902a" })); pot.position.set(2.7, 0.47, -18.9); g.add(pot); } }
+      { const tt = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.35, 16), new THREE.MeshLambertMaterial({ color: "#8a5a32" })); tt.position.set(0, 0.18, -19.5); g.add(tt);
+        for (let k = 0; k < 4; k++) { const cs = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.7), new THREE.MeshLambertMaterial({ color: ["#c8302a", "#2a6ad0", "#e8a020", "#2a8a4a"][k] })); const a = (k / 4) * Math.PI * 2 + 0.4; cs.position.set(Math.cos(a) * 1.2, 0.09, -19.5 + Math.sin(a) * 1.2); g.add(cs); }
+        for (let k = 0; k < 3; k++) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.1, 8), new THREE.MeshLambertMaterial({ color: "#f2c23a" })); cup.position.set(-0.2 + k * 0.2, 0.42, -19.5 + (k - 1) * 0.15); g.add(cup); }
+        const pot = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshLambertMaterial({ color: "#c8902a" })); pot.position.set(0.2, 0.47, -19.4); g.add(pot); } }
     // ---- the Sultan's palace ----
     { const g = set("PAL", PAL);
       plane(g, 14, 18, new THREE.MeshLambertMaterial({ map: (() => { const t = ctex("me_marble", 128, 128, (c) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? "#e8dcc4" : "#b8946a"; c.fillRect(i * 32, j * 32, 32, 32); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 6); return t; })() }), 0, -4, 0);
@@ -129,14 +129,14 @@ export class MWorld {
       const wall = (w: number, h: number, x: number, z: number, ry: number) => { const base = new THREE.Mesh(new THREE.PlaneGeometry(w, 8), new THREE.MeshLambertMaterial({ color: "#d8c098" })); base.position.set(x, 4, z); base.rotation.y = ry; g.add(base);
         const hi = wallHiero(w, h); hi.position.set(x + (ry ? (ry > 0 ? 0.02 : -0.02) : 0), 1.6 + h / 2 - 0.4, z + (ry ? 0 : 0.02)); hi.rotation.y = ry; g.add(hi); };
       wall(14, 2.4, 0, -13, 0); wall(18, 2.4, -7, -4, Math.PI / 2); wall(18, 2.4, 7, -4, -Math.PI / 2);
-      for (const z of [-1, -4, -7, -10]) for (const x of [-3.6, 3.6]) add(g, lotusColumn(6.5), x, 0, z);
+      for (const z of [-1, -7, -10]) for (const x of [-3.6, 3.6]) add(g, lotusColumn(6.5), x, 0, z);
       { const d = new THREE.Mesh(boxGeo(V(-2.4, 0, -12.6), V(2.4, 0.6, -10.2)), new THREE.MeshLambertMaterial({ color: "#7a5a3a" })); d.receiveShadow = true; g.add(d); }
       { const gold = new THREE.MeshPhongMaterial({ color: "#f2c23a", emissive: "#5a3a00", shininess: 70 }); const th = new THREE.Group(); th.position.set(0, 0.6, -11.6); g.add(th);
         const back = new THREE.Mesh(boxGeo(V(-0.9, 0, -0.5), V(0.9, 2.8, -0.3)), gold); th.add(back); const seat = new THREE.Mesh(boxGeo(V(-0.9, 0, -0.5), V(0.9, 0.7, 0.4)), gold); th.add(seat);
         for (const sx of [-1, 1]) { const arm = new THREE.Mesh(boxGeo(V(sx * 0.9 - 0.12, 0.7, -0.5), V(sx * 0.9 + 0.12, 1.2, 0.4)), gold); th.add(arm); }
         const disc = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), gold); disc.position.set(0, 2.4, -0.29); th.add(disc); }
-      for (const sx of [-1, 1]) { add(g, goldStatue(), sx * 5.2, 0, -10.8, 0, 1.15); add(g, anubis(), sx * 2.9, 0, -11.6, 0, 1.0); }
-      add(g, goldMask(), -5.4, 0, -4.2, 0.5); add(g, sarcophagus(), 5.0, 0, -4.4, -0.3);
+      for (const sx of [-1, 1]) { add(g, goldStatue(), sx * 2.15, 0, -9.3, 0, 1.0); add(g, anubis(), sx * 3.0, 0, -11.9, 0, 1.0); add(g, goldStatue(), sx * 5.4, 0, -11.0, 0, 1.2); }
+      add(g, goldMask(), -3.5, 0, -4.4, 0.6, 1.15); add(g, sarcophagus(), 5.0, 0, -4.4, -0.3, 1.25);
       for (const [x, z] of [[-2, -2], [2, -2], [-2, -7], [2, -7], [0, -10]]) add(g, hangLamp(), x, 7.4, z);
       for (let k = 0; k < 4; k++) add(g, goldPile(k + 30, 0.5), -6.0 + (k % 2) * 0.8, 0, -7 - k * 1.1);
       for (let k = 0; k < 4; k++) add(g, goldPile(k + 40, 0.5), 6.0 - (k % 2) * 0.8, 0, -7 - k * 1.1);
@@ -254,7 +254,7 @@ export class MWorld {
       const shake = id === 10 ? Math.sin((t - T0) * 9) * 10 * Math.max(0, 1 - (t - T0) / 1.4) : undefined;
       person("mansa", MANSA, P + (id === 11 ? -2.2 : 0.05), mz, id === 10 ? "stern" : id === 11 ? "smile_closed" : "neutral", { seed: 7, mode: id === 8 && t - T0 < 1.6 ? "march" : "stand", phase: t * 0.9, headTilt: shake ?? 0 });
       if (point) text("KISS THE GROUND", [P, 2.45, -6.2], KW.kiss - 0.1, 1.8, "#ffffff", 1.8);
-      if (id === 10) text("NO.", [P - 0.42, 1.8, -4.4], KW.no - 0.05, 0.55, "#ffd860", 1.6);
+      if (id === 10) text("NO.", [P + 0.4, 1.5, -4.3], KW.no - 0.05, 0.42, "#ffd860", 1.6);
       if (id === 11) beams([[P - 4.6, 3.2, -3.0], [P - 3.8, 2.8, -3.3]], 5.5, 1.1, -0.9, 0.6);
       motes([P, 2.0, -5], 6, 14, 0.55);
     } else if (id === 12) { // gifts: every officer, every official, every man at court
@@ -293,10 +293,10 @@ export class MWorld {
       person("seller", MERCHANT(0), C - 2.05, -12.0, t > KW.fell ? "sad" : "neutral", { seed: 76, mirror: true });
     } else if (id === 17) { // twelve years later: old men at the tea house, still talking about him
       for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.4;
-        person("old" + k, ELDER(k), C + 2.5 + Math.cos(a) * 1.2, -19 + Math.sin(a) * 1.2, t > KW.generous - 0.2 ? (k % 2 ? "laugh" : "smile_closed") : k === 1 ? "grin" : "neutral",
+        person("old" + k, ELDER(k), C + Math.cos(a) * 1.2, -19.5 + Math.sin(a) * 1.2, t > KW.generous - 0.2 ? (k % 2 ? "laugh" : "smile_closed") : k === 1 ? "grin" : "neutral",
           { seed: 110 + k, mode: "sit", y: 0.12, mirror: Math.cos(a) > 0, pose: k === 1 ? { r: [0.6 + 0.2 * Math.sin(t * 4), -0.2, true] } : undefined }); }
-      text("12 YEARS LATER", [C + 2.5, 2.9, -19.6], T0 + 0.05, 2.6, "#ffd860", 2.4);
-      fxc.push({ key: "warm", cw: 256, ch: 256, draw: WARM, at: [C + 2.5, 1.0, -19.4], w: 3.0, h: 2.0, soft: true, op: 0.35 });
+      text("12 YEARS LATER", [C, 2.7, -20.2], T0 + 0.05, 2.4, "#ffd860", 2.4);
+      fxc.push({ key: "warm", cw: 256, ch: 256, draw: WARM, at: [C, 1.0, -19.9], w: 3.0, h: 2.0, soft: true, op: 0.35 });
     } else if (id === 18) { // one man went on a trip... over a decade to recover (sunset)
       caravan(D - 0.5, -8 - (t - T0) * 0.6, 12, t * 0.9);
       walkMansa(D + 0.5, -7.0 - (t - T0) * 0.6, t * 0.9);

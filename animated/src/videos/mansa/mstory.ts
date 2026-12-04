@@ -47,7 +47,7 @@ const CAMS: Key[][] = [
   // 7 When he reached Cairo (skyline, minarets, the Nile, pyramids behind)
   glide(6, cam(CAI, [6, 18, 40], [0, 6, -60], 50, 0), cam(CAI, [5, 15, 34], [0, 6, -60], 50, 0)),
   // 8 he was brought before the Sultan (the throne room)
-  [K(S[7], cam(PAL, [-2.6, 2.0, -5.6], [-4.6, 1.9, -11.0], 48, 0)), K(S[7] + 0.02, cam(PAL, [0, 2.2, 1.0], [0, 2.3, -10], 52, 0), end(7) - S[7] - 0.02)],
+  [K(S[7], cam(PAL, [-0.7, 1.9, -5.8], [-2.1, 2.0, -9.3], 46, 0)), K(S[7] + 0.02, cam(PAL, [0, 2.2, 1.0], [0, 2.3, -10], 52, 0), end(7) - S[7] - 0.02)],
   // 9 The guards told him: kiss the ground
   glide(8, cam(PAL, [1.6, 1.6, -1.0], [0, 1.2, -6], 44, 0), cam(PAL, [1.2, 1.5, -1.8], [0, 1.1, -6], 42, 0)),
   // 10 Mansa Musa said no (close-up)
@@ -69,7 +69,7 @@ const CAMS: Key[][] = [
   // 16 The price of gold in Egypt fell. And it stayed down. (the chalk board)
   glide(15, cam(CAI, [-2.3, 1.85, -9.5], [-3.0, 1.8, -12.2], 46, 0), cam(CAI, [-2.4, 1.85, -9.9], [-3.0, 1.8, -12.2], 44, 0)),
   // 17 Twelve years later, people in Cairo were still talking about the king who was too generous (old men at the tea house)
-  glide(16, cam(CAI, [2.5, 1.55, -15.4], [2.5, 1.0, -19], 48, 0), cam(CAI, [2.5, 1.5, -15.9], [2.5, 1.0, -19], 46, 0)),
+  glide(16, cam(CAI, [0, 1.6, -15.6], [0, 1.0, -19.5], 48, 0), cam(CAI, [0, 1.55, -16.1], [0, 1.0, -19.5], 46, 0)),
   // 18 One man went on a trip... a whole country needed over a decade to recover (sunset, the caravan leaves)
   glide(17, cam(DES, [-3, 1.6, 9], [0, 3, -40], 50, 0), cam(DES, [-2.2, 1.7, 7.5], [0, 3, -40], 48, 0)),
   // 19 And he only stopped by on his way to pray (he looks back; into the loop frame)
