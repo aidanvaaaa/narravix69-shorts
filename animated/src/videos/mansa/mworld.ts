@@ -216,7 +216,7 @@ export class MWorld {
       const walk = id === 1 ? (t - T0) : 0;
       walkMansa(D, -1.0 + Math.min(walk, 6) * 0.08, t * 0.9, id === 1 && t > KW.broke - 0.1 && t < KW.broke + 1.0 ? "shock" : id === 19 ? "smile" : "neutral", id === 19 && t > KW.only - 0.2);
       caravan(D - 0.4, -3.6, 9, t * 0.9);
-      if (id === 1) { text("1324", [D, 3.1, -3.5], T0 + 0.05, 2.0, "#ffd860", 3.2);
+      if (id === 1) { text("1324", [D, 3.1, -3.5], 1.7, 2.0, "#ffd860", 1.8);
         if (t > KW.broke - 0.1) { coinRain(D, -1.6, 22, KW.broke - 0.1, 5, 4.5, 0.18); burst([D + 0.4, 1.2, -0.6], KW.broke, 16); }
         for (let k = 0; k < 4; k++) person("eg" + k, MERCHANT(k), D + (k < 2 ? -2.6 - k * 0.9 : 2.6 + (k - 2) * 0.9), -2.6 - (k % 2), t > KW.broke ? "shock" : "neutral", { seed: 60 + k, mirror: k >= 2 }); }
       sand([D, 0.1, -6], 3, 0.2, 4); motes([D, 1.6, -1], 5, 12, 0.5);
@@ -234,9 +234,9 @@ export class MWorld {
       const ph = t * 0.9;
       walkMansa(D + 0.4, 1.0 - (t - T0) * 0.4, ph);
       caravan(D - 0.3, -0.8 - (t - T0) * 0.4, id === 5 ? 18 : 12, ph);
-      if (id === 5) { for (let r = 0; r < 6; r++) for (let k = 0; k < 9; k++) { const x = D + (k - 4) * 2.3 + (r % 2) * 1.1, z = -16 - r * 5.5 - (t - T0) * 0.4;
+      if (id === 4 || id === 5) { for (let r = 0; r < 6; r++) for (let k = 0; k < 9; k++) { const x = D + (k - 4) * 2.3 + (r % 2) * 1.1, z = -16 - r * 5.5 - (t - T0) * 0.4;
           person("crowd" + ((r * 9 + k) % 8), MALIAN(r * 9 + k), x, z, "neutral", { seed: 80 + ((r * 9 + k) % 8), mode: "march", phase: ph + k * 0.13 + r * 0.31 }); if ((r + k) % 4 === 0) camel(x + 1.1, z - 1, ph + k * 0.2, true, 2.4, true); }
-        text("60,000", [D, 6.5, -12], KW.sixty - 0.05, 10.0, "#ffd860", 2.2); }
+        if (id === 5) text("60,000", [D, 6.5, -12], KW.sixty - 0.05, 10.0, "#ffd860", 2.2); }
       sand([D, 0.2, -10], 5, 0.28, 6);
     } else if (id === 6) { // camels loaded with gold
       for (let k = 0; k < 7; k++) camel(D + 4.5 - ((t - T0) * 1.0 + k * 2.2) % 15, -1.0 - (k % 3) * 1.5, t * 1.0 + k * 0.25, true, 2.9, true);
