@@ -4,7 +4,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { AbsoluteFill } from "remotion";
 import { Pen, bodyFront, Outfit, Build, Expr, setStyle } from "../bridge/toon";
-import { STANDARD, CHOICES, CharStyle } from "../bridge/charstyle";
+import { STANDARD, CHOICES, CharStyle, PROTOTYPES } from "../bridge/charstyle";
 
 const BASE: Outfit = { jacket: "#3a6ad8", pants: "#2a2f45", boots: "#f4f1ea", hat: "hair", hair: "#1c1410", buttons: "#ffffff" };
 const draw1 = (o: Outfit, expr: Expr = "neutral") => {
@@ -65,3 +65,25 @@ export const CharacterChoices: React.FC = () => (
     setStyle(STANDARD);
   }} />
 );
+
+/** one style per kind of video: 6 panels (2 x 3), 4 characters each */
+export const CharacterPrototypes: React.FC = () => {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const g = ref.current!.getContext("2d")!; g.fillStyle = "#f3f1f6"; g.fillRect(0, 0, 1920, 3300);
+    label(g, "CHARACTER PROTOTYPES  -  ONE STYLE PER VIDEO TYPE", 960, 80, 54);
+    PROTOTYPES.forEach((pr, i) => {
+      const x = 40 + (i % 2) * 940, y = 130 + Math.floor(i / 2) * 1050; panel(g, x, y, 900, 1010);
+      label(g, `${pr.id}   ${pr.name}`, x + 450, y + 70, 48, "#3a6ad8");
+      label(g, "for: " + pr.forVideos, x + 450, y + 115, 24, "#6a6478");
+      setStyle({ ...STANDARD, ...pr.style });
+      pr.cast.forEach((c, k) => {
+        const o: Outfit = { jacket: c.jacket, pants: c.pants, boots: c.boots, hat: c.hat ?? "hair", hair: c.hair, cap: c.cap, dress: c.dress, skin: c.skin, moustache: c.moustache, buttons: c.buttons, build: c.build };
+        const cx = x + 120 + k * 220; g.drawImage(draw1(o, c.expr as Expr), cx - 240, y + 150, 480, 800);
+        label(g, c.name.toUpperCase(), cx, y + 985, 26);
+      });
+      setStyle(STANDARD);
+    });
+  }, []);
+  return <AbsoluteFill><canvas ref={ref} width={1920} height={3300} style={{ width: "100%", height: "100%" }} /></AbsoluteFill>;
+};
