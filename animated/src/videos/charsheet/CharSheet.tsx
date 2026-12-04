@@ -66,24 +66,25 @@ export const CharacterChoices: React.FC = () => (
   }} />
 );
 
-/** one style per kind of video: 6 panels (2 x 3), 4 characters each */
+/** one style per kind of video: 6 rows, 6 characters each */
+export const PROTO_H = 130 + 6 * 830;
 export const CharacterPrototypes: React.FC = () => {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    const g = ref.current!.getContext("2d")!; g.fillStyle = "#f3f1f6"; g.fillRect(0, 0, 1920, 3300);
-    label(g, "CHARACTER PROTOTYPES  -  ONE STYLE PER VIDEO TYPE", 960, 80, 54);
+    const g = ref.current!.getContext("2d")!; g.fillStyle = "#f3f1f6"; g.fillRect(0, 0, 1920, PROTO_H);
+    label(g, "CHARACTER PROTOTYPES  -  ONE STYLE PER VIDEO TYPE", 960, 85, 56);
     PROTOTYPES.forEach((pr, i) => {
-      const x = 40 + (i % 2) * 940, y = 130 + Math.floor(i / 2) * 1050; panel(g, x, y, 900, 1010);
-      label(g, `${pr.id}   ${pr.name}`, x + 450, y + 70, 48, "#3a6ad8");
-      label(g, "for: " + pr.forVideos, x + 450, y + 115, 24, "#6a6478");
+      const y = 130 + i * 830; panel(g, 40, y, 1840, 800);
+      g.textAlign = "left"; g.font = "800 46px Montserrat, Arial, sans-serif"; g.fillStyle = "#3a6ad8"; g.fillText(`${pr.id}   ${pr.name}`, 80, y + 64);
+      g.font = "700 26px Montserrat, Arial, sans-serif"; g.fillStyle = "#6a6478"; g.fillText("for: " + pr.forVideos, 80, y + 104);
       setStyle({ ...STANDARD, ...pr.style });
       pr.cast.forEach((c, k) => {
-        const o: Outfit = { jacket: c.jacket, pants: c.pants, boots: c.boots, hat: c.hat ?? "hair", hair: c.hair, cap: c.cap, dress: c.dress, skin: c.skin, moustache: c.moustache, buttons: c.buttons, build: c.build };
-        const cx = x + 120 + k * 220; g.drawImage(draw1(o, c.expr as Expr), cx - 240, y + 150, 480, 800);
-        label(g, c.name.toUpperCase(), cx, y + 985, 26);
+        const { name, expr, ...o } = c;
+        const cx = 210 + k * 300; g.drawImage(draw1({ hat: "hair", ...o } as Outfit, expr), cx - 200, y + 110, 400, 667);
+        label(g, name.toUpperCase(), cx, y + 780, 28);
       });
       setStyle(STANDARD);
     });
   }, []);
-  return <AbsoluteFill><canvas ref={ref} width={1920} height={3300} style={{ width: "100%", height: "100%" }} /></AbsoluteFill>;
+  return <AbsoluteFill><canvas ref={ref} width={1920} height={PROTO_H} style={{ width: "100%", height: "100%" }} /></AbsoluteFill>;
 };
