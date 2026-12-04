@@ -296,7 +296,7 @@ class Toon:
         for k, (ob, sx) in enumerate(zip(self._tears, (-1, 1))):
             u = ((t + k * 0.45) % 0.9) / 0.9
             p, _ = surf(sx * 0.1, -0.005 - u * 0.12, out=0.01)
-            ob.location = p; ob.scale = (1 - u * 0.3,) * 3
+            ob.location = p; k3 = 1 - u * 0.3; ob.scale = (0.014 * k3, 0.01 * k3, 0.02 * k3)
             ob.hide_render = not on
 
     def show(self, flag=True):

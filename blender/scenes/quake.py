@@ -38,16 +38,16 @@ CAMS = {
     1: [(S[0], *LOOP), (3.0, V(0.6, -2.5, 1.5), V(0.1, -0.4, 1.24), 46), (7.1, *WIDE_R)],
     2: G(1, (V(0.0, -9.0, 1.9), V(0.0, 30, 5.0), 26), (V(0.0, -6.5, 1.9), V(0.0, 30, 5.2), 26)),
     3: G(2, (V(-0.3, -2.4, 1.28), V(0.05, 0.35, 1.12), 32), (V(-0.22, -2.12, 1.26), V(0.05, 0.35, 1.12), 32)),
-    4: G(3, (V(0.45, -0.55, 1.3), V(1.3, 1.1, 0.7), 34), (V(0.55, -0.35, 1.22), V(1.32, 1.12, 0.7), 36)),
+    4: G(3, (V(0.55, -0.75, 1.15), V(1.36, 1.25, 0.92), 32), (V(0.65, -0.5, 1.12), V(1.36, 1.25, 0.92), 34)),
     5: G(4, (V(0.95, -1.0, 1.25), V(-1.55, -0.1, 0.95), 34), (V(0.8, -0.85, 1.22), V(-1.55, -0.1, 0.95), 36)),
     6: G(5, (V(0.6, -0.65, 1.2), V(-1.55, -0.1, 1.0), 36), (V(0.45, -0.55, 1.18), V(-1.55, -0.1, 1.0), 38)),
     7: G(6, (V(0.0, -30, 18), V(0.0, 140, 24), 30), (V(0.0, -27, 17), V(0.0, 140, 26), 30)),
     8: G(7, (V(2.2, -6, 1.6), V(0.0, 26, 7.0), 26), (V(2.0, -5, 1.5), V(0.0, 26, 6.0), 26)),
     9: G(8, (V(0.95, -2.2, 1.45), V(0.3, -0.2, 1.15), 34), (V(0.8, -1.9, 1.4), V(0.3, -0.2, 1.15), 36)),
-    10: G(9, (V(0.85, -1.75, 1.0), V(0.3, -0.2, 0.75), 34), (V(0.7, -1.45, 0.95), V(0.3, -0.2, 0.7), 36)),
+    10: G(9, (V(1.15, -2.3, 1.15), V(0.3, -0.2, 0.82), 32), (V(1.0, -2.0, 1.05), V(0.3, -0.2, 0.75), 34)),
     11: G(10, (V(1.3, -2.4, 1.7), V(0.3, -0.2, 0.6), 32), (V(1.4, -2.6, 1.8), V(0.3, -0.2, 0.6), 30)),
     12: G(11, (V(3.8, -7.0, 3.0), V(0.0, 1.4, 0.9), 30), (V(3.2, -6.0, 2.6), V(0.0, 1.4, 0.9), 30)),
-    13: G(12, (V(1.1, -1.2, 0.72), V(0.0, 1.15, 0.8), 32), (V(0.9, -0.8, 0.7), V(0.0, 1.15, 0.8), 34)),
+    13: G(12, (V(1.7, -1.7, 0.95), V(0.0, 1.1, 0.8), 30), (V(1.45, -1.35, 0.9), V(0.0, 1.1, 0.8), 32)),
     14: None,   # aimed at her face at run time
     15: G(14, (V(1.1, -2.9, 1.5), V(0.1, -0.4, 1.15), 38), (V(0.85, -2.4, 1.45), V(0.1, -0.4, 1.2), 40)),
     16: G(15, (V(0.9, -2.5, 1.5), V(0.15, -0.4, 1.22), 38), (V(0.7, -2.0, 1.45), V(0.2, -0.45, 1.25), 42)),
@@ -170,7 +170,7 @@ def build(extra):
     babyB = T.baby_bundle("babyB", O["RUB"] + V(0, 0, -5), None, awake=False)
     ghost = T.Toon("ghost", mom_o, O["RUB"] + V(0.1, 0.6, 0.35))
     ghost.set_arms((0.35, 0.6), (0.35, 0.6)); ghost.set_expr("smile_closed"); ghost.spirit(0.0)
-    ph, words, cursor = Q.phone()
+    ph, screens, scrtx = Q.phone()
     M.collection("TOWN")
     walkers = []
     cols = ["#3a7ad8", "#e8443a", "#3fae6a", "#f2c230", "#6a4a7a", "#2a2a34", "#e87ab0", "#8a5a36"]
@@ -184,7 +184,7 @@ def build(extra):
     hearts = Pool("heart", M.image("heart", 128, 128, _heart), 4, "#ffffff", emit=1.2)
     petals = Pool("petal", M.image("petal", 64, 64, _petal), 30, "#f7c6d4", emit=0.4)
     glows = Pool("glow", Q.dust_tex(), 4, "#ffe0b0", emit=3.0)
-    T1 = title("t_date", "MAY 12, 2008", 1.0); T2 = title("t_time", "2:28 PM", 0.8); T3 = title("t_next", "THE NEXT DAY", 0.42)
+    T1 = title("t_date", "MAY 12, 2008", 1.0); T2 = title("t_time", "2:28 PM", 0.8); T3 = title("t_next", "THE NEXT DAY", 0.3)
     # ---------------- light, world, camera ----------------
     sun = P.sun((-0.35, -1.0, -0.55), "#ffcf9a", energy=5.0, angle=1.5)
     P.world_sky("#6a9ae0", "#ffe6cc", strength=1.3)
@@ -236,7 +236,7 @@ def build(extra):
         # ---- camera (after the people, so it can aim at them) ----
         if sid == 14:
             hp = head_w(momD); fp = hp
-            look.aim(cam, hp + V(0.42, -0.62, 0.06) + V(-0.04, 0.06, 0) * sm((t - T0) / (end(13) - T0)), hp + V(0, 0, -0.02)); cam.data.lens = 40
+            look.aim(cam, hp + V(0.55, -0.98, 0.12) + V(-0.06, 0.1, 0) * sm((t - T0) / (end(13) - T0)), hp + V(0, 0, -0.02)); cam.data.lens = 40
         elif sid in (17, 18):
             pp = ph.matrix_world.translation.copy(); fp = pp
             if sid == 17: look.aim(cam, pp + V(0.05, -0.34 + 0.06 * sm((t - T0) / (end(16) - T0)), 0.02), pp); cam.data.lens = 50
@@ -245,6 +245,7 @@ def build(extra):
             pos, at, lens = cam_keys(CAMS[sid], t)
             look.aim(cam, o + pos, o + at); cam.data.lens = lens; fp = o + at
         cam.data.dof.focus_distance = max(0.05, (cam.location - fp).length)
+        cam.data.dof.aperture_fstop = 11.0 if sid in (17, 18) else 4.0 if sid in (2, 7, 8, 12) else float(extra.get("fstop", 2.4))
         sh = shake_amt(t, sid)
         if sh:
             cam.location += V(math.sin(t * 47) * 0.6 + math.sin(t * 31 + 1) * 0.4, 0, math.sin(t * 39 + 2) * 0.5) * sh
@@ -253,7 +254,7 @@ def build(extra):
         if sid == 12 and t < T0 + 2.6:
             for c in [T3] + list(T3.children): c.hide_render = False
             a = sm((t - T0 - 0.1) / 0.3); q = cam.matrix_world.to_quaternion()
-            T3.location = cam.location + (q @ V(0, 0.5, -2.0)); T3.rotation_mode = "QUATERNION"
+            T3.location = cam.location + (q @ V(0, 0.6, -2.4)); T3.rotation_mode = "QUATERNION"
             T3.rotation_quaternion = q @ Quaternion((1, 0, 0), -math.pi / 2); T3.scale = (0.85 + 0.15 * a,) * 3
         for p in (dust, stars, hearts, petals, glows): p.end(cam)
 
@@ -282,8 +283,8 @@ def build(extra):
             babyC.hide_render = False
             for c in babyC.children_recursive: c.hide_render = False
             babyR.parent = None; babyR.location = o + V(0, 0, -5)
-            mom.root.location = o + V(0.75, 0.55, 0); mom.root.rotation_euler = (0, 0, math.radians(-35))
-            mom.set_arms((0.05, 0.0), (0.35, 0.55)); mom.set_expr("smile_closed"); mom.pose(t, lean=0.22, tilt=0.12)
+            mom.root.location = o + V(1.4, 1.66, 0); mom.root.rotation_euler = (0, 0, math.radians(8))
+            mom.set_arms((0.1, 0.55), (0.1, 0.55)); mom.set_expr("smile_closed"); mom.pose(t, lean=0.32, tilt=0.1)
             if t > KW["months"] - 0.2: hearts.place(o + V(1.35, 1.1, 1.0 + (t - KW["months"]) * 0.25), 0.14, 1 - sm((t - KW["months"] - 1.2) / 0.6), cam=cam)
             stars.place(o + V(1.55, 1.0, 0.95), 0.1 * sm((t - KW["months"]) * 3), 1 - sm((t - KW["months"] - 0.8) / 0.4), rot=t, cam=cam)
         elif sid in (5, 6):
@@ -437,12 +438,7 @@ def build(extra):
         elif sid in (17, 18):
             hold(doc, "sad"); _phone_at(doc, t)
             n = 0 if sid == 17 else sum(1 for x in [KW["dear"], KW["dear"] + 0.24, KW["survive"] - 0.28, KW["survive"] - 0.12, KW["survive"], KW["remember"] - 0.3, KW["remember"], KW["remember"] + 0.26, KW["love"] - 0.12, KW["love"], KW["love"] + 0.18] if t >= x - 0.04)
-            for k, wd in enumerate(words): wd.hide_render = k >= n
-            cursor.hide_render = (t * 2.2) % 1 > 0.55
-            if n < len(words) and n > 0:
-                wd = words[n - 1]; cursor.location = wd.location + V(0.0035 * len(Q.MSG_EN[n - 1]) + 0.001, 0, 0)
-            elif n == 0: cursor.location = (-0.0235, -0.0069, 0.0098)
-            else: cursor.hide_render = True
+            scrtx.image = screens[(n, 1 if (t * 2.2) % 1 < 0.55 else 0)]
             if sid == 18 and t > KW["love"] - 0.1:
                 hearts.place(ph.matrix_world @ V(0.012, -0.012, -0.005 + (t - KW["love"]) * 0.01), 0.012, 1 - sm((t - KW["love"] - 1.0) / 0.5), cam=cam)
         elif sid == 19:
@@ -465,8 +461,7 @@ def build(extra):
 
     def _phone_at(who, t):
         ph.hide_render = False
-        for c in ph.children_recursive:
-            if not c.name.startswith("ph_en") and c.name != "ph_cursor": c.hide_render = False
+        for c in ph.children_recursive: c.hide_render = False
         bpy.context.view_layer.update()
         p = who.body.matrix_world @ V(0.2, -0.36, 1.12)
         ph.location = p; ph.rotation_euler = (0.1, 0, -0.12)

@@ -49,14 +49,22 @@ def dust_tex():
 
 
 def billboard_mat(name, img, col="#d8ccb8", emit=0.0):
+    """soft camera-facing card: Mix(Transparent, lit or glowing colour) by the image alpha x a per-card factor"""
     if name in M._M: return M._M[name]
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; pr = nt.nodes["Principled BSDF"]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    for nd in list(nt.nodes): nt.nodes.remove(nd)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
     tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = img
-    pr.inputs["Base Color"].default_value = M.srgb(col); pr.inputs["Roughness"].default_value = 1.0
     mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 1.0
-    nt.links.new(tx.outputs["Alpha"], mul.inputs[0]); nt.links.new(mul.outputs[0], pr.inputs["Alpha"])
-    if emit: pr.inputs["Emission Color"].default_value = M.srgb(col); pr.inputs["Emission Strength"].default_value = emit
-    try: m.surface_render_method = "BLENDED"
+    nt.links.new(tx.outputs["Alpha"], mul.inputs[0])
+    if emit:
+        sh = nt.nodes.new("ShaderNodeEmission"); sh.inputs["Color"].default_value = M.srgb(col); sh.inputs["Strength"].default_value = emit
+    else:
+        sh = nt.nodes.new("ShaderNodeBsdfDiffuse"); sh.inputs["Color"].default_value = M.srgb(col)
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(mul.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(sh.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    try: m.surface_render_method = "DITHERED"
     except Exception: pass
     m.use_backface_culling = False
     M._M[name] = m; m["mul"] = mul.name
@@ -330,27 +338,29 @@ def _ambulance(loc, rot=0.0):
 
 # ======================= the phone =======================
 MSG_EN = ["Dear", "baby,", "if", "you", "survive,", "please", "remember", "that", "I", "love", "you."]
+ASSETS = __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "assets", "phone")
 
 
 def phone(parent=None):
-    """an old candy-bar phone; returns (root, words) where words are text objects to reveal one by one"""
+    """an old candy-bar phone; the screen shows a pre-drawn image: screens[(n_words, cursor)]"""
+    import os
     g = bpy.data.objects.new("phone", None); M.link(g, parent)
-    M.box("ph_body", (-0.032, -0.006, -0.065), (0.032, 0.006, 0.065), M.mat("phbody", "#2a2c32", rough=0.3, spec=0.6), g, bevel=0.006, ink=0.0015)
-    M.box("ph_scr", (-0.027, -0.0066, -0.012), (0.027, -0.0061, 0.055), M.emission("phscr", "#dfe8f4", 1.3), g)
-    M.box("ph_bar", (-0.027, -0.0068, 0.047), (0.027, -0.0066, 0.055), M.emission("phbar", "#2a3a5a", 1.0), g)
+    M.box("ph_body", (-0.032, -0.006, -0.068), (0.032, 0.006, 0.068), M.mat("phbody", "#2a2c32", rough=0.3, spec=0.6), g, bevel=0.006, ink=0.0015)
+    M.box("ph_bezel", (-0.029, -0.0063, -0.016), (0.029, -0.006, 0.058), M.mat("phbezel", "#121316", rough=0.2, spec=0.7), g)
+    screens = {}
+    for n in range(len(MSG_EN) + 1):
+        for c in (0, 1):
+            img = bpy.data.images.load(os.path.join(ASSETS, f"scr_{n}_{c}.png")); img.colorspace_settings.name = "sRGB"
+            screens[(n, c)] = img
+    m = bpy.data.materials.new("phscreen"); m.use_nodes = True; nt = m.node_tree
+    for nd in list(nt.nodes): nt.nodes.remove(nd)
+    out = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1.15
+    tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = screens[(0, 1)]; tx.name = "scr"
+    nt.links.new(tx.outputs["Color"], em.inputs["Color"]); nt.links.new(em.outputs[0], out.inputs["Surface"])
+    w, h = 0.054, 0.067
+    scr = M.mesh_from("ph_scr", [(-w / 2, -0.0066, 0.021 - h / 2), (w / 2, -0.0066, 0.021 - h / 2), (w / 2, -0.0066, 0.021 + h / 2), (-w / 2, -0.0066, 0.021 + h / 2)], [(0, 3, 2, 1)], m, g, smooth_=False)
+    scr.data.uv_layers.new(); uv = scr.data.uv_layers.active.data
+    for i, c in enumerate([(0, 0), (0, 1), (1, 1), (1, 0)]): uv[i].uv = c
     for r in range(4):
-        for c in range(3): M.box("key", (-0.022 + c * 0.016 - 0.006, -0.0068, -0.06 + r * 0.011), (-0.022 + c * 0.016 + 0.006, -0.0062, -0.054 + r * 0.011), M.mat("phkey", "#4a4c54", rough=0.4), g, bevel=0.0015)
-    txt = M.emission("phtxt", "#1c1c22", 1.0); red = M.emission("phred", "#d01e1e", 1.4); wt = M.emission("phwhite", "#ffffff", 1.0)
-    rx = (math.pi / 2, 0, 0)
-    M.text("ph_head", "短信 Message", 0.0042, (-0.025, -0.0069, 0.0505), wt, g, rot=rx, align="LEFT")
-    for k, line in enumerate(["亲爱的宝贝,", "如果你能活着,", "一定要记住", "我爱你"]):
-        M.text("ph_zh%d" % k, line, 0.0058 if k == 0 else 0.005, (-0.024, -0.0069, 0.041 - k * 0.0072), txt, g, rot=rx, align="LEFT")
-    words = []
-    x, y = -0.024, 0.008
-    for k, w in enumerate(MSG_EN):
-        wd = 0.0034 * len(w) + 0.002
-        if x + wd > 0.025: x = -0.024; y -= 0.0068
-        t = M.text("ph_en%d" % k, w, 0.0055, (x, -0.0069, y), red if k >= 8 else txt, g, rot=rx, align="LEFT")
-        words.append(t); x += wd
-    cur = M.box("ph_cursor", (-0.0006, -0.0069, -0.0025), (0.0006, -0.0068, 0.0025), M.emission("phcur", "#3a6ad8", 2.0), g)
-    return g, words, cur
+        for c in range(3): M.box("key", (-0.022 + c * 0.016 - 0.006, -0.0068, -0.063 + r * 0.011), (-0.022 + c * 0.016 + 0.006, -0.0062, -0.057 + r * 0.011), M.mat("phkey", "#4a4c54", rough=0.4), g, bevel=0.0015)
+    return g, screens, tx
