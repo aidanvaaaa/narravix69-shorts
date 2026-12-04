@@ -51,7 +51,8 @@ export const SKY_A = cam(T, [26, 44, 58], [-2, 6, -10], 52, -0.04);
 // the barter: one continuous flight around the pile in the square for shots 13-14
 const BARTER_FLY: [number, Cam][] = [[S[12], cam(T, [-3.6, 1.15, -4.7], [-4, 1.0, -7], 40, 0.03)], [KW.oxen + 0.1, cam(T, [-1.4, 2.0, -2.0], [-4.4, 1.2, -8.8], 50, 0.02)],
   [KW.sheep, cam(T, [-1.0, 2.5, -0.4], [-4.4, 1.1, -9.4], 52, 0)], [KW.cheese, cam(T, [-6.6, 2.4, -1.4], [-4.6, 1.0, -9.6], 52, -0.02)], [KW.bed + 0.1, cam(T, [-8.6, 2.2, -4.2], [-4.6, 1.0, -9.6], 50, -0.03)],
-  [KW.silver + 0.05, cam(T, [-3.25, 1.22, -5.75], [-3.6, 1.02, -6.9], 36, 0.02)], [S[14], cam(T, [-3.32, 1.2, -6.0], [-3.6, 1.02, -6.9], 34, 0.02)]];
+  [KW.silver - 0.3, cam(T, [-6.2, 1.9, -4.4], [-4.0, 0.95, -7.4], 46, -0.02)]];
+const CUP_A = cam(T, [-3.2, 1.25, -5.6], [-3.6, 1.0, -6.9], 36, 0.02), CUP_B = cam(T, [-3.3, 1.22, -5.95], [-3.6, 1.0, -6.9], 34, 0.02);
 
 const CAMS: Key[][] = [
   // 1 HOOK: A single flower cost more than a house. (dive from the night sky to a low angle under the scale)
@@ -84,7 +85,7 @@ const CAMS: Key[][] = [
   // 12 They call it the wind trade. (contracts blow out of the window into the night, low angle outside)
   glide(11, cam(T, [-7.2, 1.5, 3.8], [-13, 2.5, 0.4], 50, 0.05), cam(T, [-7.8, 1.55, 3.2], [-13, 2.6, 0.4], 50, 0.05)),
   // 13-14 One bulb was said to be worth oxen, pigs, sheep, wine, beer, cheese, a bed... and a silver cup.
-  FLY(BARTER_FLY), FLY(BARTER_FLY),
+  FLY(BARTER_FLY), [...FLY(BARTER_FLY), K(KW.silver - 0.3, CUP_A, 0.4), K(KW.silver + 0.12, CUP_B, end(13) - KW.silver)],
   // 15 Prices double. Then double again. (the chalkboard in the tavern)
   [K(S[14], cam(T, [-17.3, 1.62, -2.6], [-18.2, 1.95, 2.9], 46, 0.02)), K(S[14] + 0.02, cam(T, [-17.5, 1.66, -1.8], [-18.2, 1.95, 2.9], 44, 0.02), KW.double2 - S[14] - 0.2),
     K(KW.double2 - 0.1, cam(T, [-17.7, 1.75, -0.6], [-18.2, 2.0, 2.9], 40, 0.04), end(14) - KW.double2)],

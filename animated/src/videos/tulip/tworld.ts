@@ -260,7 +260,7 @@ export class TWorld {
       const wilt = id === 25 ? smooth(clamp01((t - KW.fought + 0.3) / (KW.sick - KW.fought + 0.4))) : 0, open = id === 4 ? smooth(clamp01((t - KW.flames + 0.3) / 1.2)) : id >= 23 && id <= 24 ? 1 : 0.4;
       this.hero.head.rotation.set(wilt * 1.25, 0, wilt * 0.2); this.hero.head.position.set(0, 0.55 - wilt * 0.05, wilt * 0.04);
       this.hero.petals.forEach((p, k) => { p.rotation.x = -0.03 - open * 0.12 + wilt * 0.25; const fall = id === 25 && k === 2 ? smooth(clamp01((t - KW.sick + 0.1) / 0.9)) : 0; p.position.y = -fall * 0.5; p.position.z = (k % 2 ? 0.018 : 0.03) + fall * 0.12; p.rotation.z = fall * 1.4;
-        this.heroMats[k].color.copy(this.heroBase[k]).lerp(new THREE.Color("#7a6a4a"), wilt * 0.75); this.heroMats[k].emissive.copy(this.heroMats[k].color).multiplyScalar(0.28); }); }
+        this.heroMats[k].color.copy(this.heroBase[k]).lerp(new THREE.Color("#7a6a4a"), wilt * 0.75); this.heroMats[k].emissive.copy(this.heroMats[k].color).multiplyScalar(0.16); }); }
     { // chalkboard prices
       const hi = t < KW.double - 0.05 ? 0 : t < KW.double2 - 0.05 ? 1 : t < KW.again ? 2 : 3; const crash = id >= 17;
       const m = this.chalk.material as THREE.MeshBasicMaterial; const tx = crash ? chalkTex(["100", "200", "400", "0"], 3) : chalkTex(["100", "200", "400", "800"], id === 15 ? hi : 0); if (m.map !== tx) { m.map = tx; m.needsUpdate = true; } }

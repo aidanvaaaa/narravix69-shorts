@@ -268,7 +268,7 @@ export const miniHouse = () => { const h = dutchHouse(3, 4.4, 2, "step", null, {
 // ---------------- tulips ----------------
 /** one tulip petal: a cupped, pointed plane (6 make a head) */
 const petalGeo = (len = 0.2, wid = 0.12, cup = 0.5) => { const g = new THREE.PlaneGeometry(wid, len, 6, 8); const P = g.attributes.position;
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i) + len / 2, t = y / len; const w = 0.32 + 0.68 * Math.sin(Math.min(1, t * 1.02) * Math.PI * 0.92 + 0.08) ** 0.7 * (1 - t * 0.2); P.setX(i, x * w * 1.12); P.setY(i, y); P.setZ(i, (x * x) / wid * -cup * 2 + Math.sin(t * Math.PI) * 0.035 - t * t * 0.045); }
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i) + len / 2, t = y / len; const tip = t > 0.72 ? 1 - ((t - 0.72) / 0.28) ** 1.6 * 0.88 : 1; const w = (0.32 + 0.68 * Math.sin(Math.min(1, t * 1.02) * Math.PI * 0.92 + 0.08) ** 0.7 * (1 - t * 0.2)) * tip; P.setX(i, x * w * 1.12); P.setY(i, y); P.setZ(i, (x * x) / wid * -cup * 2 + Math.sin(t * Math.PI) * 0.035 - t * t * 0.045); }
   g.computeVertexNormals(); return g; };
 /** the hero tulip: stem, two leaves, six petals with a flamed texture; returns parts so the world can wilt it */
 export const heroTulip = (base = "#f6f0e4", flame = "#b8001e") => { const g = new THREE.Group(); const stemC = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.01, 0.2, 0), new THREE.Vector3(-0.01, 0.4, 0.01), new THREE.Vector3(0, 0.55, 0)]);
