@@ -47,15 +47,15 @@ const CAMS: Key[][] = [
   // 7 When he reached Cairo (skyline, minarets, the Nile, pyramids behind)
   glide(6, cam(CAI, [6, 18, 40], [0, 6, -60], 50, 0), cam(CAI, [5, 15, 34], [0, 6, -60], 50, 0)),
   // 8 he was brought before the Sultan (the throne room)
-  [K(S[7], cam(PAL, [-3.6, 1.9, -7.6], [-5.2, 2.6, -10.9], 44, 0)), K(S[7] + 0.02, cam(PAL, [0, 2.2, 1.0], [0, 2.3, -10], 52, 0), end(7) - S[7] - 0.02)],
+  [K(S[7], cam(PAL, [-2.6, 2.0, -5.6], [-4.6, 1.9, -11.0], 48, 0)), K(S[7] + 0.02, cam(PAL, [0, 2.2, 1.0], [0, 2.3, -10], 52, 0), end(7) - S[7] - 0.02)],
   // 9 The guards told him: kiss the ground
   glide(8, cam(PAL, [1.6, 1.6, -1.0], [0, 1.2, -6], 44, 0), cam(PAL, [1.2, 1.5, -1.8], [0, 1.1, -6], 42, 0)),
   // 10 Mansa Musa said no (close-up)
   glide(9, cam(PAL, [0.2, 1.5, -2.2], [0.05, 1.45, -4.6], 38, 0), cam(PAL, [0.15, 1.48, -2.5], [0.05, 1.45, -4.6], 36, 0)),
   // 11 He had come to pray, and nothing else (by the window, a beam of light)
-  glide(10, cam(PAL, [0.4, 1.6, -1.4], [-3.4, 1.6, -4.4], 42, 0), cam(PAL, [0.1, 1.55, -1.8], [-3.4, 1.6, -4.4], 40, 0)),
+  glide(10, cam(PAL, [0.5, 1.6, -0.6], [-2.8, 1.5, -3.6], 44, 0), cam(PAL, [0.2, 1.58, -1.0], [-2.8, 1.5, -3.6], 42, 0)),
   // 12 Then he started giving gifts... every officer, every official, every man at the royal court got a load of gold
-  [K(S[11], cam(PAL, [3.2, 1.5, -2.0], [5.0, 0.9, -4.4], 40, 0)), K(S[11] + 0.02, cam(PAL, [0, 1.7, -0.5], [0, 1.5, -6], 44, 0), KW.every1 - S[11] - 0.1),
+  [K(S[11], cam(PAL, [2.5, 2.5, -1.2], [5.0, 0.8, -4.4], 46, 0)), K(S[11] + 0.02, cam(PAL, [0, 1.7, -0.5], [0, 1.5, -6], 44, 0), KW.every1 - S[11] - 0.1),
     K(KW.every1 - 0.08, cam(PAL, [-2.4, 1.6, -2.6], [-2.6, 1.4, -6], 40, 0), 0.05, true), K(KW.every1, cam(PAL, [-2.3, 1.55, -3.0], [-2.6, 1.4, -6], 38, 0), 1.0),
     K(KW.every2 - 0.08, cam(PAL, [2.4, 1.6, -2.6], [2.6, 1.4, -6], 40, 0), 0.05, true), K(KW.every2, cam(PAL, [2.3, 1.55, -3.0], [2.6, 1.4, -6], 38, 0), 1.0),
     K(KW.every3 - 0.08, cam(PAL, [0, 2.8, 2.5], [0, 1.4, -6], 52, 0), 0.05, true), K(KW.every3, cam(PAL, [0, 2.4, 1.4], [0, 1.4, -6], 50, 0), end(11) - KW.every3)],
@@ -67,9 +67,9 @@ const CAMS: Key[][] = [
   [K(S[14], cam(CAI, [0, 2.0, 3.0], [0, 1.3, -10], 50, 0)), K(S[14] + 0.02, cam(CAI, [0, 1.9, 1.5], [0, 1.3, -10], 48, 0), KW.stops - S[14] - 0.3),
     K(KW.stops - 0.2, cam(CAI, [-1.2, 1.5, -3.2], [-2.2, 1.4, -6], 40, 0), 0.05, true), K(KW.stops - 0.15, cam(CAI, [-1.3, 1.5, -3.6], [-2.2, 1.4, -6], 38, 0), end(14) - KW.stops)],
   // 16 The price of gold in Egypt fell. And it stayed down. (the chalk board)
-  glide(15, cam(CAI, [-2.6, 1.85, -10.2], [-3.0, 1.75, -12.2], 44, 0), cam(CAI, [-2.7, 1.85, -10.6], [-3.0, 1.75, -12.2], 42, 0)),
+  glide(15, cam(CAI, [-2.3, 1.85, -9.5], [-3.0, 1.8, -12.2], 46, 0), cam(CAI, [-2.4, 1.85, -9.9], [-3.0, 1.8, -12.2], 44, 0)),
   // 17 Twelve years later, people in Cairo were still talking about the king who was too generous (old men at the tea house)
-  glide(16, cam(CAI, [0.6, 1.7, -14.2], [2.5, 1.0, -19], 46, 0), cam(CAI, [0.8, 1.6, -15.0], [2.5, 1.0, -19], 44, 0)),
+  glide(16, cam(CAI, [2.5, 1.55, -15.4], [2.5, 1.0, -19], 48, 0), cam(CAI, [2.5, 1.5, -15.9], [2.5, 1.0, -19], 46, 0)),
   // 18 One man went on a trip... a whole country needed over a decade to recover (sunset, the caravan leaves)
   glide(17, cam(DES, [-3, 1.6, 9], [0, 3, -40], 50, 0), cam(DES, [-2.2, 1.7, 7.5], [0, 3, -40], 48, 0)),
   // 19 And he only stopped by on his way to pray (he looks back; into the loop frame)

@@ -250,12 +250,12 @@ export class MWorld {
       const point = id === 9 && t > KW.kiss - 0.3;
       for (const sx of [-1, 1]) person("guard" + sx, GUARD(sx > 0 ? 1 : 0), P + sx * 1.15, -6.0, id === 10 ? "shock" : "stern", { seed: 10 + sx, mirror: sx > 0, pose: point && sx < 0 ? { r: [0.9, 1.1, true] } : undefined });
       for (let k = 0; k < 6; k++) person("off" + k, OFFICIAL(k), P + (k % 2 ? 1 : -1) * (2.2 + (k >> 1) * 0.9), -8.2 - (k >> 1) * 0.8, id === 10 ? "shock" : "neutral", { seed: 50 + k, mirror: k % 2 === 1 });
-      const mz = id === 8 ? -2.0 - Math.min(1, (t - T0) / 1.6) * 2.4 : id === 11 ? -4.0 : -4.6;
+      const mz = id === 8 ? -2.0 - Math.min(1, (t - T0) / 1.6) * 2.4 : id === 11 ? -3.0 : -4.6;
       const shake = id === 10 ? Math.sin((t - T0) * 9) * 10 * Math.max(0, 1 - (t - T0) / 1.4) : undefined;
-      person("mansa", MANSA, P + (id === 11 ? -3.0 : 0.05), mz, id === 10 ? "stern" : id === 11 ? "smile_closed" : "neutral", { seed: 7, mode: id === 8 && t - T0 < 1.6 ? "march" : "stand", phase: t * 0.9, headTilt: shake ?? 0 });
-      if (point) text("KISS THE GROUND", [P - 0.4, 2.5, -6.2], KW.kiss - 0.1, 2.2, "#ffffff", 1.8);
-      if (id === 10) text("NO.", [P, 2.35, -5.2], KW.no - 0.05, 0.9, "#ffd860", 1.6);
-      if (id === 11) beams([[P - 5.2, 3.2, -3.4], [P - 4.4, 2.8, -3.8]], 5.5, 1.1, -0.9, 0.6);
+      person("mansa", MANSA, P + (id === 11 ? -2.2 : 0.05), mz, id === 10 ? "stern" : id === 11 ? "smile_closed" : "neutral", { seed: 7, mode: id === 8 && t - T0 < 1.6 ? "march" : "stand", phase: t * 0.9, headTilt: shake ?? 0 });
+      if (point) text("KISS THE GROUND", [P, 2.45, -6.2], KW.kiss - 0.1, 1.8, "#ffffff", 1.8);
+      if (id === 10) text("NO.", [P - 0.42, 1.8, -4.4], KW.no - 0.05, 0.55, "#ffd860", 1.6);
+      if (id === 11) beams([[P - 4.6, 3.2, -3.0], [P - 3.8, 2.8, -3.3]], 5.5, 1.1, -0.9, 0.6);
       motes([P, 2.0, -5], 6, 14, 0.55);
     } else if (id === 12) { // gifts: every officer, every official, every man at court
       person("mansa", MANSA, P, -4.6, "grin", { seed: 7, pose: { r: [0.9, 0.3, true] } });
@@ -289,7 +289,7 @@ export class MWorld {
       fxc.push({ key: "coin", cw: 128, ch: 128, draw: drawCoin, at: [C + 2.95, 0.88, -7.3], w: 0.14, h: 0.14 });
     } else if (id === 16) { // the price fell, and stayed down
       const n = (t < KW.fell - 0.1 ? 0 : smooth((t - KW.fell + 0.1) / 0.5)) + (t < KW.stayed ? 0 : smooth((t - KW.stayed) / 0.8));
-      fxc.push({ key: "board" + q(n, 20), cw: 512, ch: 384, draw: drawPriceBoard(n), at: [C - 3.2, 1.9, -12.2], w: 1.6, h: 1.2 });
+      fxc.push({ key: "board" + q(n, 20), cw: 512, ch: 384, draw: drawPriceBoard(n), at: [C - 3.0, 1.85, -12.2], w: 1.15, h: 0.86 });
       person("seller", MERCHANT(0), C - 2.05, -12.0, t > KW.fell ? "sad" : "neutral", { seed: 76, mirror: true });
     } else if (id === 17) { // twelve years later: old men at the tea house, still talking about him
       for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.4;
