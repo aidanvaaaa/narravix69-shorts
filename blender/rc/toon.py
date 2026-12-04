@@ -54,7 +54,7 @@ class Toon:
         self._torso()
         self.head = bpy.data.objects.new(name + "_head", None); M.link(self.head, self.body)
         self.head.location = (0, 0.0, self.chest + HEAD[2] * 0.82)
-        self.skin = M.mat("skin_" + o.skin, o.skin, rough=0.55, spec=0.3, sss=0.15)
+        self.skin = M.mat("skin_" + o.skin, o.skin, rough=0.7, spec=0.1, sss=0.15)
         self.headmesh = M.ellipsoid(name + "_skull", HEAD, (0, 0, 0), self.skin, self.head, ink=INKT)
         self._hair()
         self.face = []; self.expr = None; self.blink = False

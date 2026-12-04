@@ -64,7 +64,7 @@ def grade(sc, extra=None):
         except Exception:
             try: setattr(cb, sock, v + (1.0,))
             except Exception as e: print("[grade]", sock, e)
-    k = float(extra.get("grade", 1.0))
+    k = float(extra.get("grade", 1.6))
     setc("lift", (1.0 - 0.05 * k, 0.98 - 0.02 * k, 1.0 + 0.08 * k))
     setc("gamma", (1.0 + 0.02 * k, 1.0, 1.0 - 0.03 * k))
     setc("gain", (1.0 + 0.08 * k, 1.0 + 0.01 * k, 1.0 - 0.07 * k))

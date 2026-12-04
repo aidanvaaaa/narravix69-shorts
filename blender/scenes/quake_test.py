@@ -46,9 +46,9 @@ def build(extra):
     P.chinese_knot((1.25, Y1 - 0.03, 1.55), scale=1.4)
     P.fu_sign((-1.25, Y1 - 0.01, 1.45), size=0.34)
     cal_img = M.image("calendar", 256, 352, _calendar)
-    P.picture((X0 + 0.02, 0.6, 1.55), 0.42, 0.58, img=cal_img, frame="#c8261e", rot=(math.pi / 2, 0, -math.pi / 2))
+    P.picture((X0 + 0.02, 0.6, 1.55), 0.42, 0.58, img=cal_img, frame="#c8261e", rot=(math.pi / 2, 0, math.pi / 2))
     photo = M.image("photo", 256, 192, _photo)
-    P.picture((X0 + 0.02, -0.4, 1.7), 0.5, 0.36, img=photo, rot=(math.pi / 2, 0, -math.pi / 2))
+    P.picture((X0 + 0.02, -0.4, 1.7), 0.5, 0.36, img=photo, rot=(math.pi / 2, 0, math.pi / 2))
     P.picture((1.6, Y1 - 0.01, 2.05), 0.3, 0.4, img=M.image("wedding", 192, 256, _wedding), frame="#d8a830")
     # furniture
     P.sofa((X0 + 0.45, -0.1, 0), rot=-math.pi / 2, col="#5e86a8", w=1.8)
@@ -69,14 +69,14 @@ def build(extra):
     for k, x in enumerate((0.9, 1.05)):
         M.ellipsoid("slipper%d" % k, (0.05, 0.12, 0.025), (x, -1.0, 0.025), M.mat("slipper", "#e85a8a", rough=0.8), ink=0.004).rotation_euler = (0, 0, 0.3)
     # ---------------- outside ----------------
-    P.world_sky("#5f8fd0", "#f6dcc0", strength=float(extra.get("sky", 0.9)))
+    P.world_sky("#6a9ae0", "#ffe6cc", strength=float(extra.get("sky", 1.3)))
     P.mountains((0, Y1), n=11, rmin=55, rmax=170, seed=4)
-    for k, (x, y) in enumerate(((-14, 22), (-3, 30), (9, 24), (20, 34), (-24, 36))):
-        P.apartment_block((x, y, -9.0), w=8, d=6, floors=5 + k % 3, seed=k + 2)
+    for k, (x, y) in enumerate(((-16, 40), (-5, 52), (8, 44), (20, 56), (-28, 60))):
+        P.apartment_block((x, y, -12.0), w=8, d=6, floors=3 + k % 2, seed=k + 2)
     M.box("ground_out", (-80, 8, -9.2), (80, 140, -9.0), M.mat("ground_out", "#7a9a5a", rough=1.0))
     M.box("street_out", (-80, 12, -8.99), (80, 18, -8.98), M.mat("road", "#5a5a5e", rough=0.9))
     # ---------------- people ----------------
-    mom_o = T.Outfit(top="#e87a8a", legs="#2a3a5a", shoes="#f4f4f4", skin="#f6d0ac", hair="#1c1410", hair_style="bob", dress=True, buttons="#ffffff", collar="#ffffff")
+    mom_o = T.Outfit(top="#f08ca0", legs="#2a3a5a", shoes="#f4f4f4", skin="#f6d0ac", hair="#1c1410", hair_style="bob", dress=True, buttons="#ffffff", collar="#ffffff")
     mom = T.Toon("mom", mom_o, (0.05, 0.35, 0), rot_z=math.radians(-6))
     mom.set_arms((0.0, 1.0), (0.0, 1.0))
     baby = T.baby_bundle("baby", (0.0, -0.21, 0.93), mom.body, awake=True)
