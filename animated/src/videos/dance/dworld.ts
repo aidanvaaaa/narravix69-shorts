@@ -97,7 +97,7 @@ export class DWorld {
 
     // ---- Strasbourg: the square ----
     { const g = set("TOWN", TOWN); g.add(townGround());
-      add(g, cathedral(), 0, 0, -34);
+      add(g, cathedral(), 0, 0, -34, 0, 0.78);
       // left row (fronts face +x), right row (fronts face -x); Frau Troffea's house (with a door) sits at z = -4 on the left
       const zs = [8, 2.5, -4, -10, -15.5, -21, -26.5];
       zs.forEach((z, k) => { add(g, timberHouse(k === 2 ? 2 : k * 2 + 1 + (k % 2 ? 1 : 0), 5.2, 3 + (k % 2), 7), -12, 0, z, Math.PI / 2); });
@@ -215,11 +215,11 @@ export class DWorld {
       const dancing = id === 4 || t > KW.dance - 0.1;
       if (id === 4 || out > 0) { if (dancing) dancer("troffea", TROFFEA(), xs, -4.0, id === 4 ? "smile_closed" : "grin", 1, id === 3 ? smooth(clamp01((t - KW.dance + 0.1) / 0.4)) : 1, 1);
         else person("troffea", TROFFEA(), xs, -4.0, "neutral", { seed: 1, mode: "stroll", phase: t * 0.9 }); }
-      if (id === 3) text("FRAU TROFFEA", [X - 9.8, 2.55, -4.4], KW.troffea - 0.1, 1.5, "#ffd860", 2.0);
+      if (id === 3) text("FRAU TROFFEA", [X - 9.6, 2.5, -3.7], KW.troffea - 0.1, 1.3, "#ffd860", 2.0);
       const stare = id === 4 || t > KW.dance;
       for (let k = 0; k < 3; k++) { const [nx, nz] = [[X - 10.6, -6.6], [X - 10.9, -1.6], [X - 8.0, -7.4]][k];
         person("nb" + k, TOWNIE(k * 3 + 1), nx, nz, stare ? (["shock", "dazed", "nervous"] as const)[k] : "neutral", { seed: 110 + k, mirror: k === 1, look: stare ? (k === 1 ? 1 : -1) : 0 }); }
-      if (id === 4) { text("NO MUSIC.", [X - 9.5, 2.5, -4.6], KW.music - 0.1, 1.2, "#ffffff", 0.95); text("NO REASON.", [X - 9.5, 2.5, -4.6], KW.reason - 0.1, 1.2, "#ffd860", 1.1); }
+      if (id === 4) { text("NO MUSIC.", [X - 9.2, 2.35, -3.85], KW.music - 0.1, 1.05, "#ffffff", 0.95); text("NO REASON.", [X - 9.2, 2.35, -3.85], KW.reason - 0.1, 1.05, "#ffd860", 1.1); }
     } else if (id === 5) { // She dances for days (time-lapse)
       dancer("troffea", TROFFEA(), X, -6.0, nk > 0.5 ? "dazed" : "grin", 1, 1, 1.6);
       for (let k = 0; k < 8; k++) { const dir = k % 2 ? 1 : -1, x = X + ((((t - T0) * 7 * dir + hh(k, 81) * 22) % 22) + 22) % 22 - 11; person("lap" + k, TOWNIE(k + 4), x, -10 - (k % 4) * 1.6, "neutral", { seed: 120 + k, mode: "stroll", phase: t * 3 + k, mirror: dir < 0 }); }
@@ -239,15 +239,15 @@ export class DWorld {
       crowd(110, (k) => (k % 3 === 0 ? "dazed" : k % 3 === 1 ? "laugh" : "nervous"), 1, 1.1, 1.0, 24, (x, z) => Math.hypot(x - X, z + 6) < 0.8);
       text("HUNDREDS", [X, 7.0, -10], KW.hundreds - 0.05, 9.0, "#ffd860", 2.2);
     } else if (id === 8) { // shoes wear through, feet bleed (down at the cobbles)
-      for (let k = 0; k < 7; k++) { const x = X + (k - 3) * 0.75 + (k % 2) * 0.2, z = -1.6 - (k % 3) * 1.1;
+      for (let k = 0; k < 7; k++) { const x = X + (k - 3) * 0.75 + (k % 2) * 0.2, z = -2.7 - (k % 3) * 1.1;
         dancer("cr" + (k % 12), TOWNIE(k + 2), x, z, t > KW.feet ? "pained" : "nervous", k + 32, 1, 1.2, { mirror: k % 2 === 1 }); }
       crowd(40, () => "pained", 1, 1.2, -4.5, 18);
       // a shoe flies off on "shoes" and lands, worn through, by the camera
-      const u = t - KW.shoes + 0.1; if (u > 0) { const fl = clamp01(u / 0.55), x = X + 0.6 - fl * 0.5, y = 0.3 + Math.sin(fl * Math.PI) * 0.9, z = -1.8 + fl * 1.6;
+      const u = t - KW.shoes + 0.1; if (u > 0) { const fl = clamp01(u / 0.55), x = X + 0.5 - fl * 0.55, y = 0.3 + Math.sin(fl * Math.PI) * 0.9, z = -2.8 + fl * 1.5;
         card("shoe", 256, 256, drawShoeWorn, [x, fl >= 1 ? 0.12 : y, z], 0.42, 0.42, { rot: fl >= 1 ? 0 : fl * 7 }); if (fl >= 1) dust([x, 0.1, z], KW.shoes + 0.45, 0.5); }
     } else if (id === 9) { // they beg for help, but their bodies won't stop
       const reach: Pz = { l: [0.3, -0.05, true], r: [0.3, -0.05, true] };
-      for (let k = 0; k < 3; k++) { const [x, z] = [[X - 0.95, -0.7], [X + 0.1, -1.3], [X + 1.0, -0.5]][k];
+      for (let k = 0; k < 3; k++) { const [x, z] = [[X - 0.75, -0.8], [X + 0.05, -1.4], [X + 0.8, -0.6]][k];
         const begging = t > KW.beg - 0.1 && t < KW.stop2 - 0.1;
         if (begging && k !== 1) person("beg" + k, TOWNIE([1, 2, 5][k]), x, z, "cry", { seed: 140 + k, mode: "march", phase: t * 2.4, pose: reach, mirror: k === 2, y: Math.abs(Math.sin(t * 9 + k)) * 0.06, roll: Math.sin(t * 7 + k) * 0.08 });
         else dancer("beg" + k, TOWNIE([1, 2, 5][k]), x, z, t > KW.stop2 - 0.1 ? "pained" : "cry", 140 + k, 1, 1.3, { mirror: k === 2 }); }
@@ -285,8 +285,8 @@ export class DWorld {
         crowd(30, () => "pained", 1, 1.5, -4, 14, (x, z) => offStage(x, z) || (x > X - 2.4 && x < X + 4.6 && z < -8.6 && z > -11.8) || (x > X - 2.2 && x < X + 3.2 && z > -9));
         for (let k = 0; k < 4; k++) card("heat", 256, 256, drawHeat, [X - 3 + k * 2.4, 1.4, -13], 2.2, 2.2, { soft: true, op: 0.35 + 0.15 * Math.sin(t * 3 + k) }); }
       else { // the official unrolls the ban; the dancers falter
-        const u = smooth(clamp01((t - T0 + 0.1) / 0.6)); person("cou0", COUNCIL(0), X + 3.9, -11.9, t > KW.bans ? "stern" : "neutral", { seed: 160, pose: { l: [0.7, 0.05, true], r: [0.7, 0.05, true] }, headTilt: 0 });
-        card("scroll" + q(u, 10), 256, 320, drawScroll(q(u, 10)), [X + 3.9, 1.35, -11.6], 0.62, 0.78);
+        const u = smooth(clamp01((t - T0 + 0.1) / 0.6)); person("cou0", COUNCIL(0), X + 4.25, -11.9, t > KW.bans ? "stern" : "neutral", { seed: 160, pose: { l: [0.7, 0.05, true], r: [0.7, 0.05, true] }, headTilt: 0 });
+        card("scroll" + q(u, 10), 256, 320, drawScroll(q(u, 10)), [X + 3.55, 1.25, -11.5], 0.48, 0.6);
         for (let k = 0; k < 4; k++) dancer("hot" + k, TOWNIE(k + 1), X + 1.4 + k * 0.9, -12.8 - (k % 2) * 0.5, t > KW.music2 ? "dazed" : "pained", 50 + k, t > KW.music2 ? 0.25 : 1, 1.3, { mirror: k % 2 === 1 }); }
     } else if (id === 15) { // wagons up the mountain road
       this.wagons.forEach((w, k) => { const z = w.g.position.z, ph = (t - T0) * 1.4 + k * 0.3;
@@ -319,8 +319,8 @@ export class DWorld {
       card("moon", 256, 256, drawMoon, [X + 8, 18, -60], 6, 6, { soft: true, op: 0.9 }); for (let k = 0; k < 18; k++) card("star", 64, 64, drawStar, [X + (hh(k, 91) - 0.5) * 70, 14 + hh(k, 92) * 22, -65], 1.0, 1.0, { soft: true, op: 0.5 + 0.4 * Math.sin(t * 3 + k) });
       text("WHY?", [X, 2.2, -8], KW.why - 0.1, 3.0, "#ffd860", 1.4);
     } else if (id === 19) { // the theories: panic after famine and disease... or moldy bread
-      person("sch0", SCHOLAR(0), X - 1.4, -6.3, t > KW.moldy ? "shock" : "stern", { seed: 240, pose: t > KW.panic && t < KW.moldy ? { r: [0.5, -0.6, true] } : undefined, headTilt: 0 });
-      person("sch1", SCHOLAR(1), X + 0.9, -6.7, t > KW.moldy ? "grin" : "nervous", { seed: 241, mirror: true, pose: t > KW.moldy - 0.2 ? { l: [0.5, -0.65, true] } : undefined });
+      person("sch0", SCHOLAR(0), X - 1.05, -6.3, t > KW.moldy ? "shock" : "stern", { seed: 240, pose: t > KW.panic && t < KW.moldy ? { r: [0.5, -0.6, true] } : undefined, headTilt: 0 });
+      person("sch1", SCHOLAR(1), X + 0.55, -6.7, t > KW.moldy ? "grin" : "nervous", { seed: 241, mirror: true, pose: t > KW.moldy - 0.2 ? { l: [0.5, -0.65, true] } : undefined });
       for (const lx of [X - 2.6, X + 2.4]) card("flame", 128, 128, FLAME, [lx, 1.6, -7.4], 0.5, 0.5, { soft: true, op: 0.9 });
       text("PANIC?", [X - 0.3, 3.1, -7.2], KW.panic - 0.1, 1.6, "#ffffff", KW.famine - KW.panic + 0.1);
       if (t > KW.famine - 0.1 && t < KW.moldy - 0.15) { card("bowl", 256, 256, drawBowl, [X - 1.0, 2.75, -7.0], 0.8, 0.8); text("FAMINE", [X - 1.0, 3.35, -7.1], KW.famine - 0.1, 1.2, "#ffd860", 1.8); }

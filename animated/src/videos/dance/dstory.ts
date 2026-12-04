@@ -42,15 +42,15 @@ const flyAt = (wp: [number, Cam][], t: number): Cam => {
 };
 const FLY = (wp: [number, Cam][]): Key[] => [{ t: wp[0][0], cut: true, c: (t) => flyAt(wp, t) }];
 // the sky over Strasbourg's rooftops where the film starts and ends (so the last frame flows into the first)
-export const SKY_A = cam(TOWN, [-26, 52, 58], [0, 6, -14], 52, 0.05);
+export const SKY_A = cam(TOWN, [-26, 52, 58], [-2, 10, -16], 54, 0.05);
 const T = TOWN, MT = MTN;
 
 const CAMS: Key[][] = [
   // 1 HOOK: A whole city started dancing... and couldn't stop. (dive from the sky into the square, front-on to Frau Troffea)
-  FLY([[S[0], SKY_A], [1.1, cam(T, [-12, 26, 32], [0, 3, -10], 52, 0.1)], [2.1, cam(T, [-2.6, 5.2, 13], [0, 1.6, -3], 50, 0.05)],
+  FLY([[S[0], SKY_A], [1.1, cam(T, [-7, 24, 13], [0, 3, -8], 52, 0.1)], [2.1, cam(T, [-2.6, 5.2, 13], [0, 1.6, -3], 50, 0.05)],
     [KW.stop - 0.1, cam(T, [0.5, 1.6, 4.4], [0, 1.5, -1.6], 44, 0)], [S[1], cam(T, [0.3, 1.55, 3.6], [0, 1.5, -1.6], 42, -0.02)]]),
   // 2 Strasbourg. July. (the square and the cathedral, an ordinary market day)
-  glide(1, cam(T, [5, 2.6, 14], [0, 13, -30], 52, 0), cam(T, [3.8, 3.2, 11.5], [0, 14, -30], 52, 0)),
+  glide(1, cam(T, [5, 2.4, 14], [0, 7, -30], 56, 0), cam(T, [4.0, 2.8, 12.0], [0, 7.5, -30], 56, 0)),
   // 3 A woman named Frau Troffea steps into the street and starts to dance
   [K(S[2], cam(T, [-5.4, 1.65, -0.6], [-11.4, 1.6, -4.2], 46, 0)), K(S[2] + 0.02, cam(T, [-6.2, 1.6, -1.4], [-10.6, 1.45, -4.1], 44, 0), KW.dance - S[2] - 0.2),
     K(KW.dance - 0.1, cam(T, [-6.6, 1.55, -2.0], [-9.6, 1.4, -4.0], 42, 0.02), end(2) - KW.dance + 0.1)],
@@ -63,9 +63,9 @@ const CAMS: Key[][] = [
   // 7 By the end of the month, the records say hundreds (rise over the packed square)
   FLY([[S[6], cam(T, [0, 2.2, 5.0], [0, 1.4, -6], 48, 0)], [KW.hundreds, cam(T, [0, 12, 13], [0, 0, -9], 54, 0.02)], [end(6), cam(T, [2, 19, 16], [0, 0, -11], 56, 0.03)]]),
   // 8 They dance until their shoes wear through. Until their feet bleed. (down at the cobbles)
-  glide(7, cam(T, [0.4, 0.6, 1.2], [0, 0.5, -3], 46, 0), cam(T, [0.3, 0.55, 0.5], [0, 0.45, -3], 44, 0.02)),
+  glide(7, cam(T, [0.4, 0.6, 1.0], [0, 0.55, -4], 48, 0), cam(T, [0.3, 0.55, 0.4], [0, 0.5, -4], 46, 0.02)),
   // 9 They beg for help... but their bodies won't stop
-  glide(8, cam(T, [0, 1.55, 2.8], [0, 1.45, -2], 40, 0), cam(T, [0, 1.52, 2.2], [0, 1.45, -2], 38, 0)),
+  glide(8, cam(T, [0, 1.55, 3.4], [0, 1.45, -2], 40, 0), cam(T, [0, 1.52, 2.8], [0, 1.45, -2], 38, 0)),
   // 10 So the city leaders call the doctors. Their diagnosis? Hot blood. (before the cathedral)
   [K(S[9], cam(T, [1.4, 1.7, -19.4], [-0.6, 1.5, -26], 46, 0)), K(S[9] + 0.02, cam(T, [1.0, 1.65, -20.6], [-0.7, 1.5, -26], 44, 0), KW.hot - S[9] - 0.25),
     K(KW.hot - 0.15, cam(T, [0.2, 1.6, -22.2], [-0.9, 1.55, -26], 40, 0.02), end(9) - KW.hot)],
@@ -74,7 +74,7 @@ const CAMS: Key[][] = [
   // 12 They open the guildhalls. They build a wooden stage. They hire musicians, and strong men to hold the dancers up.
   FLY([[S[11], cam(T, [6.0, 1.9, -13.0], [12.5, 2.2, -14.2], 46, 0)], [KW.open + 0.7, cam(T, [5.0, 2.1, -12.2], [12.5, 2.0, -14.4], 48, 0.02)],
     [KW.stage + 0.1, cam(T, [0.6, 2.7, -6.6], [5.5, 1.0, -14], 50, 0)], [KW.musicians + 0.2, cam(T, [3.0, 2.0, -8.8], [5.5, 1.9, -14.4], 44, -0.02)],
-    [KW.strong + 0.2, cam(T, [0.2, 1.7, -7.0], [2.0, 1.4, -11.6], 44, 0.02)], [end(11), cam(T, [-0.6, 2.3, -4.6], [2.6, 1.4, -12], 48, 0)]]),
+    [KW.strong + 0.2, cam(T, [-0.4, 1.8, -6.2], [2.0, 1.4, -11.6], 44, 0.02)], [end(11), cam(T, [-0.6, 2.3, -4.6], [2.6, 1.4, -12], 48, 0)]]),
   // 13 It only makes things worse. Some accounts say dancers collapsed in the heat.
   [K(S[12], cam(T, [-2.0, 2.2, -1.0], [2.0, 1.4, -12], 48, 0)), K(S[12] + 0.02, cam(T, [-1.4, 2.0, -3.0], [2.0, 1.3, -12], 46, 0), KW.collapsed - S[12] - 0.3),
     K(KW.collapsed - 0.15, cam(T, [0.4, 1.4, -6.2], [1.2, 0.8, -10.4], 42, 0.02), 0.05, true), K(KW.collapsed - 0.1, cam(T, [0.5, 1.35, -6.7], [1.2, 0.75, -10.4], 40, 0.03), end(12) - KW.collapsed)],
@@ -90,7 +90,7 @@ const CAMS: Key[][] = [
   // 18 No one knows why it happened. (the empty square at dusk, one worn shoe)
   glide(17, cam(T, [0.2, 1.1, 2.4], [0, 0.9, -8], 46, 0), cam(T, [0.1, 1.0, 1.4], [0, 0.85, -8], 44, 0)),
   // 19 Some blame panic after years of famine and disease. Others blame moldy bread.
-  [K(S[18], cam(T, [0.9, 1.7, -1.6], [-0.3, 1.9, -7], 46, 0)), K(S[18] + 0.02, cam(T, [0.6, 1.7, -2.6], [-0.3, 1.95, -7], 44, 0), KW.moldy - S[18] - 0.3),
+  [K(S[18], cam(T, [0.6, 1.7, 0.6], [-0.25, 1.9, -7], 46, 0)), K(S[18] + 0.02, cam(T, [0.4, 1.7, -0.6], [-0.25, 1.95, -7], 44, 0), KW.moldy - S[18] - 0.3),
     K(KW.moldy - 0.2, cam(T, [0.1, 2.2, -4.2], [-0.3, 2.6, -7], 40, 0.02), end(18) - KW.moldy + 0.2)],
   // 20 But for one summer, in 1518... (front-on to her dancing, then fly back up to the sky of the first frame)
   FLY([[S[19], cam(T, [0.4, 1.55, 3.4], [0, 1.5, -1.6], 42, 0)], [S[19] + 0.7, cam(T, [0.3, 1.6, 3.8], [0, 1.5, -1.6], 43, 0)], [KW.y1518, cam(T, [-4, 10, 12], [0, 2, -6], 50, 0.06)], [end(19), SKY_A]]),

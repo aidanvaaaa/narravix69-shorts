@@ -28,9 +28,9 @@ const dirtTex = () => { const t = ctex("dc_dirt", 128, 256, (c, r) => { c.fillSt
   c.fillStyle = "rgba(100,70,40,0.35)"; c.fillRect(30, 0, 10, 256); c.fillRect(88, 0, 10, 256); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 30); return t; };
 const sandstoneTex = () => { const t = ctex("dc_sandst", 256, 256, (c, r) => { c.fillStyle = "#c88a78"; c.fillRect(0, 0, 256, 256);
   for (let y = 0; y < 16; y++) { c.fillStyle = "rgba(110,50,40,0.35)"; c.fillRect(0, y * 16, 256, 2); for (let x = (y % 2) * 16; x < 256; x += 32) c.fillRect(x, y * 16, 2, 16); }
-  for (let k = 0; k < 700; k++) { c.fillStyle = `rgba(${r() < 0.5 ? "120,60,50" : "255,220,200"},${r() * 0.14})`; c.fillRect(r() * 256, r() * 256, 3, 3); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  for (let k = 0; k < 700; k++) { c.fillStyle = `rgba(${r() < 0.5 ? "120,60,50" : "255,220,200"},${r() * 0.14})`; c.fillRect(r() * 256, r() * 256, 3, 3); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6); return t; };
 const greyStoneTex = () => { const t = ctex("dc_grey", 256, 256, (c, r) => { c.fillStyle = "#a8a29a"; c.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 10; y++) for (let x = 0; x < 6; x++) { const v = 150 + r() * 40; c.fillStyle = `rgb(${v},${v * 0.97},${v * 0.92})`; c.fillRect(x * 44 + (y % 2) * 22 + 2, y * 26 + 2, 40, 22); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 6; x++) { const v = 150 + r() * 40; c.fillStyle = `rgb(${v},${v * 0.97},${v * 0.92})`; c.fillRect(x * 44 + (y % 2) * 22 + 2, y * 26 + 2, 40, 22); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t; };
 /** half-timbered front: plaster, dark oak frame with braces and St Andrew's crosses, leaded windows, window boxes */
 const timberTex = (seed: number, floors: number, wm: number) => ctex("dc_timb" + seed + "_" + floors + "_" + wm, Math.round(wm * 40), floors * 112, (c, r) => {
   const W = Math.round(wm * 40), H = floors * 112, wall = ["#f2e6c8", "#ecd8b0", "#f4dcc8", "#e8e0c4", "#f0d0a8", "#e4ecd8"][seed % 6], oak = ["#4a2e1c", "#5a3a22", "#3e2a1e"][seed % 3];
