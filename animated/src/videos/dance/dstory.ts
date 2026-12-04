@@ -79,7 +79,7 @@ const CAMS: Key[][] = [
   [K(S[12], cam(T, [-2.0, 2.2, -1.0], [2.0, 1.4, -12], 48, 0)), K(S[12] + 0.02, cam(T, [-1.4, 2.0, -3.0], [2.0, 1.3, -12], 46, 0), KW.collapsed - S[12] - 0.3),
     K(KW.collapsed - 0.15, cam(T, [0.4, 1.4, -6.2], [1.2, 0.8, -10.4], 42, 0.02), 0.05, true), K(KW.collapsed - 0.1, cam(T, [0.5, 1.35, -6.7], [1.2, 0.75, -10.4], 40, 0.03), end(12) - KW.collapsed)],
   // 14 So the city bans music. (the scroll)
-  glide(13, cam(T, [3.4, 1.6, -9.0], [4.6, 1.7, -13.2], 42, 0), cam(T, [3.5, 1.6, -9.7], [4.6, 1.7, -13.2], 40, 0.02)),
+  glide(13, cam(T, [3.1, 1.6, -8.4], [4.6, 1.6, -13.2], 44, 0), cam(T, [3.25, 1.6, -9.1], [4.6, 1.6, -13.2], 42, 0.02)),
   // 15 They load the dancers onto wagons and take them to a mountain shrine (fly up the road to the chapel)
   FLY([[S[14], cam(MT, [3.6, 2.2, 10.5], [0, 1.2, 0], 48, 0)], [KW.wagons, cam(MT, [3.2, 2.4, 5.5], [0, 1.2, -4], 48, 0.02)], [KW.mountain, cam(MT, [2.2, 7.5, 3.0], [0, 4, -40], 52, 0.03)],
     [end(14), cam(MT, [0.8, 3.0, -24], [0, 2.6, -40], 48, 0)]]),

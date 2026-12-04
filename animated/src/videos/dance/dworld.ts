@@ -285,8 +285,8 @@ export class DWorld {
         crowd(30, () => "pained", 1, 1.5, -4, 14, (x, z) => offStage(x, z) || (x > X - 2.4 && x < X + 4.6 && z < -8.6 && z > -11.8) || (x > X - 2.2 && x < X + 3.2 && z > -9));
         for (let k = 0; k < 4; k++) card("heat", 256, 256, drawHeat, [X - 3 + k * 2.4, 1.4, -13], 2.2, 2.2, { soft: true, op: 0.35 + 0.15 * Math.sin(t * 3 + k) }); }
       else { // the official unrolls the ban; the dancers falter
-        const u = smooth(clamp01((t - T0 + 0.1) / 0.6)); person("cou0", COUNCIL(0), X + 4.25, -11.9, t > KW.bans ? "stern" : "neutral", { seed: 160, pose: { l: [0.7, 0.05, true], r: [0.7, 0.05, true] }, headTilt: 0 });
-        card("scroll" + q(u, 10), 256, 320, drawScroll(q(u, 10)), [X + 3.55, 1.25, -11.5], 0.48, 0.6);
+        const u = smooth(clamp01((t - T0 + 0.1) / 0.6)); person("cou0", COUNCIL(0), X + 3.8, -11.9, t > KW.bans ? "stern" : "neutral", { seed: 160, pose: { l: [0.7, 0.05, true], r: [0.7, 0.05, true] }, headTilt: 0 });
+        card("scroll" + q(u, 10), 256, 320, drawScroll(q(u, 10)), [X + 4.55, 1.3, -11.6], 0.5, 0.62);
         for (let k = 0; k < 4; k++) dancer("hot" + k, TOWNIE(k + 1), X + 1.4 + k * 0.9, -12.8 - (k % 2) * 0.5, t > KW.music2 ? "dazed" : "pained", 50 + k, t > KW.music2 ? 0.25 : 1, 1.3, { mirror: k % 2 === 1 }); }
     } else if (id === 15) { // wagons up the mountain road
       this.wagons.forEach((w, k) => { const z = w.g.position.z, ph = (t - T0) * 1.4 + k * 0.3;
