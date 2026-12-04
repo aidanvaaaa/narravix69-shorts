@@ -56,12 +56,12 @@ const CAMS: Key[][] = [
   // 3 Agent Joe Pistone gets a new name. (the FBI office)
   glide(2, cam(OF, [0.7, 1.62, 0.8], [0.4, 1.5, -3.0], 44, 0), cam(OF, [0.55, 1.6, 0.1], [0.4, 1.5, -3.0], 42, 0.02)),
   // 4 Donnie Brasco. Jewel thief. (down on the desk: the new ID, then the jewels)
-  glide(3, cam(OF, [-0.15, 1.32, -1.4], [-0.4, 0.8, -2.25], 40, 0.04), cam(OF, [-0.2, 1.24, -1.6], [-0.4, 0.8, -2.25], 36, 0.05)),
+  glide(3, cam(OF, [-0.75, 1.34, -1.35], [-0.75, 0.8, -2.25], 42, 0.03), cam(OF, [-0.78, 1.26, -1.55], [-0.75, 0.8, -2.25], 38, 0.04)),
   // 5 No badge. No backup. (the badge goes in the drawer; empty desks)
   [K(S[4], cam(OF, [-0.5, 1.4, -1.0], [0.1, 0.95, -2.4], 40, 0.02)), K(S[4] + 0.02, cam(OF, [-0.4, 1.38, -1.25], [0.1, 0.92, -2.4], 38, 0.02), KW.backup - S[4] - 0.2),
     W(KW.backup - 0.15, cam(OF, [1.2, 1.7, -0.6], [-3.0, 1.1, 0.8], 46, -0.03), 0.28), K(KW.backup + 0.2, cam(OF, [1.0, 1.7, -0.4], [-3.0, 1.1, 0.8], 46, -0.03), end(4) - KW.backup)],
   // 6 Just a fake ID and a story. (low on the sidewalk, Donnie walks alone)
-  glide(5, cam(T, [8.4, 0.45, -3.2], [3.8, 1.35, -5.4], 46, 0.07), cam(T, [7.2, 0.55, -3.3], [2.6, 1.4, -5.4], 46, 0.06)),
+  glide(5, cam(T, [7.6, 0.65, -4.5], [3.6, 1.4, -5.6], 46, 0.07), cam(T, [6.6, 0.7, -4.5], [2.5, 1.45, -5.6], 46, 0.06)),
   // 7 He hangs around mob bars for months... (in through the lounge window)
   FLY([[S[6], cam(T, [-2.3, 1.95, -1.6], [-2.3, 1.8, -9], 48, 0)], [KW.bars, cam(T, [-2.3, 1.78, -6.5], [-2.5, 1.4, -11], 46, 0)],
     [KW.months, cam(T, [-1.9, 1.68, -8.7], [-2.4, 1.3, -11.6], 44, 0.02)], [end(6), cam(T, [-1.3, 1.6, -9.5], [-2.1, 1.3, -11.7], 42, 0.03)]]),
@@ -84,9 +84,9 @@ const CAMS: Key[][] = [
   // 16 Then Sonny gives Donnie a job. (across the table)
   glide(15, cam(T, [2.7, 1.6, -15.9], [-0.3, 1.3, -17.3], 48, 0.02), cam(T, [2.4, 1.55, -16.05], [-0.3, 1.3, -17.3], 46, 0.02)),
   // 17 Kill a rival. (extreme close on Donnie)
-  glide(16, cam(T, [-0.3, 1.62, -16.15], [-1.0, 1.58, -16.9], 34, -0.04), cam(T, [-0.36, 1.61, -16.22], [-1.0, 1.58, -16.9], 32, -0.06)),
+  glide(16, cam(T, [0.2, 1.62, -15.95], [-0.95, 1.5, -16.9], 38, -0.04), cam(T, [0.1, 1.61, -16.05], [-0.95, 1.5, -16.9], 36, -0.06)),
   // 18 The FBI pulls him out. (low on the street: the black sedan)
-  glide(17, cam(T, [4.2, 1.45, -5.5], [0.6, 1.15, -2.3], 48, 0.04), cam(T, [3.8, 1.45, -5.3], [0.6, 1.15, -2.3], 46, 0.04)),
+  glide(17, cam(T, [4.0, 1.45, -5.5], [0.4, 1.1, -2.4], 50, 0.04), cam(T, [3.6, 1.45, -5.3], [0.4, 1.1, -2.4], 48, 0.04)),
   // 19 And then they tell the Mafia who Donnie really was. (agents at the lounge door)
   glide(18, cam(T, [3.8, 1.6, -2.6], [1.4, 1.55, -6.0], 46, 0), cam(T, [3.4, 1.6, -3.0], [1.4, 1.55, -6.0], 44, 0.02)),
   // 20 Sonny Black couldn't believe it. (close on Sonny under the neon)

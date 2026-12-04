@@ -120,7 +120,7 @@ export class BWorld {
       for (const [lx, lz, ry] of [[-24, -4.5, 0], [-8, -4.5, 0], [8, -4.5, 0], [24, -4.5, 0], [-16, 4.5, Math.PI], [0, 4.5, Math.PI], [16, 4.5, Math.PI]] as [number, number, number][]) { const lp = cobraLamp(); add(g, lp, lx, 0, lz, ry); collect(lp, lampGlow); const v = new THREE.Vector3(0, 7.4, 2.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry); this.lampsW.push([[lx + v.x, 7.2, lz + v.z], "#ffb466"]); }
       // parked cars
       for (const [cx, cz, col] of [[-14, -3.0, "#6a2a1a"], [9.5, -3.0, "#2a4a3a"], [-24, 3.0, "#c8b89a"], [4, 3.0, "#3a3a5a"], [18, 3.0, "#8a6a2a"], [30, -3.0, "#5a1a2a"]] as [number, number, string][]) add(g, car(col), cx, 0, cz, cz > 0 ? Math.PI : 0);
-      this.cab = add(g, car("#f2c23a", true), 30, 0, 1.6, Math.PI); this.fbiCar = add(g, car("#2a2e3a"), 40, 0, -1.6, Math.PI);
+      this.cab = add(g, car("#f2c23a", true), 30, 0, 1.6, Math.PI); this.fbiCar = add(g, car("#55607a"), 40, 0, -1.6, Math.PI);
       for (let k = 0; k < 2; k++) { const pc = car("#e8e8e0"); const b = new THREE.Group(); const r = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.5), new THREE.MeshBasicMaterial({ color: "#ff2030" })), bl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.5), new THREE.MeshBasicMaterial({ color: "#2a5aff" }));
         r.position.set(0, 1.64, -0.3); bl.position.set(0, 1.64, 0.3); pc.add(r, bl); b.add(pc); this.police.push(add(g, b, -6 + k * 7.5, 0, 1.8, k ? Math.PI : 0)); }
       { const vb = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.4, 2.1), new THREE.MeshLambertMaterial({ color: "#2a3a6a" })); body.position.set(0, 1.5, 0); body.castShadow = true; vb.add(body);
@@ -229,9 +229,9 @@ export class BWorld {
       if (id === 3) { person("pistone", PISTONE, X + 0.25, -3.1, t > KW.name - 0.2 ? "nervous" : "neutral", { seed: 2, headTilt: 0 }); person("boss", FBI(0), X + 1.35, -2.95, "stern", { seed: 210, mirror: true, pose: t > KW.name - 0.4 ? { l: [0.5, 0.05, true] } : undefined });
         person("ag1", FBI(1), X - 3.1, 0.2, "neutral", { seed: 211 }); if (t > KW.name - 0.3) card("idcard", 512, 360, IDCARD, [X + 0.85, 1.25, -2.75], 0.3, 0.21);
         text("JOE PISTONE", [X + 0.3, 2.55, -3.0], KW.pistone - 0.1, 1.5, "#ffd860", 1.6); }
-      else if (id === 4) { const u = smooth(clamp01((t - T0 + 0.1) / 0.4)); card("idcard", 512, 360, IDCARD, [X - 0.4, 0.84, -2.25], 0.42 * u, 0.29 * u); text("DONNIE BRASCO", [X - 0.4, 1.02, -2.2], KW.donnie - 0.08, 0.3, "#ffd860", 1.4);
-        if (t > KW.jewel - 0.1) { for (let k = 0; k < 8; k++) { const a = hh(k, 81) * Math.PI * 2, r = 0.12 + hh(k, 82) * 0.18, u2 = smooth(clamp01((t - KW.jewel + 0.1 - k * 0.05) / 0.3)); card("jw" + (k % 4), 128, 128, JEWEL(k), [X - 0.4 + Math.cos(a) * r, 0.82 + u2 * 0.02, -2.25 + Math.sin(a) * r * 0.6 + 0.12], 0.07 * u2, 0.07 * u2); sparkle([X - 0.4 + Math.cos(a) * r, 0.86, -2.2 + Math.sin(a) * r * 0.6], 0.05, KW.jewel + k * 0.06); }
-          text("JEWEL THIEF", [X - 0.4, 1.02, -2.2], KW.jewel - 0.05, 0.3, "#bce8ff", 1.2); } }
+      else if (id === 4) { const u = smooth(clamp01((t - T0 + 0.1) / 0.4)); card("idcard", 512, 360, IDCARD, [X - 0.75, 0.84, -2.25], 0.4 * u, 0.28 * u); text("DONNIE BRASCO", [X - 0.75, 1.0, -2.2], KW.donnie - 0.08, 0.26, "#ffd860", 1.4);
+        if (t > KW.jewel - 0.1) { for (let k = 0; k < 8; k++) { const a = hh(k, 81) * Math.PI * 2, r = 0.12 + hh(k, 82) * 0.18, u2 = smooth(clamp01((t - KW.jewel + 0.1 - k * 0.05) / 0.3)); card("jw" + (k % 4), 128, 128, JEWEL(k), [X - 0.75 + Math.cos(a) * r, 0.82 + u2 * 0.02, -2.25 + Math.sin(a) * r * 0.6 + 0.12], 0.07 * u2, 0.07 * u2); sparkle([X - 0.75 + Math.cos(a) * r, 0.86, -2.2 + Math.sin(a) * r * 0.6], 0.05, KW.jewel + k * 0.06); }
+          text("JEWEL THIEF", [X - 0.75, 1.0, -2.2], KW.jewel - 0.05, 0.24, "#bce8ff", 1.2); } }
       else { const drop = smooth(clamp01((t - KW.badge + 0.2) / 0.5)); if (t < KW.backup - 0.15) { card("badge", 256, 256, BADGE, [X + 0.15, 1.1 - drop * 0.32, -2.3], 0.22, 0.22, { op: 1 - drop * 0.6 }); text("NO BADGE.", [X + 0.1, 1.38, -2.3], KW.badge - 0.1, 0.5, "#ffffff", 0.9); }
         else { text("NO BACKUP.", [X - 2.4, 1.85, 0.6], KW.backup - 0.05, 1.2, "#ffffff", 1.2); } }
     } else if (id === 6) { // alone on the sidewalk
@@ -260,16 +260,16 @@ export class BWorld {
       if (id === 15) { person("sonny", SONNY, 0.7, -18.5, "grin", { seed: 5, pose: { r: [0.6, -0.15, true] }, headTilt: 0 }); text("SONNY BLACK", [0.7, 2.45, -18.2], KW.sonny - 0.08, 1.0, "#ffd860", 1.7); text("A MEMBER", [0.7, 2.45, -18.2], KW.member - 0.08, 1.0, "#ffd860", 1.2); }
       if (id === 16 || id === 17) { if (id === 16) person("sonny", SONNY, 0.9, -18.4, "stern", { seed: 5, pose: { r: [-0.4, 0.05, true] } }); person("donnie", DONNIE, -1.0, -16.9, id === 17 ? "nervous" : "neutral", { seed: 1, headTilt: 0 });
         if (id === 16 && t > KW.job - 0.3) card("env", 256, 256, ENVELOPE, [-0.4, 0.95, -17.0], 0.32, 0.32);
-        if (id === 17) { card("rival", 256, 276, PHOTO("rival"), [-0.6, 1.28, -16.55], 0.2, 0.22, { rot: -0.08 }); text("KILL A RIVAL", [-0.85, 1.94, -16.75], KW.kill - 0.06, 0.42, "#ff4a4a", 1.4); card("sw", 64, 64, SWEAT, [-0.82, 1.8, -16.75], 0.05, 0.05); } }
+        if (id === 17) { card("rival", 256, 276, PHOTO("rival"), [-0.45, 1.25, -16.55], 0.24, 0.26, { rot: -0.08 }); text("KILL A RIVAL", [-0.75, 2.05, -16.8], KW.kill - 0.06, 0.6, "#ff4a4a", 1.4); card("sw", 64, 64, SWEAT, [-0.78, 1.82, -16.8], 0.06, 0.06); } }
       if (id === 21) { smoke([0.5, 0.85, -16.5], 3, 0.4, 0.35); text("WEEKS LATER", [0, 1.95, -17.2], KW.weeks - 0.05, 1.2, "#ffffff", 0.95); text("VANISHED", [0, 1.95, -17.2], KW.vanished - 0.05, 1.25, "#ffd860", 1.2); }
       if (id === 23) { card("photo", 256, 276, PHOTO("fbi"), [0, 0.84, -17.25], 0.32, 0.34, { rot: 0.1 }); for (let k = 0; k < 3; k++) card("cash", 256, 256, CASH, [-0.5 + k * 0.5, 0.86, -17.0 - (k % 2) * 0.3], 0.34, 0.34);
-        text("$500,000", [0, 1.45, -17.0], KW.half - 0.05, 0.85, "#7aff8a", 2.6); }
+        text("$500,000", [0, 1.35, -17.0], KW.half - 0.05, 0.6, "#7aff8a", 2.6); }
       if (id !== 15) smoke([0.4, 0.9, -17.4], 2, 0.4, 0.25); motes([0, 1.9, -17], 3, 10, 0.35, 0.02);
     } else if (id === 12) { // Donnie climbs (low angle by the social club)
       person("donnie", DONNIE, 21.2, -5.6, "grin", { seed: 1, y: SW, mode: "stroll", phase: t * 0.9, headTilt: 0 }); person("w4", WISE(4), 20.0, -6.4, "neutral", { seed: 204, y: SW }); person("w5", WISE(5), 22.4, -6.5, "neutral", { seed: 205, y: SW, mirror: true });
       text("CLIMBS", [21.2, 3.0, -5.8], KW.climbs - 0.05, 1.6, "#ffd860", 1.2);
     } else if (id === 18) { // the FBI pulls him out
-      if (t < KW.out - 0.05) { const w = smooth(clamp01((t - KW.fbi2 - 0.1) / 0.7)); person("donnie", DONNIE, 1.6 - w * 0.5, -4.4 + w * 1.4, "nervous", { seed: 1, y: SW * (1 - w), mode: w > 0 && w < 1 ? "stroll" : "stand", phase: t * 1.2 }); }
+      if (t < KW.out - 0.05) { const w = smooth(clamp01((t - KW.fbi2 - 0.1) / 0.7)); person("donnie", DONNIE, 1.0 - w * 0.5, -4.6 + w * 1.7, "nervous", { seed: 1, y: SW * (1 - w), mode: w > 0 && w < 1 ? "stroll" : "stand", phase: t * 1.2 }); }
       text("FBI", [0.6, 2.5, -2.4], KW.fbi2 - 0.05, 1.4, "#ffd860", 1.4); passers(3, -6.6, -5.0, 0.8, 6);
     } else if (id === 19 || id === 20) { // the agents tell Sonny
       person("sonny", SONNY, 0.4, -6.6, id === 20 ? "shock" : t > KW.really - 0.1 ? "shock" : "stern", { seed: 5, y: SW, headTilt: 0 });
@@ -283,7 +283,7 @@ export class BWorld {
       for (let k = 0; k < 4; k++) { const x = -1.6 + k * 1.1, z = -4.2 - (k % 2) * 0.4; person("pm" + k, WISE(k + 1), x, z, k % 2 ? "sad" : "stern", { seed: 260 + k, y: SW, pose: { l: [-0.3, 0.35, false], r: [-0.3, 0.35, false] } }); person("cop" + k, COP(k), x + 0.55, z - 0.3, "stern", { seed: 270 + k, y: SW, mirror: true });
         card("cuff", 256, 256, CUFFS, [x, 1.05, z + 0.12], 0.16, 0.16); }
       const blink = Math.floor(t * 5) % 2; card("pg1", 128, 128, COLGLOW(blink ? "#ff2030" : "#2a5aff"), [-6, 1.7, 1.8], 2.2, 2.2, { soft: true, op: 0.8 }); card("pg2", 128, 128, COLGLOW(blink ? "#2a5aff" : "#ff2030"), [1.5, 1.7, 1.8], 2.2, 2.2, { soft: true, op: 0.8 });
-      text("100+ TO PRISON", [0, 3.2, -2.6], KW.hundred - 0.05, 3.0, "#ffd860", 2.2);
+      text("100+ TO PRISON", [0, 2.7, -3.0], KW.hundred - 0.05, 2.3, "#ffd860", 2.2);
     }
 
     // ---- cards -> meshes ----
