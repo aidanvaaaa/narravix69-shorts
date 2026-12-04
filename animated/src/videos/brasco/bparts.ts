@@ -6,6 +6,7 @@
 // Manhattan skyline with the Twin Towers.  Also the 1976 FBI field office.
 import * as THREE from "three";
 import { ctex } from "../bridge/paint";
+import { mergeGeometries as MERGE } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Build, lam, ink, hh, V3, brickTex } from "../tulip/tparts";
 
 const mats: Record<string, THREE.Material> = {};
@@ -179,3 +180,56 @@ export const skyline = () => { const g = new THREE.Group(); const tw = skylineTe
   const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.2, 60, 6), new THREE.MeshBasicMaterial({ color: "#1a2038", fog: false })); ant.position.set(40, 330, -360); g.add(ant);
   void tw; return g; };
 export { ink };
+
+// ---------------- New York / Little Italy dressing ----------------
+const bulbMat = () => M("bbulb", () => new THREE.MeshBasicMaterial({ color: "#ffe2a0" }));
+/** festival string lights across the street: sagging strands from building to building, every `step` metres along x */
+export const stringLights = (x0: number, x1: number, step = 5) => { const g = new THREE.Group(), bulbs: V3[] = [], wires: THREE.BufferGeometry[] = [], spheres: THREE.BufferGeometry[] = [];
+  for (let x = x0; x <= x1; x += step) { const pts: THREE.Vector3[] = []; for (let k = 0; k <= 24; k++) { const u = k / 24, z = -6.9 + u * 13.8, y = 6.4 - Math.sin(u * Math.PI) * 1.3; pts.push(new THREE.Vector3(x + Math.sin(u * Math.PI) * 0.6, y, z)); if (k % 2 === 1) { bulbs.push([pts[k].x, y - 0.12, z]); const s = new THREE.SphereGeometry(0.07, 6, 4); s.translate(pts[k].x, y - 0.12, z); spheres.push(s); } }
+    wires.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.012, 4)); }
+  g.add(new THREE.Mesh(mergeGeoms(wires), lam("#1a1418"))); g.add(new THREE.Mesh(mergeGeoms(spheres), bulbMat())); g.userData.bulbs = bulbs; return g; };
+const mergeGeoms = (gs: THREE.BufferGeometry[]) => { const nn = gs.map((g) => (g.index ? g.toNonIndexed() : g)); nn.forEach((g) => { for (const k of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(k)) g.deleteAttribute(k); });
+  return MERGE(nn); };
+/** the lit "LITTLE ITALY" arch over the street (spans z, faces +x and -x), with a row of bulbs */
+export const italyArch = () => { const b = new Build(); b.mat("pole", lam("#2a2a30")).mat("bulb", bulbMat(), 0, true);
+  for (const z of [-4.6, 4.6]) { b.geo("pole", new THREE.CylinderGeometry(0.12, 0.16, 7.2, 8), [0, 3.6, z]); b.geo("pole", new THREE.SphereGeometry(0.2, 8, 6), [0, 7.3, z]); }
+  b.box("pole", [-0.08, 6.0, -4.6], [0.08, 6.12, 4.6]); b.box("pole", [-0.08, 7.0, -4.6], [0.08, 7.12, 4.6]);
+  const bulbs: V3[] = []; for (let k = 0; k <= 22; k++) { const z = -4.4 + (8.8 * k) / 22; for (const y of [6.0, 7.12]) { b.geo("bulb", new THREE.SphereGeometry(0.06, 6, 4), [0.1, y, z]); b.geo("bulb", new THREE.SphereGeometry(0.06, 6, 4), [-0.1, y, z]); bulbs.push([0, y, z]); } }
+  const g = b.done(true); const t = ctex("b_italy", 1024, 160, (c) => { c.clearRect(0, 0, 1024, 160); const gr = c.createLinearGradient(0, 0, 1024, 0); gr.addColorStop(0, "#1e8a4a"); gr.addColorStop(0.333, "#1e8a4a"); gr.addColorStop(0.334, "#f4f0e6"); gr.addColorStop(0.666, "#f4f0e6"); gr.addColorStop(0.667, "#c8202a"); gr.addColorStop(1, "#c8202a");
+    c.fillStyle = gr; c.beginPath(); c.roundRect(6, 20, 1012, 120, 20); c.fill(); c.strokeStyle = "#1c1226"; c.lineWidth = 8; c.stroke(); c.font = "italic 900 92px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 14; c.strokeStyle = "#1c1226"; c.strokeText("LITTLE ITALY", 512, 84); c.fillStyle = "#ffe8a0"; c.fillText("LITTLE ITALY", 512, 84); });
+  for (const ry of [Math.PI / 2, -Math.PI / 2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.0), new THREE.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(ry > 0 ? 0.12 : -0.12, 6.56, 0); m.rotation.y = ry; g.add(m); }
+  g.userData.bulbs = bulbs; return g; };
+/** a red-white-green striped awning over a storefront (front z = 0), w wide */
+export const tricolorAwning = (w: number) => { const b = new Build(); b.mat("aw", lam("#ffffff", ctex("b_tri", 192, 64, (c) => { for (let i = 0; i < 12; i++) { c.fillStyle = ["#1e8a4a", "#f4f0e6", "#c8202a"][i % 3]; c.fillRect(i * 16, 0, 16, 64); } })), 0, false)
+  .mat("val", new THREE.MeshLambertMaterial({ map: ctex("b_trival", 256, 64, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = ["#1e8a4a", "#f4f0e6", "#c8202a"][i % 3]; c.fillRect(i * 32, 0, 32, 34); c.beginPath(); c.arc(i * 32 + 16, 34, 16, 0, Math.PI); c.fill(); } }), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }), 0, true).mat("iron", lam("#1c1820"));
+  b.geo("aw", new THREE.PlaneGeometry(w, 1.6), [0, 3.0, 0.65], [-Math.PI / 2 + 0.5, 0, 0]); b.geo("val", new THREE.PlaneGeometry(w, 0.32), [0, 2.48, 1.36]);
+  for (const s of [-1, 1]) b.box("iron", [s * w / 2 - 0.03, 2.5, 0], [s * w / 2 + 0.03, 2.56, 1.38]); return b.done(true); };
+/** a café table with a red-and-white checked cloth and two chairs */
+export const cafeTable = () => { const b = new Build(); b.mat("cloth", lam("#ffffff", ctex("b_check", 64, 64, (c) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { c.fillStyle = (x + y) % 2 ? "#c8202a" : "#f4f0e6"; c.fillRect(x * 8, y * 8, 8, 8); } })), 1.5).mat("iron", lam("#1c1820")).mat("glass", lam("#a8d8a0")).mat("can", lam("#f4f0e6"));
+  b.geo("cloth", new THREE.CylinderGeometry(0.42, 0.46, 0.22, 16), [0, 0.68, 0]); b.geo("iron", new THREE.CylinderGeometry(0.04, 0.04, 0.6, 6), [0, 0.3, 0]); b.geo("iron", new THREE.CylinderGeometry(0.22, 0.24, 0.03, 12), [0, 0.02, 0]);
+  b.geo("glass", new THREE.CylinderGeometry(0.03, 0.04, 0.22, 8), [0.1, 0.9, 0.05]); b.geo("can", new THREE.CylinderGeometry(0.025, 0.025, 0.14, 8), [-0.12, 0.86, -0.06]);
+  for (const s of [-1, 1]) { b.box("iron", [s * 0.62 - 0.18, 0.44, -0.18], [s * 0.62 + 0.18, 0.47, 0.18]); b.box("iron", [s * 0.62 + s * 0.16 - 0.02, 0.47, -0.18], [s * 0.62 + s * 0.16 + 0.02, 0.95, 0.18]); for (const dx of [-0.15, 0.15]) for (const dz of [-0.15, 0.15]) b.box("iron", [s * 0.62 + dx - 0.015, 0, dz - 0.015], [s * 0.62 + dx + 0.015, 0.44, dz + 0.015]); }
+  b.lights.push([0, 0.95, 0]); return b.done(true); };
+/** a subway entrance: railings, two green globe lamps, the SUBWAY sign */
+export const subway = () => { const b = new Build(); b.mat("rail", lam("#2a3a2a")).mat("globe", M("bglobe", () => new THREE.MeshBasicMaterial({ color: "#7aff9a" })), 0, true).mat("stair", lam("#5a5a60"));
+  for (const x of [-1.1, 1.1]) { b.box("rail", [x - 0.04, 0, -1.6], [x + 0.04, 1.0, 1.6]); b.box("rail", [x - 0.05, 1.0, -1.6], [x + 0.05, 1.08, 1.6]); for (let k = 0; k < 9; k++) b.box("rail", [x - 0.015, 0, -1.6 + k * 0.4], [x + 0.015, 1.0, -1.58 + k * 0.4]); }
+  b.box("rail", [-1.1, 1.0, -1.65], [1.1, 1.08, -1.55]); b.box("stair", [-1.05, -0.05, -1.5], [1.05, 0.01, 1.5]);
+  for (const x of [-1.1, 1.1]) { b.geo("rail", new THREE.CylinderGeometry(0.05, 0.07, 1.6, 8), [x, 1.8, 1.6]); b.geo("globe", new THREE.SphereGeometry(0.2, 12, 8), [x, 2.75, 1.6]); b.lights.push([x, 2.75, 1.6]); }
+  const g = b.done(true); const t = ctex("b_subway", 256, 64, (c) => { c.fillStyle = "#141416"; c.fillRect(0, 0, 256, 64); c.fillStyle = "#f4f4ec"; c.font = "900 40px Helvetica, Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("SUBWAY", 128, 34); });
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.35), lam("#ffffff", t)); sg.position.set(0, 1.35, -1.62); sg.rotation.y = Math.PI; g.add(sg); const sg2 = sg.clone(); sg2.rotation.y = 0; sg2.position.z = -1.58; g.add(sg2); return g; };
+/** a green street sign on a pole */
+export const streetSign = (name: string) => { const b = new Build(); b.mat("pole", lam("#3a3e44")); b.geo("pole", new THREE.CylinderGeometry(0.05, 0.06, 3.4, 8), [0, 1.7, 0]); const g = b.done(true);
+  const t = ctex("b_st" + name, 384, 80, (c) => { c.fillStyle = "#1e6a3a"; c.beginPath(); c.roundRect(2, 2, 380, 76, 10); c.fill(); c.strokeStyle = "#f4f4ec"; c.lineWidth = 4; c.stroke(); c.fillStyle = "#f4f4ec"; c.font = "700 46px Helvetica, Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(name, 192, 42); });
+  for (const [ry, y] of [[0, 3.25], [Math.PI / 2, 2.95]] as [number, number][]) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.3, 0.03), [lam("#1e6a3a"), lam("#1e6a3a"), lam("#1e6a3a"), lam("#1e6a3a"), lam("#ffffff", t), lam("#ffffff", t)]); m.position.y = y; m.rotation.y = ry; g.add(m); } return g; };
+/** Manhattan at the end of the street: towers with lit windows, the Empire State Building and the Twin Towers (fog-free) */
+export const manhattan = () => { const g = new THREE.Group();
+  const m = new THREE.MeshBasicMaterial({ color: "#ffffff", map: ctex("b_bldgwin2", 64, 128, (c, r) => { c.fillStyle = "#141a34"; c.fillRect(0, 0, 64, 128); for (let y = 4; y < 128; y += 6) for (let x = 3; x < 62; x += 6) if (r() < 0.45) { c.fillStyle = r() < 0.85 ? "#ffd890" : "#bcd8ff"; c.fillRect(x, y, 3, 3); } }), fog: false });
+  const dark = new THREE.MeshBasicMaterial({ color: "#1a2040", fog: false });
+  for (let k = 0; k < 70; k++) { const h = 40 + hh(k, 1) * 120, w = 12 + hh(k, 2) * 20; const bx = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), m); bx.position.set(-320 - hh(k, 4) * 120, h / 2, (hh(k, 3) - 0.5) * 520); g.add(bx); }
+  // Empire State: stepped tower + mast
+  const es = new THREE.Group(); [[60, 150], [44, 70], [32, 50], [22, 30], [14, 20]].reduce((y, [w, h]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), m); b.position.y = y + h / 2; es.add(b); return y + h; }, 0);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 5, 40, 8), dark); mast.position.y = 340; es.add(mast); const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.2, 30, 6), dark); tip.position.y = 375; es.add(tip);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(4, 8, 6), new THREE.MeshBasicMaterial({ color: "#ff3a3a", fog: false })); beacon.position.y = 392; es.add(beacon); es.position.set(-360, 0, -40); g.add(es);
+  for (const z of [70, 104]) { const t = new THREE.Mesh(new THREE.BoxGeometry(26, 410, 26), m); t.position.set(-420, 205, z); g.add(t); }
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.6, 80, 6), dark); ant.position.set(-420, 450, 70); g.add(ant);
+  return g; };

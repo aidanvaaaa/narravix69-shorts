@@ -516,6 +516,15 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.poly(body, null, ow);
     const [kx, ky] = R([[cx, yb - 0.1 * HH]])[0];
     p.poly(rrect(kx - 10 * u, ky - 9 * u, kx + 10 * u, ky + 9 * u, 2 * u), "#e8c45a", 2.2 * u); p.poly(rrect(kx - 4.5 * u, ky - 4.5 * u, kx + 4.5 * u, ky + 4.5 * u, 1 * u), "#17121a", 0);
+  } else if (o.hat === "fedora") {   // a 1970s mob fedora: pinched crown with a centre dent, snap brim, contrasting band (colour in cap)
+    const yb = crown + 0.2 * HH, ht = 0.46 * HH, wb = 0.32 * W, wt = 0.28 * W, col = o.cap ?? "#2a2a30";
+    const [bx, by] = R([[cx, yb + 1 * u]])[0];
+    p.ell(bx, by, 0.6 * W, 0.075 * HH, mul(col, [0.8, 0.8, 0.86]), ow, 0, 360, (a * 180) / Math.PI);
+    const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht * 0.82], [cx - wt * 0.45, yb - ht], [cx, yb - ht * 0.86], [cx + wt * 0.45, yb - ht], [cx + wt, yb - ht * 0.82]]);
+    p.shadedFill(body, col, mul(col, SH_FELT), light, wt, 0.4);
+    p.clip(body, () => p.band(R([[cx - wt - 6 * u, yb - 0.09 * HH], [cx + wt + 6 * u, yb - 0.09 * HH]]), col === "#e8e0d0" ? "#2a2020" : "#141016", 0.12 * HH, 0.8 * u));
+    p.poly(body, null, ow);
+    p.stroke(R([[cx, yb - ht * 0.86], [cx, yb - ht * 0.55]]), 2 * u, mul(col, [0.6, 0.6, 0.66]));
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);

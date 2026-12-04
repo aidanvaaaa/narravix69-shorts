@@ -12,7 +12,7 @@ import { skyDome, setSky } from "../ladder/lparts";
 import { ctex } from "../bridge/paint";
 import { hh } from "../tulip/tparts";
 import { FPS, KW, V3, SCENES, shotAt, camAt, shakeAt, placeOf, TOWN, OFFICE, INSIDE, DOF, endOf, clamp01, smooth } from "./bstory";
-import { nycBuilding, barRoom, fbiOffice, street, cobraLamp, car, hydrant, phoneBooth, newsstand, trashCan, manhole, skyline, Store } from "./bparts";
+import { nycBuilding, barRoom, fbiOffice, street, cobraLamp, car, hydrant, phoneBooth, newsstand, trashCan, manhole, Store, stringLights, italyArch, tricolorAwning, cafeTable, subway, streetSign, manhattan } from "./bparts";
 
 const L0 = LIGHTS.day;
 const tier = (d: number): [number, number, number] => (d < 1.6 ? [1800, 3000, 3.0] : d < 4 ? [1080, 1800, 1.8] : d < 10 ? [600, 1000, 1.0] : [300, 500, 0.5]);
@@ -23,16 +23,23 @@ type Pz = { l?: [number, number, boolean?]; r?: [number, number, boolean?] };
 type PO = { seed: number; mode?: "stand" | "march" | "stroll" | "sit" | "fall"; phase?: number; headTilt?: number; y?: number; blink?: boolean; look?: number; pose?: Pz; roll?: number; scale?: number; mirror?: boolean; noShadow?: boolean };
 
 // ---------------- the cast (Brooklyn, 1976-81) ----------------
-const DONNIE: Outfit = { jacket: "#3a2418", lapels: true, shirt: "#e8dcc4", chain: true, pants: "#2a2a30", boots: "#1a1418", hat: "hair", hair: "#1a1410", hairStyle: "curls", moustache: "#1a1410", brows: "bushy", browCol: "#1a1410", skin: "#e8c09a", build: "tall" };
-const PISTONE: Outfit = { ...DONNIE, jacket: "#3a4048", shirt: "#f4f4f0", tie: "#2a2a5a", chain: false, hairStyle: undefined };
-const LEFTY: Outfit = { jacket: "#7a6a4a", pattern: "plaid", patternCol: "#3a2a1a", lapels: true, shirt: "#f4ecd8", pants: "#4a3a2a", boots: "#2a1a10", hat: "hair", hair: "#6a6a6a", hairStyle: "bald", glasses: "square", brows: "thin", browCol: "#6a6a6a", skin: "#e8c8a8", build: "thin" };
-const SONNY: Outfit = { jacket: "#1a1a1e", shirt: "#8a1a2a", chain: true, lapels: true, pants: "#1a1a1e", boots: "#0e0e10", hat: "hair", hair: "#0a0a0c", hairStyle: "pompadour", brows: "bushy", browCol: "#0a0a0c", skin: "#e0b48a", build: "stout" };
-const WISE = (i: number): Outfit => ({ jacket: ["#5a3a2a", "#1e2a4a", "#5a1a2a", "#8a6a4a", "#2a2a2a", "#3a4a3a"][i % 6], lapels: true, shirt: ["#c8d8f0", "#f4e0c8", "#e8c8d8", "#f4f4ec", "#d8e8c8"][i % 5], tie: i % 3 === 2 ? undefined : ["#8a2a1a", "#c8a040", "#2a4a8a", "#6a1a3a"][i % 4],
-  chain: i % 3 === 2, pattern: i % 4 === 1 ? "stripes" : undefined, patternCol: "#3a3a3a", pants: ["#2a2a30", "#3a2a1a", "#1a1a20"][i % 3], boots: "#141014", hat: i % 5 === 3 ? "cap" : "hair", cap: "#3a3430",
-  hair: ["#1a1410", "#3a2414", "#5a5a5a", "#0a0a0c"][i % 4], hairStyle: (["pompadour", "curls", "bald", undefined, "pompadour", "spiky"] as const)[i % 6], moustache: i % 3 === 0 ? "#1a1410" : undefined, stache: (["walrus", "handlebar", "pencil"] as const)[i % 3],
-  glasses: i % 4 === 2 ? "shades" : undefined, brows: (["bushy", "thin", "uni"] as const)[i % 3], skin: ["#e8c09a", "#e0b48a", "#f0c8a0", "#d8a878"][i % 4], build: (["stout", "big", "adult", "round", "tall", "lanky"] as const)[i % 6] });
+const DONNIE: Outfit = { jacket: "#3a3a46", pattern: "stripes", patternCol: "#5e5e70", lapels: true, shirt: "#e8dcc4", chain: true, pocket: "#c8302a", pants: "#2e2e38", boots: "#141014", hat: "hair", hair: "#141010", hairStyle: "pompadour", moustache: "#141010", stache: "walrus", brows: "bushy", browCol: "#141010", skin: "#e8c09a", build: "tall" };
+const PISTONE: Outfit = { jacket: "#3a4048", lapels: true, shirt: "#f4f4f0", tie: "#2a2a5a", pants: "#3a4048", boots: "#141014", hat: "hair", hair: "#141010", moustache: "#141010", stache: "walrus", brows: "bushy", browCol: "#141010", skin: "#e8c09a", build: "tall" };
+const LEFTY: Outfit = { jacket: "#7a6a4a", pattern: "plaid", patternCol: "#3a2a1a", lapels: true, shirt: "#f4ecd8", tie: "#5a2a1a", pants: "#4a3a2a", boots: "#2a1a10", hat: "fedora", cap: "#4a3a2a", glasses: "square", brows: "thin", browCol: "#6a6a6a", skin: "#e8c8a8", build: "thin" };
+const SONNY: Outfit = { jacket: "#16161a", lapels: true, shirt: "#e8e0d0", tie: "#8a1a2a", vest: "#26262c", chain: true, pocket: "#e8e0d0", pants: "#16161a", boots: "#0e0e10", hat: "hair", hair: "#0a0a0c", hairStyle: "pompadour", brows: "bushy", browCol: "#0a0a0c", skin: "#e0b48a", build: "round" };
+/** the crew: New York Italian mobsters, 1970s: fedoras, pinstripes, tuxedos, vests, big bellies, thick moustaches, a monocle */
+const WISE = (i: number): Outfit => { const k = i % 8;
+  const suits = ["#1e2a4a", "#2a2a2e", "#5a4a3a", "#3a3a46", "#16161a", "#4a2a2a", "#2e3a2e", "#6a6a72"];
+  const tux = k === 4;
+  return { jacket: suits[k], pattern: tux ? undefined : k % 2 === 0 ? "stripes" : undefined, patternCol: "#8a8aa0", lapels: true, shirt: tux ? "#ffffff" : ["#f4f0e6", "#c8d8f0", "#f4e0c8", "#ffffff"][k % 4],
+    tie: tux || k === 6 ? undefined : ["#8a1a2a", "#c8a040", "#2a4a8a", "#6a1a3a", "", "#1a1a1a", "", "#3a6a3a"][k], bowtie: tux ? "#0a0a0c" : k === 6 ? "#8a1a2a" : undefined, vest: k === 1 || k === 5 || k === 7 ? suits[k] : undefined, pocket: k % 3 === 0 ? "#f4f0e6" : k % 3 === 1 ? "#c8302a" : undefined,
+    chain: k === 2 || k === 5, pants: suits[k], boots: "#0e0c0e", hat: k === 4 || k === 6 ? "hair" : "fedora", cap: ["#2a2a30", "#3a2a20", "#e8e0d0", "#5a4a3a", "", "#1a1a1e", "", "#4a4a52"][k] || "#2a2a30",
+    hair: ["#141010", "#3a2414", "#6a6a6a", "#0a0a0c"][k % 4], hairStyle: k === 4 ? "pompadour" : k === 6 ? "bald" : undefined,
+    moustache: k === 3 || k === 7 ? undefined : ["#141010", "#3a2414", "#6a6a6a", "", "#0a0a0c", "#3a2414", "#2a1a10", ""][k] || undefined, stache: (["walrus", "handlebar", "walrus", "pencil", "pencil", "handlebar", "walrus", "walrus"] as const)[k],
+    beard: k === 5 ? "#3a2414" : undefined, beardStyle: "goatee", glasses: k === 1 ? "monocle" : k === 3 ? "shades" : k === 7 ? "shades" : undefined, brows: (["bushy", "thin", "uni", "bushy", "slit", "bushy", "uni", "thin"] as const)[k],
+    skin: ["#e8c09a", "#e0b48a", "#f0c8a0", "#d8a878"][k % 4], build: (["round", "big", "stout", "tall", "adult", "round", "big", "stout"] as const)[k] }; };
 const FBI = (i: number): Outfit => ({ jacket: "#2a2e38", lapels: true, shirt: "#f4f4f0", tie: ["#1a1a2a", "#5a1a1a"][i % 2], pants: "#2a2e38", boots: "#141014", hat: "hair", hair: ["#3a2a1a", "#8a6a3a"][i % 2], glasses: i % 2 ? "square" : undefined, skin: ["#f0c8a0", "#e0b48a"][i % 2], build: i % 2 ? "adult" : "tall" });
-const BARTENDER: Outfit = { jacket: "#f4f4ec", vest: "#2a2a2a", bowtie: "#8a1a2a", pants: "#1a1a1a", boots: "#141014", hat: "hair", hair: "#3a2a1a", hairStyle: "bald", moustache: "#3a2a1a", stache: "handlebar", skin: "#f0c8a0", build: "round" };
+const BARTENDER: Outfit = { jacket: "#f4f4ec", vest: "#2a2a2a", bowtie: "#8a1a2a",  pants: "#1a1a1a", boots: "#141014", hat: "hair", hair: "#3a2a1a", hairStyle: "bald", moustache: "#3a2a1a", stache: "handlebar", skin: "#f0c8a0", build: "round" };
 const COP = (i: number): Outfit => ({ jacket: "#1e2a4a", pants: "#1e2a4a", boots: "#0e0e10", hat: "cap", cap: "#1e2a4a", medal: "#d8c060", buttons: "#d8c060", belt: "#141014", moustache: i % 2 ? "#3a2414" : undefined, skin: ["#f0c8a0", "#e0b48a"][i % 2], build: i % 2 ? "big" : "adult" });
 const PASSER = (i: number): Outfit => i % 3 === 1 ? { jacket: ["#c8603a", "#3a6a8a", "#8a3a6a"][i % 3], dress: ["#c8603a", "#3a6a8a", "#8a3a6a"][i % 3], pants: "#2a2a2a", boots: "#2a1a10", hat: "hair", hair: ["#8a4a22", "#1c1410", "#c8862a"][i % 3], hairStyle: "afro", skin: ["#f0c8a0", "#8a5a3a", "#e0b48a"][i % 3], build: "thin" }
   : { jacket: ["#6a5a3a", "#3a3a4a", "#7a3a2a"][i % 3], lapels: true, shirt: "#e8dcc4", pants: ["#5a4a3a", "#2a2a30"][i % 2], boots: "#1a1410", hat: "hair", hair: ["#3a2414", "#1a1410", "#8a6a3a"][i % 3], hairStyle: (["afro", "curls", "pompadour"] as const)[i % 3], moustache: i % 2 ? "#3a2414" : undefined, skin: ["#e0b48a", "#8a5a3a", "#f0c8a0"][i % 3], build: (["adult", "lanky", "stout"] as const)[i % 3] };
@@ -98,7 +105,7 @@ export class BWorld {
     this.sky = skyDome(); this.sky.layers.set(NOINK); R.add(this.sky);
     const set = (name: string, o: V3) => { const g = new THREE.Group(); g.position.set(...o); R.add(g); this.sets[name] = g; return g; };
     const add = (g: THREE.Group, ob: THREE.Object3D, x: number, y: number, z: number, ry = 0, s = 1) => { ob.position.set(x, y, z); ob.rotation.y = ry; ob.scale.setScalar(s); g.add(ob); return ob; };
-    const glowList: V3[] = [], lampGlow: V3[] = [], neonGlow: [V3, string][] = [];
+    const glowList: V3[] = [], lampGlow: V3[] = [], neonGlow: [V3, string][] = [], bulbList: V3[] = [];
     const collect = (ob: THREE.Object3D, into = glowList) => { ob.updateMatrixWorld(true); for (const l of (ob.userData.lights as V3[] | undefined) ?? []) { const v = new THREE.Vector3(...l).applyMatrix4(ob.matrixWorld); into.push([v.x, v.y, v.z]); }
       const n = ob.userData.neon as [number[], string] | undefined; if (n) { const v = new THREE.Vector3(...(n[0] as [number, number, number])).applyMatrix4(ob.matrixWorld); neonGlow.push([[v.x, v.y, v.z + 0.4], n[1]]); } };
 
@@ -107,19 +114,26 @@ export class BWorld {
       g.add(street(-70, 80));
       const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: "#26242c" })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; g.add(ground);
       // north side (fronts face +z at z = -7.2)
-      const north: [number, number, boolean, Store | null, any?][] = [[8, 5, false, null], [6, 4, true, null], [8, 5, false, { sign: "PIZZA", col: "#ff5a3a" }], [6, 4, true, null], [10, 3, false, { sign: "LOUNGE", col: "#ff4ab0" }, { bar: true, d: 12.4 }],
-        [7, 5, false, { sign: "LIQUORS", col: "#4ab8ff" }], [6, 4, true, null], [7, 3, false, { sign: "SOCIAL CLUB", col: "#5aff8a", dark: true }], [8, 6, false, { sign: "HOTEL", col: "#ff3a3a", vertical: true }], [6, 4, true, null], [8, 5, false, null], [6, 4, true, null]];
+      const north: [number, number, boolean, Store | null, any?][] = [[8, 5, false, null], [6, 4, true, null], [8, 5, false, { sign: "PIZZERIA", col: "#ff5a3a", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [10, 3, false, { sign: "LOUNGE", col: "#ff4ab0" }, { bar: true, d: 12.4 }],
+        [7, 5, false, { sign: "SALUMERIA", col: "#ffd04a", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [7, 3, false, { sign: "SOCIAL CLUB", col: "#5aff8a", dark: true }], [8, 6, false, { sign: "HOTEL", col: "#ff3a3a", vertical: true }], [6, 4, true, null], [8, 5, false, null], [6, 4, true, null]];
       let x = -33; north.forEach(([w, fl, br, st, op], k) => { const b = nycBuilding(10 + k, w, fl, br, st, op ?? {}); add(g, b, x + w / 2, 0, -7.2); collect(b); if (st?.sign === "LOUNGE") { this.loungeNeon = b.children.find((c) => (c as THREE.Mesh).isMesh && ((c as THREE.Mesh).material as THREE.MeshBasicMaterial).map && (c as THREE.Mesh).geometry.type === "PlaneGeometry") as THREE.Mesh;
           const room = barRoom(); b.add(room); collect(room); } x += w; });
       // south side (fronts face -z at z = 7.2)
-      const south: [number, number, boolean, Store | null][] = [[8, 5, false, { sign: "DINER", col: "#ffd04a" }], [6, 4, true, null], [7, 5, false, null], [6, 4, true, null], [8, 6, false, { sign: "BAR & GRILL", col: "#ff7a3a" }], [6, 4, true, null], [8, 5, false, null], [6, 4, true, null], [8, 5, false, { sign: "CLEANERS", col: "#4ad8ff" }], [6, 4, true, null], [8, 5, false, null], [6, 4, true, null]];
+      const south: [number, number, boolean, Store | null][] = [[8, 5, false, { sign: "CAFFÈ", col: "#ffd04a", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [7, 5, false, null], [6, 4, true, null], [8, 6, false, { sign: "TRATTORIA", col: "#ff7a3a", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [8, 5, false, null], [6, 4, true, null], [8, 5, false, { sign: "PASTICCERIA", col: "#ff8ad0", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [8, 5, false, null], [6, 4, true, null]];
       x = -33; south.forEach(([w, fl, br, st], k) => { const b = nycBuilding(40 + k, w, fl, br, st); add(g, b, x + w / 2, 0, 7.2, Math.PI); collect(b); x += w; });
       // the far ends of the street: more blocks
       for (let k = 0; k < 10; k++) { const b = nycBuilding(70 + k, 8, 5 + (k % 3), k % 2 === 0, null, { litK: 0.4 }); add(g, b, k < 5 ? -48 - (k % 5) * 0.1 : 62, 0, -26 + (k % 5) * 13, k < 5 ? Math.PI / 2 : -Math.PI / 2); collect(b); }
-      g.add(skyline());
+      g.add(manhattan());
+      // Little Italy: string lights over the street, the arch, the awnings, café tables, a subway entrance, the street sign, cabs
+      { const sl = stringLights(-30, 30, 5); g.add(sl); bulbList.push(...(sl.userData.bulbs as V3[])); }
+      for (const ax of [-14, 27]) { const ar = italyArch(); add(g, ar, ax, 0, 0); (ar.userData.bulbs as V3[]).forEach((b) => bulbList.push([b[0] + ax, b[1], b[2]])); }
+      for (const [sx, sz, w, ry] of [[-15, -7.2, 7.2, 0], [8.5, -7.2, 6.2, 0], [-29, 7.2, 7.2, Math.PI], [-2, 7.2, 7.2, Math.PI], [26, 7.2, 7.2, Math.PI]] as [number, number, number, number][]) add(g, tricolorAwning(w), sx - 0.6 * (ry ? -1 : 1), 0, sz, ry);
+      for (const [tx, tz] of [[-3.6, 5.6], [-1.2, 5.7], [1.2, 5.6]] as [number, number][]) { const ct = cafeTable(); add(g, ct, tx, 0.16, tz); collect(ct); }
+      { const sw = subway(); add(g, sw, 31.5, 0.16, 5.5, Math.PI / 2); collect(sw); } add(g, streetSign("MULBERRY ST"), 23.6, 0.16, -4.6);
+      for (const [cx, cz] of [[-20, -3.0], [17.5, 3.0], [-16, 3.0]] as [number, number][]) add(g, car("#f2c23a", true), cx, 0, cz, cz > 0 ? Math.PI : 0);
       for (const [lx, lz, ry] of [[-24, -4.5, 0], [-8, -4.5, 0], [8, -4.5, 0], [24, -4.5, 0], [-16, 4.5, Math.PI], [0, 4.5, Math.PI], [16, 4.5, Math.PI]] as [number, number, number][]) { const lp = cobraLamp(); add(g, lp, lx, 0, lz, ry); collect(lp, lampGlow); const v = new THREE.Vector3(0, 7.4, 2.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry); this.lampsW.push([[lx + v.x, 7.2, lz + v.z], "#ffb466"]); }
       // parked cars
-      for (const [cx, cz, col] of [[-14, -3.0, "#6a2a1a"], [9.5, -3.0, "#2a4a3a"], [-24, 3.0, "#c8b89a"], [4, 3.0, "#3a3a5a"], [18, 3.0, "#8a6a2a"], [30, -3.0, "#5a1a2a"]] as [number, number, string][]) add(g, car(col), cx, 0, cz, cz > 0 ? Math.PI : 0);
+      for (const [cx, cz, col] of [[-14, -3.0, "#6a2a1a"], [9.5, -3.0, "#2a4a3a"], [-24, 3.0, "#c8b89a"], [11, 3.0, "#3a3a5a"], [26, 3.0, "#8a6a2a"], [30, -3.0, "#5a1a2a"]] as [number, number, string][]) add(g, car(col), cx, 0, cz, cz > 0 ? Math.PI : 0);
       this.cab = add(g, car("#f2c23a", true), 30, 0, 1.6, Math.PI); this.fbiCar = add(g, car("#55607a"), 40, 0, -1.6, Math.PI);
       for (let k = 0; k < 2; k++) { const pc = car("#e8e8e0"); const b = new THREE.Group(); const r = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.5), new THREE.MeshBasicMaterial({ color: "#ff2030" })), bl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.5), new THREE.MeshBasicMaterial({ color: "#2a5aff" }));
         r.position.set(0, 1.64, -0.3); bl.position.set(0, 1.64, 0.3); pc.add(r, bl); b.add(pc); this.police.push(add(g, b, -6 + k * 7.5, 0, 1.8, k ? Math.PI : 0)); }
@@ -139,7 +153,7 @@ export class BWorld {
     const glowTex = ctex("b_glow", 128, 128, (c) => GLOWT({ g: c } as unknown as Pen));
     const mkPts = (list: V3[], size: number, col: string, op = 1) => { if (!list.length) return; const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(list.flat(), 3));
       const pp = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowTex, size, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: col, opacity: op })); pp.layers.set(NOINK); pp.frustumCulled = false; R.add(pp); };
-    mkPts(glowList, 1.4, "#ffb050", 0.5); mkPts(lampGlow, 4.0, "#ffc070", 0.85);
+    mkPts(glowList, 1.4, "#ffb050", 0.5); mkPts(lampGlow, 4.0, "#ffc070", 0.85); mkPts(bulbList, 0.7, "#ffd890", 0.8);
     const byNeon: Record<string, V3[]> = {}; neonGlow.forEach(([p, c]) => (byNeon[c] ??= []).push(p)); for (const [c, l] of Object.entries(byNeon)) mkPts(l, 4.2, c, 0.7);
     { const st: V3[] = []; for (let k = 0; k < 400; k++) { const a = hh(k, 1) * Math.PI * 2, e = 0.15 + hh(k, 2) * 1.2; st.push([Math.cos(a) * Math.cos(e) * 600, Math.sin(e) * 600, Math.sin(a) * Math.cos(e) * 600]); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(st.flat(), 3)); this.stars = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowTex, size: 4, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: "#e8eeff", fog: false })); this.stars.layers.set(NOINK); this.stars.frustumCulled = false; R.add(this.stars); }
