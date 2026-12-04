@@ -1,0 +1,6 @@
+build 5.0s engine=eevee
+frame 109: 66.4s
+frame 1258: 32.8s
+frame 2066: 31.5s
+frame 2171: 42.2s
+total 177.8s
