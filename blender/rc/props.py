@@ -34,7 +34,7 @@ def sun(direction, col="#ffd9b0", energy=4.0, angle=2.0, name="Sun"):
     ld = bpy.data.lights.new(name, "SUN"); ld.energy = energy; ld.color = M.srgb(col)[:3]; ld.angle = math.radians(angle)
     ob = bpy.data.objects.new(name, ld); M.link(ob)
     d = Vector(direction).normalized()
-    ob.rotation_mode = "QUATERNION"; ob.rotation_quaternion = (-d).to_track_quat("-Z", "Y")
+    ob.rotation_mode = "QUATERNION"; ob.rotation_quaternion = d.to_track_quat("-Z", "Y")
     return ob
 
 

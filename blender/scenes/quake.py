@@ -214,7 +214,7 @@ def build(extra):
         for k, c in colls.items(): c.hide_render = k != setn
         # ---- mood ----
         d, sc_, se, top, hor, ss, ex = MOODS[MOOD[sid]]
-        dv = Vector(d).normalized(); sun.rotation_mode = "QUATERNION"; sun.rotation_quaternion = (-dv).to_track_quat("-Z", "Y")
+        dv = Vector(d).normalized(); sun.rotation_mode = "QUATERNION"; sun.rotation_quaternion = dv.to_track_quat("-Z", "Y")
         sun.data.color = M.srgb(sc_)[:3]; sun.data.energy = se
         ramp.color_ramp.elements[0].color = M.srgb(hor); ramp.color_ramp.elements[1].color = M.srgb(top); bg.inputs["Strength"].default_value = ss
         # fade to black when the walls fall, back up the next day
