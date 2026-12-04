@@ -108,7 +108,7 @@ export class TWorld {
   private lampsW: V3[] = []; private glows!: THREE.Points; private stars!: THREE.Points; private snow!: THREE.Points; private snowPos!: Float32Array;
   private sc!: { g: THREE.Group; beam: THREE.Group; pans: THREE.Group[] }; private hero!: ReturnType<typeof heroTulip>; private heroMats: THREE.MeshLambertMaterial[] = []; private heroBase: THREE.Color[] = [];
   private chalk!: THREE.Mesh; private hub!: THREE.Group; private prevCam: { pos: THREE.Vector3; q: THREE.Quaternion } | null = null; private podium!: THREE.Object3D;
-  private barter: Record<string, THREE.Object3D> = {}; private caseG!: THREE.Group; private ladder!: THREE.Object3D; private studyDesk!: THREE.Object3D;
+  private barter: Record<string, THREE.Object3D> = {}; private stall2!: THREE.Object3D; private caseG!: THREE.Group; private ladder!: THREE.Object3D; private studyDesk!: THREE.Object3D;
 
   constructor() {
     setStyle({ outline: 1.55, limbs: 1.15, head: 1.03 });
@@ -155,7 +155,7 @@ export class TWorld {
       for (const [bx, bz] of [[-12.6, 8.2], [12.3, -3.2], [-12.4, -10.4], [12.4, 12.6], [-12.6, 16.6]] as [number, number][]) add(g, barrel(), bx, 0, bz);
       for (const [cx, cz] of [[-12.5, -12.6], [12.4, -8.6], [-12.6, 2.4]] as [number, number][]) add(g, crate(), cx, 0, cz);
       { const st = stall("#c8304a", "#f4ece0"); add(g, st, 6.5, 0, -6, 0); const tf = tulipField(-1.45, 1.45, -0.42, 0.42, 4, 14, ["#e8203a", "#f2c23a", "#f070a0", "#f4f1ea", "#a83ad8"]); tf.position.set(6.5, 0.96, -6); tf.scale.setScalar(1.15); g.add(tf); }
-      { const st = stall("#2a6ad0", "#f2c23a"); add(g, st, -8.4, 0, 6.4, 0.5); }
+      { const st = stall("#2a6ad0", "#f2c23a"); this.stall2 = add(g, st, -8.4, 0, 6.4, 0.5); }
       for (const [bx, bz] of [[9.6, -7.6]] as [number, number][]) { const bk = new Build(); bk.mat("t", lam("#7a6a5a")); bk.geo("t", new THREE.CylinderGeometry(0.28, 0.22, 0.5, 10), [0, 0.25, 0]); const bg = bk.done(true); add(g, bg, bx, 0, bz);
         const tf = tulipField(-0.18, 0.18, -0.18, 0.18, 3, 4, [["#e8203a", "#f2c23a", "#f070a0"][Math.round(bx) % 3]]); tf.position.set(bx, 0.32, bz); g.add(tf); }
       this.sc = scale(); add(g, this.sc.g, 0, 0, 4);
@@ -266,7 +266,7 @@ export class TWorld {
       const m = this.chalk.material as THREE.MeshBasicMaterial; const tx = crash ? chalkTex(["100", "200", "400", "0"], 3) : chalkTex(["100", "200", "400", "800"], id === 15 ? hi : 0); if (m.map !== tx) { m.map = tx; m.needsUpdate = true; } }
     { const pop = (k: string, t0: number) => { const o = this.barter[k]; const u = id === 13 || id === 14 ? smooth(clamp01((t - t0 + 0.12) / 0.3)) : id >= 15 ? 1 : 0; o.visible = u > 0.01; o.scale.setScalar(Math.max(0.01, u * (1 + Math.sin(clamp01((t - t0) / 0.4) * Math.PI) * 0.12))); };
       pop("crate", SCENES[12] - 1); pop("wine", KW.wine); pop("cheese", KW.cheese); pop("bed", KW.bed); pop("cup", KW.silver); }
-    this.podium.visible = id >= 17 && id <= 20; this.caseG.visible = id === 5 || id === 6;
+    this.podium.visible = id >= 17 && id <= 20; this.stall2.visible = id !== 8; this.caseG.visible = id === 5 || id === 6;
 
     const cards: Card[] = [], fxc: FxCard[] = [];
     const person = (name: string, o: Outfit, x: number, z: number, expr: Expr, opt: PO) => {
@@ -302,7 +302,7 @@ export class TWorld {
       text("HOLLAND", [X + 7, 7.2, -20.8], KW.holland - 0.05, 5.6, "#ffd860", 2.2); text("1636", [X + 7, 5.0, -20.8], KW.y1636 - 0.05, 3.8, "#ffffff", 1.8);
     } else if (id === 3 || id === 7) { // the tulip stall; everyone rushes in
       person("vendor", TOWNIE(4), X + 6.5, -7.1, "grin", { seed: 20, pose: { r: [0.6, -0.1, true] } });
-      if (id === 3) { for (let k = 0; k < 4; k++) { const [bx, bz] = [[X + 5.0, -4.7], [X + 7.9, -4.9], [X + 4.2, -5.6], [X + 8.8, -5.9]][k]; person("buy" + k, TOWNIE(k * 3 + 2), bx, bz, (["laugh", "grin", "smile", "laugh"] as Expr[])[k], { seed: 21 + k, pose: { r: [0.4, -0.35, true] }, mirror: k % 2 === 1 }); }
+      if (id === 3) { for (let k = 0; k < 3; k++) { const [bx, bz] = [[X + 5.5, -4.8], [X + 7.6, -4.9], [X + 8.5, -5.6]][k]; person("buy" + k, TOWNIE(k * 3 + 2), bx, bz, (["laugh", "grin", "smile", "laugh"] as Expr[])[k], { seed: 21 + k, pose: { r: [0.4, -0.35, true] }, mirror: k % 2 === 1 }); }
         strollers(6, -12, -9, 0.8, 7); sparkle([X + 6.5, 1.5, -5.6], 0.4, KW.hottest); }
       else { for (let k = 0; k < 16; k++) { const sx = X - 4 + hh(k, 81) * 9, sz = 8 + hh(k, 82) * 7, tx = X + 6 + (hh(k, 83) - 0.5) * 4, tz = -4.6 + (hh(k, 84) - 0.5) * 2; const d = Math.hypot(tx - sx, tz - sz), go = Math.min(d - 2.2, (t - T0 + 0.6) * 3.4);
           const x = sx + ((tx - sx) / d) * go, z = sz + ((tz - sz) / d) * go; person("run" + (k % 12), TOWNIE(k + 3), x, z, k % 3 ? "grin" : "laugh", { seed: 30 + k, mode: "march", phase: t * 2.6 + k * 0.4, pose: { l: [0.9, -0.4], r: [0.4, 0.3] }, mirror: tx < sx, roll: -0.08 }); } }
@@ -315,16 +315,16 @@ export class TWorld {
       if (id === 23) text("THE TWIST?", [Fx0, 0.83, 0.15], KW.twist - 0.05, 0.36, "#ffd860", 0.9);
       if (id === 25 && t > KW.sick - 0.1) text("SICK", [Fx0 + 0.05, 0.75, 0.2], KW.sick - 0.08, 0.32, "#b8d070", 1.2);
     } else if (id === 5 || id === 6) { // the Semper Augustus in its glass case; whip to the mansion
-      person("rich", RICH, X + 12.4, 8.7, id === 5 ? "smile_closed" : "grin", { seed: 40, pose: { r: [0.7, -0.15, true] } });
+      person("rich", RICH, id === 5 ? X + 13.15 : X + 12.4, id === 5 ? 9.95 : 8.7, id === 5 ? "smile_closed" : "grin", { seed: 40, pose: { r: [0.7, -0.15, true] } });
       if (id === 5) { text("SEMPER AUGUSTUS", [X + 12.0, 2.15, 9.75], KW.semper - 0.08, 0.95, "#ffd860", 2.0); sparkle([X + 12.5, 1.75, 9.7], 0.25, KW.augustus); motes([X + 12.5, 1.6, 9.6], 1.2, 8, 0.7, 0.012); }
       else { if (t > KW.priced) text("A MANSION", [X + 2.4, 5.4, -21.5], KW.mansion - 0.05, 3.4, "#ffd860", 2.0); strollers(4, -16.8, -15.5, 0.6, 9); }
     } else if (id === 8) { // bakers, weavers, chimney sweeps
       person("baker", BAKER, X - 12.7, 10.6, t < KW.weavers ? "laugh" : "smile", { seed: 50, pose: { r: [0.5, -0.1, true] }, mirror: true });
       card("bread", 256, 256, BREAD, [X - 12.45, 1.35, 10.1], 0.42, 0.42);
-      person("weaver", WEAVER, X - 12.7, 5.6, "smile_closed", { seed: 51, pose: { l: [0.5, 0.0, true] }, mirror: true }); card("yarn", 256, 256, YARN, [X - 12.5, 1.2, 5.2], 0.3, 0.3);
+      person("weaver", WEAVER, X - 12.2, 5.6, "smile_closed", { seed: 51, pose: { l: [0.5, 0.0, true] }, mirror: true }); card("yarn", 256, 256, YARN, [X - 12.0, 1.15, 5.25], 0.28, 0.28);
       person("sweep", SWEEP, X - 12.6, 13.3, "grin", { seed: 52, pose: { r: [0.6, -0.5, true] }, mirror: true }); card("brush", 256, 256, BRUSH, [X - 12.35, 2.2, 13.05], 0.5, 0.5, { rot: -0.3 });
       for (let k = 0; k < 6; k++) { const u = ((t * 0.15 + hh(k, 61)) % 1); card("mote", 64, 64, MOTE, [X - 13.2 + Math.sin(t + k) * 0.2, 1 + u * 4, 13.8 + (hh(k, 62) - 0.5)], 0.05, 0.05, { soft: true, op: 0.5 * Math.sin(u * Math.PI) }); }
-      text("BAKERS", [X - 12.6, 2.45, 10.0], KW.bakers - 0.05, 1.4, "#ffd860", KW.weavers - KW.bakers - 0.15); text("WEAVERS", [X - 12.6, 2.45, 5.1], KW.weavers - 0.05, 1.4, "#ffd860", KW.chimney - KW.weavers - 0.15); text("CHIMNEY SWEEPS", [X - 12.4, 3.4, 13.2], KW.chimney - 0.05, 1.8, "#ffd860", 1.2);
+      text("BAKERS", [X - 12.4, 2.4, 10.1], KW.bakers - 0.05, 1.05, "#ffd860", KW.weavers - KW.bakers - 0.15); text("WEAVERS", [X - 12.2, 2.35, 5.4], KW.weavers - 0.05, 1.1, "#ffd860", KW.chimney - KW.weavers - 0.15); text("CHIMNEY SWEEPS", [X - 12.4, 3.4, 13.2], KW.chimney - 0.05, 1.8, "#ffd860", 1.2);
     } else if (id === 9 || id === 11 || id === 15 || (id >= 17 && id <= 20)) { // inside the tavern
       person("keeper", KEEPER, X - 19.4, -4.0, "smile", { seed: 60 });
       const seat = (n: string, o: Outfit, x: number, z: number, e: Expr, seed: number, extra: Partial<PO> = {}) => person(n, o, x, z, e, { seed, mode: "sit", y: 0.2, noShadow: true, ...extra });

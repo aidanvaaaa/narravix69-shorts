@@ -73,11 +73,11 @@ const CAMS: Key[][] = [
   glide(6, cam(T, [5.8, 0.5, -4.0], [-0.5, 1.3, 7], 50, 0.08), cam(T, [5.3, 0.6, -3.1], [-0.5, 1.3, 7], 48, 0.06)),
   // 8 Bakers. Weavers. Chimney sweeps. (whip-pans along the left row)
   [K(S[7], cam(T, [-9.2, 1.45, 11.9], [-12.7, 1.5, 10.3], 40, 0.03)), K(S[7] + 0.02, cam(T, [-9.6, 1.45, 11.5], [-12.7, 1.5, 10.3], 38, 0.03), KW.weavers - S[7] - 0.2),
-    W(KW.weavers - 0.16, cam(T, [-9.4, 1.5, 6.9], [-12.7, 1.5, 5.4], 40, -0.03)), W(KW.chimney - 0.16, cam(T, [-9.7, 1.0, 11.0], [-12.5, 2.4, 13.4], 46, 0.07)),
+    W(KW.weavers - 0.16, cam(T, [-9.1, 1.45, 6.8], [-12.2, 1.45, 5.5], 40, -0.03)), W(KW.chimney - 0.16, cam(T, [-9.7, 1.0, 11.0], [-12.5, 2.4, 13.4], 46, 0.07)),
     K(KW.chimney + 0.1, cam(T, [-9.9, 0.95, 10.8], [-12.5, 2.5, 13.4], 46, 0.07), end(7) - KW.chimney)],
   // 9 They meet in taverns at night and trade bulbs (fly across the square and in through the tavern window)
   FLY([[S[8], cam(T, [-5.5, 2.7, -3.2], [-14, 2.3, 0.1], 50, -0.04)], [KW.night, cam(T, [-12.4, 1.8, 0.15], [-16, 1.75, 0.1], 48, 0)],
-    [KW.trade + 0.1, cam(T, [-15.4, 1.72, 0.0], [-18.4, 1.3, -1.6], 46, 0.02)], [end(8), cam(T, [-15.9, 1.62, -0.5], [-18.4, 1.3, -1.8], 44, 0.02)]]),
+    [KW.trade + 0.1, cam(T, [-15.2, 1.72, 0.3], [-18.45, 1.3, -1.7], 48, 0.02)], [end(8), cam(T, [-15.5, 1.66, 0.15], [-18.45, 1.3, -1.7], 47, 0.02)]]),
   // 10 that are still buried in the ground. (down into the cutaway ditch)
   FLY([[S[9], cam(F, [3, 2.6, 11.5], [3, 0, 6], 48, 0)], [KW.buried + 0.05, cam(F, [3.1, 0.25, 9.3], [3, -0.4, 6], 46, 0.02)], [end(9), cam(F, [3.05, -0.32, 8.3], [3, -0.45, 6], 44, 0.02)]]),
   // 11 They never even see the flower. (a trader frowns at his paper contract)
@@ -111,7 +111,7 @@ const CAMS: Key[][] = [
   // 25 The flowers everyone fought over... were sick. (the tulip wilts)
   glide(24, cam(F, [0.85, 0.55, 1.35], [0, 0.45, 0], 36, 0), cam(F, [0.65, 0.5, 1.05], [0, 0.42, 0], 34, -0.02)),
   // 26 Historians still argue about how many people were really ruined. (two scholars under a lamp by the canal)
-  glide(25, cam(T, [-8.2, 1.6, -11.4], [-10.9, 1.5, -14.8], 42, 0), cam(T, [-8.8, 1.58, -12.2], [-10.9, 1.5, -14.8], 40, 0.02)),
+  glide(25, cam(T, [-7.4, 1.62, -10.6], [-10.7, 1.5, -14.8], 44, 0), cam(T, [-7.9, 1.6, -11.2], [-10.7, 1.5, -14.8], 42, 0.02)),
   // 27 But the lesson stuck. (the scale again, low angle)
   glide(26, cam(T, [3.2, 1.9, 11.8], [0, 1.85, 4], 46, 0.05), cam(T, [2.9, 1.88, 11.2], [0, 1.85, 4], 44, 0.06)),
   // 28 Because back in 1637... (rise from the scale back to the sky of the first frame)
