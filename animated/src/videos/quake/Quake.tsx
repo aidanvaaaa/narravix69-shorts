@@ -16,7 +16,7 @@ import { TOTAL, FPS, SCENES, KW, shotAt } from "./qstory";
 
 export const QUAKE_FRAMES = TOTAL;
 type Toggles = { composer: boolean; ink: boolean; lens: boolean; bloom: boolean };
-const toggles = (): Toggles => ({ composer: true, ink: true, lens: true, bloom: true, ...((getInputProps() as { post?: Partial<Toggles> }).post ?? {}) });
+const toggles = (): Toggles => ({ composer: false, ink: true, lens: true, bloom: true, ...((getInputProps() as { post?: Partial<Toggles> }).post ?? {}) });
 // background blur per shot (px at 1080x1920 for things at infinity): close-ups soft, wides sharp
 const CINF: Record<number, number> = { 1: 12, 2: 0, 3: 10, 4: 12, 5: 10, 6: 10, 7: 0, 8: 3, 9: 9, 10: 10, 11: 6, 12: 4, 13: 10, 14: 14, 15: 11, 16: 12, 17: 8, 18: 8, 19: 7, 20: 9 };
 const fwd = new THREE.Vector3();

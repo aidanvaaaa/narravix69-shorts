@@ -140,7 +140,7 @@ export class QWorld {
       const key = `${name}|${expr}|${opt.mode ?? "stand"}|${opt.side ? 1 : 0}|${ph}|${q(ht, 1)}|${bl ? 1 : 0}|${light.toFixed(2)}|${opt.look ?? 0}|${opt.overKey ?? ""}|${pose ? JSON.stringify(pose) : ""}|${opt.baby ? (opt.baby.awake ? "B" : "b") + q(opt.baby.down ?? 0, 10) : ""}`;
       const draw = (p: Pen) => { if (opt.side) bodySide(p, o, { phase: ph, expr, mode: opt.mode === "march" ? "march" : "stand", blink: bl, light, seed: opt.seed, stride: 1.0 });
         else bodyFront(p, o, { phase: ph, expr, mode: opt.mode ?? "stand", blink: bl, light, seed: opt.seed, headTilt: q(ht, 1), look: opt.look, facing: 0, pose });
-        if (!opt.side && opt.baby) { const g = p.g, Wd = 100 * HEADC.u, sc = (0.86 * Wd) / 192; g.save(); g.translate(HEADC.x - 128 * sc, HEADC.y + 0.56 * Wd - 62 * sc + (opt.baby.down ?? 0) * Wd); g.scale(sc, sc); drawBaby(!!opt.baby.awake)(p); g.restore(); }
+        if (!opt.side && opt.baby) { const g = p.g, Wd = 100 * HEADC.u, sc = (0.74 * Wd) / 192; g.save(); g.translate(HEADC.x - 128 * sc, HEADC.y + 0.56 * Wd - 62 * sc + (opt.baby.down ?? 0) * Wd); g.scale(sc, sc); drawBaby(!!opt.baby.awake)(p); g.restore(); }
         if (!opt.side) opt.over?.(p); };
       cards.push({ key, draw, at: [x, (opt.y ?? 0) + (opt.hop ?? 0), z], mirror, roll: opt.roll ?? (Math.sin(t * 1.0 + opt.seed * 2.1) * 0.01 + (opt.lean ?? 0)), scale: opt.scale });
       fxc.push({ key: "shadow", cw: 128, ch: 128, draw: SHADOW, at: [x, (opt.y ?? 0) + 0.01, z + 0.02], w: 0.75 * (opt.scale ?? 1), h: 0.3 * (opt.scale ?? 1), rot: 0, soft: true, yaw: true });
@@ -231,11 +231,11 @@ export class QWorld {
       const base = id === 2 || id === 7 || id === 8 ? [TOWN[0], 1.5, -6] : id >= 3 && id <= 10 ? [A0, 1.3, -1.0] : [R0, 1.2, -0.2];
       const spread = id === 2 || id === 7 || id === 8 ? 8 : 3.2, n = id >= 8 && id <= 10 ? 22 : 14;
       for (let k = 0; k < n; k++) { const u = (t * 0.05 + hh(k, 21)) % 1, x = base[0] + (hh(k, 22) - 0.5) * spread + Math.sin(t * 0.4 + k) * 0.15, y = base[1] + (u - 0.5) * 2.2, z = base[2] + (hh(k, 23) - 0.5) * spread * 0.6;
-        const sz = 0.025 + hh(k, 24) * 0.035; fxc.push({ key: "mote", cw: 64, ch: 64, draw: MOTE, at: [x, y, z], w: sz, h: sz, soft: true, op: 0.55 * Math.sin(u * Math.PI) }); }
+        const sz = 0.035 + hh(k, 24) * 0.045; fxc.push({ key: "mote", cw: 64, ch: 64, draw: MOTE, at: [x, y, z], w: sz, h: sz, soft: true, op: 0.8 * Math.sin(u * Math.PI) }); }
     }
     const beams = (pts: V3[], len: number, wd: number, rot: number, op: number) => pts.forEach((pp, k) => fxc.push({ key: "beam", cw: 128, ch: 512, draw: BEAM, at: pp, w: wd, h: len, rot: rot + k * 0.05, soft: true, op: op * (0.85 + 0.15 * Math.sin(t * 0.7 + k)) }));
-    if (id >= 3 && id <= 6) beams([[A0 + 0.3, 1.5, -1.9], [A0 + 0.9, 1.4, -1.7]], 3.0, 0.55, -0.35, 0.35);
-    if (id === 1 || id === 12 || id === 15 || id === 16 || id === 20) beams([[R0 - 1.4, 2.2, -1.8], [R0 - 0.2, 2.4, -2.4], [R0 + 1.2, 2.2, -2.0]], 5.0, 0.9, 0.4, id === 20 ? 0.45 : 0.28);
+    if (id >= 3 && id <= 6) beams([[A0 + 0.3, 1.5, -1.9], [A0 + 0.9, 1.4, -1.7]], 3.0, 0.6, -0.35, 0.6);
+    if (id === 1 || id === 12 || id === 15 || id === 16 || id === 20) beams([[R0 - 1.4, 2.2, -1.8], [R0 - 0.2, 2.4, -2.4], [R0 + 1.2, 2.2, -2.0]], 5.0, 1.0, 0.4, id === 20 ? 0.7 : 0.5);
 
     // ---- cards -> meshes ----
     let ai = 0;
