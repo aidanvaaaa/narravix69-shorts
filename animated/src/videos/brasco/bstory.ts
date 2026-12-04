@@ -56,7 +56,7 @@ const CAMS: Key[][] = [
   // 3 Agent Joe Pistone gets a new name. (the FBI office)
   glide(2, cam(OF, [0.7, 1.62, 0.8], [0.4, 1.5, -3.0], 44, 0), cam(OF, [0.55, 1.6, 0.1], [0.4, 1.5, -3.0], 42, 0.02)),
   // 4 Donnie Brasco. Jewel thief. (down on the desk: the new ID, then the jewels)
-  glide(3, cam(OF, [-0.75, 1.34, -1.35], [-0.75, 0.8, -2.25], 42, 0.03), cam(OF, [-0.78, 1.26, -1.55], [-0.75, 0.8, -2.25], 38, 0.04)),
+  glide(3, cam(OF, [-0.05, 1.3, -1.2], [-0.05, 0.82, -2.02], 42, 0.03), cam(OF, [-0.06, 1.24, -1.36], [-0.05, 0.82, -2.02], 38, 0.04)),
   // 5 No badge. No backup. (the badge goes in the drawer; empty desks)
   [K(S[4], cam(OF, [-0.5, 1.4, -1.0], [0.1, 0.95, -2.4], 40, 0.02)), K(S[4] + 0.02, cam(OF, [-0.4, 1.38, -1.25], [0.1, 0.92, -2.4], 38, 0.02), KW.backup - S[4] - 0.2),
     W(KW.backup - 0.15, cam(OF, [1.2, 1.7, -0.6], [-3.0, 1.1, 0.8], 46, -0.03), 0.28), K(KW.backup + 0.2, cam(OF, [1.0, 1.7, -0.4], [-3.0, 1.1, 0.8], 46, -0.03), end(4) - KW.backup)],
@@ -86,7 +86,7 @@ const CAMS: Key[][] = [
   // 17 Kill a rival. (extreme close on Donnie)
   glide(16, cam(T, [0.2, 1.62, -15.95], [-0.95, 1.5, -16.9], 38, -0.04), cam(T, [0.1, 1.61, -16.05], [-0.95, 1.5, -16.9], 36, -0.06)),
   // 18 The FBI pulls him out. (low on the street: the black sedan)
-  glide(17, cam(T, [4.0, 1.45, -5.5], [0.4, 1.1, -2.4], 50, 0.04), cam(T, [3.6, 1.45, -5.3], [0.4, 1.1, -2.4], 48, 0.04)),
+  glide(17, cam(T, [4.3, 1.5, -6.0], [0.7, 1.2, -3.4], 50, 0.04), cam(T, [3.9, 1.5, -5.8], [0.7, 1.2, -3.4], 48, 0.04)),
   // 19 And then they tell the Mafia who Donnie really was. (agents at the lounge door)
   glide(18, cam(T, [3.8, 1.6, -2.6], [1.4, 1.55, -6.0], 46, 0), cam(T, [3.4, 1.6, -3.0], [1.4, 1.55, -6.0], 44, 0.02)),
   // 20 Sonny Black couldn't believe it. (close on Sonny under the neon)
