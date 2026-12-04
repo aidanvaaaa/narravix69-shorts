@@ -74,7 +74,7 @@ const CAMS: Key[][] = [
   // 11 He had come to pray, and nothing else (by the window, a beam of light)
   glide(10, cam(PAL, [0.5, 1.6, -0.6], [-2.8, 1.5, -3.6], 44, 0), cam(PAL, [0.2, 1.58, -1.0], [-2.8, 1.5, -3.6], 42, 0)),
   // 12 Then he started giving gifts... every officer, every official, every man at the royal court got a load of gold
-  FLY([[S[11], cam(PAL, [3.9, 3.4, -2.4], [5.0, 0.8, -4.4], 46, 0)], [30.6, cam(PAL, [4.2, 2.1, -3.0], [5.0, 0.9, -4.5], 42, 0.1)], [31.4, cam(PAL, [1.8, 1.8, -2.6], [0, 1.4, -5], 44, 0.04)],
+  FLY([[S[11], cam(PAL, [1.6, 3.0, -0.6], [3.9, 1.0, -4.7], 44, 0)], [30.7, cam(PAL, [2.9, 2.0, -3.0], [3.9, 1.0, -4.7], 40, 0.08)], [31.4, cam(PAL, [1.8, 1.8, -2.6], [0, 1.4, -5], 44, 0.04)],
     [KW.every1 + 0.1, cam(PAL, [-1.5, 1.6, -3.4], [-2.6, 1.4, -6.0], 40, -0.05)], [KW.every2 + 0.1, cam(PAL, [1.6, 1.6, -3.4], [2.6, 1.4, -6.0], 40, 0.05)],
     [KW.every3 + 0.6, cam(PAL, [0, 3.8, 0.4], [0, 1.2, -6], 50, 0)], [end(11), cam(PAL, [0, 5.4, 1.6], [0, 1.0, -7], 52, 0)]]),
   // 13 The merchants of Cairo made fortunes just selling him things (the bazaar)
