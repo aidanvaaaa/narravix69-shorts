@@ -86,7 +86,7 @@ const concreteTex = () => { const t = ctex("qr_conc", 256, 256, (c, r) => { c.fi
 /** a field of broken slabs, chunks, rebar and dust: the collapsed building */
 export const rubble = (seed: number, r = 6) => { const g = new THREE.Group(), conc = new THREE.MeshLambertMaterial({ map: concreteTex() }), rebar = L("qr_rebar", "#5a3e2a"), dust = L("qr_dust", "#a8a094");
   const ground = new THREE.Mesh(new THREE.CircleGeometry(r * 2.4, 32), dust); ground.rotation.x = -Math.PI / 2; ground.position.y = 0.01; ground.receiveShadow = true; g.add(ground);
-  const clear = (x: number, z: number) => z > -0.6 && Math.abs(x) < 4.5;  // keep the rescuers + camera area open
+  const clear = (x: number, z: number) => z > -1.7 && Math.abs(x) < 4.8;   // keep the rescuers + camera area open  // keep the rescuers + camera area open
   for (let k = 0; k < 40; k++) { const a = hh(seed, k) * 6.28, d = 1.6 + hh(seed, k + 3) * r, w = 1 + hh(seed, k + 5) * 2.4, l = 1 + hh(seed, k + 7) * 2.2;
     if (clear(Math.cos(a) * d, Math.sin(a) * d - 1.5)) continue;
     const s = mesh(new THREE.BoxGeometry(w, 0.22, l), conc, [Math.cos(a) * d, 0.2 + hh(seed, k + 9) * 1.4, Math.sin(a) * d - 1.5]); s.rotation.set((hh(seed, k + 11) - 0.5) * 1.2, hh(seed, k + 13) * 3, (hh(seed, k + 15) - 0.5) * 1.0); g.add(s);

@@ -2,7 +2,7 @@
 // shop signs), her apartment, the rubble the next morning; the quake (rattling cups, a swinging lamp, collapsing blocks,
 // landslide dust, falling ceiling), the rescuers, the baby in his quilt, the phone and her message, her spirit.
 import * as THREE from "three";
-import { Pen, bodyFront, bodySide, Expr, Outfit } from "../bridge/toon";
+import { Pen, bodyFront, bodySide, Expr, Outfit, HEADC } from "../bridge/toon";
 import { Pool, Actor, Fx } from "../bridge/cast";
 import { TONE, CHAR } from "../bridge/shade";
 import { LIGHTS } from "../bridge/lights";
@@ -11,6 +11,7 @@ import { drawSparkle, drawHeart } from "../lamp/ltoon";
 import { tears } from "../wind/wparts";
 import { skyDome, setSky, karstPeaks } from "../ladder/lparts";
 import { FPS, KW, V3, SCENES, shotAt, camAt, shakeAt, quakeK, SHOT_MOOD, Mood, TOWN, ROOM, RUB, PEAKS_C, MOMZ, PHONE_P, clamp01, lerp, smooth } from "./qstory";
+import { lanternString, pole, tree, bike, car, blockExtras, roomExtras, tent, floodlight, excavator, ambulance, lostThings } from "./qdetail";
 import { block, townGround, apartment, clockTex, rubble, slab, phone, phoneTex, MSG_N, drawBaby, hh, ZH } from "./qparts";
 
 const L0 = LIGHTS.day;
@@ -20,7 +21,7 @@ type Card = { key: string; draw: (p: Pen) => void; at: V3; scale?: number; mirro
 type FxCard = { key: string; cw: number; ch: number; draw: (p: Pen) => void; at: V3; w: number; h: number; rot?: number; soft?: boolean; yaw?: boolean; op?: number };
 type Pz = { l?: [number, number, boolean?]; r?: [number, number, boolean?] };
 type PO = { seed: number; mode?: "stand" | "march" | "stroll" | "sit"; side?: boolean; mirror?: boolean; phase?: number; headTilt?: number; y?: number; blink?: boolean; look?: number;
-  over?: (p: Pen) => void; overKey?: string; pose?: Pz; hop?: number; lean?: number; roll?: number; scale?: number };
+  over?: (p: Pen) => void; overKey?: string; baby?: { awake?: boolean; down?: number }; pose?: Pz; hop?: number; lean?: number; roll?: number; scale?: number };
 
 const SK = ["#f2c9a6", "#e8bf9c", "#d9a47e", "#f0c8a0", "#e6c09a"];
 const MOM: Outfit = { jacket: "#e87a8a", pants: "#2a3a5a", boots: "#f4f4f4", hat: "hair", hair: "#1c1410", dress: "#e87a8a", skin: "#f2cca6", buttons: "#ffffff", build: "adult" };
@@ -37,6 +38,10 @@ const DUST = (p: Pen) => { const g = p.g; for (let k = 0; k < 14; k++) { const g
 const CHUNK = (p: Pen) => { const g = p.g; g.fillStyle = "#9a968e"; g.strokeStyle = "#241726"; g.lineWidth = 6; g.beginPath(); g.moveTo(20, 40); g.lineTo(90, 14); g.lineTo(118, 70); g.lineTo(60, 116); g.lineTo(12, 88); g.closePath(); g.fill(); g.stroke(); };
 const CRACK = (p: Pen) => { const g = p.g; g.strokeStyle = "rgba(40,30,24,0.85)"; g.lineWidth = 5; g.beginPath(); let x = 256, y = 0; g.moveTo(x, y); for (let k = 0; k < 10; k++) { x += (hh(k, 1) - 0.5) * 90; y += 50; g.lineTo(x, y); if (k % 3 === 1) { g.moveTo(x, y); g.lineTo(x + 60 * (hh(k, 2) - 0.5), y + 40); g.moveTo(x, y); } } g.stroke(); };
 const SHADOW = (p: Pen) => { const g = p.g, gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, "rgba(20,14,10,0.5)"); gr.addColorStop(1, "rgba(20,14,10,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); };
+const MOTE = (p: Pen) => { const g = p.g, gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,246,225,0.95)"); gr.addColorStop(0.35, "rgba(255,236,205,0.5)"); gr.addColorStop(1, "rgba(255,230,200,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); };
+const BEAM = (p: Pen) => { const g = p.g, gx = g.createLinearGradient(0, 0, 128, 0); gx.addColorStop(0, "rgba(255,226,180,0)"); gx.addColorStop(0.5, "rgba(255,226,180,0.55)"); gx.addColorStop(1, "rgba(255,226,180,0)");
+  g.fillStyle = gx; g.fillRect(0, 0, 128, 512); const gy = g.createLinearGradient(0, 0, 0, 512); gy.addColorStop(0, "rgba(0,0,0,0)"); gy.addColorStop(0.15, "rgba(0,0,0,1)"); gy.addColorStop(1, "rgba(0,0,0,0)");
+  g.globalCompositeOperation = "destination-in"; g.fillStyle = gy; g.fillRect(0, 0, 128, 512); g.globalCompositeOperation = "source-over"; };
 const PETAL = (col: string) => (p: Pen) => { const g = p.g; g.fillStyle = col; g.strokeStyle = "rgba(150,70,90,0.5)"; g.lineWidth = 3; g.beginPath(); g.moveTo(32, 10); g.bezierCurveTo(52, 18, 50, 46, 32, 56); g.bezierCurveTo(14, 46, 12, 18, 32, 10); g.fill(); g.stroke(); };
 
 export class QWorld {
@@ -44,7 +49,7 @@ export class QWorld {
   private pool = new Pool(); private actors: Actor[] = []; private fxs: Fx[] = [];
   private sun: THREE.DirectionalLight; private hemi: THREE.HemisphereLight; private lamp: THREE.PointLight;
   private sky: THREE.Mesh; private peaks: THREE.Group; private blocks: { g: THREE.Group; base: THREE.Vector3; fall: number; dir: number }[] = [];
-  private apt!: ReturnType<typeof apartment>; private ph!: ReturnType<typeof phone>; private v = new THREE.Vector3();
+  private apt!: ReturnType<typeof apartment>; private slab!: THREE.Group; private ph!: ReturnType<typeof phone>; private v = new THREE.Vector3();
 
   constructor() {
     const R = this.root;
@@ -57,11 +62,24 @@ export class QWorld {
     // ---- the town: two rows of apartment blocks along the street ----
     { const tg = townGround(); tg.position.set(TOWN[0], 0, 0); R.add(tg);
       for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) { const b = block(k * 2 + (sx > 0 ? 1 : 0), 6, 6, 4 + ((k + (sx > 0 ? 1 : 0)) % 3)); b.g.position.set(TOWN[0] + sx * 7.5, 0, -4 - k * 7.2); b.g.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; R.add(b.g);
-        this.blocks.push({ g: b.g, base: b.g.position.clone(), fall: (k * 7 + (sx > 0 ? 3 : 0)) % 5 < 3 ? 1 : 0, dir: sx }); } }
+        b.g.add(blockExtras(k * 2 + (sx > 0 ? 1 : 0), 6, (4 + ((k + (sx > 0 ? 1 : 0)) % 3)) * 2.8, 6));
+        this.blocks.push({ g: b.g, base: b.g.position.clone(), fall: (k * 7 + (sx > 0 ? 3 : 0)) % 5 < 3 ? 1 : 0, dir: sx }); }
+      // street dressing: lantern strings, poles, trees, bikes, cars
+      for (let k = 0; k < 7; k++) { const z = -3 - k * 6.5;
+        const ls = lanternString(-4.1, 4.1, 6.3, z, 7, k); ls.position.x = TOWN[0]; R.add(ls);
+        for (const sx of [-1, 1]) { const pl = pole(7); pl.position.set(TOWN[0] + sx * 4.2, 0, z); R.add(pl);
+          const tr = tree(k * 2 + (sx > 0 ? 1 : 0), 3.4); tr.position.set(TOWN[0] + sx * 5.2, 0, z - 3.2); R.add(tr);
+          if ((k + (sx > 0 ? 1 : 0)) % 2 === 0) { const bk = bike(["#2a2a30", "#c8261e", "#1e5ab0"][k % 3]); bk.position.set(TOWN[0] + sx * 4.7, 0, z - 1.4); bk.rotation.y = 0.2 * sx; R.add(bk); } } }
+      for (const [x, z, c] of [[-1.8, -12, "#e8443a"], [1.8, -24, "#3a8ad8"], [-1.8, -36, "#f4f4f4"]] as [number, number, string][]) { const cr = car(c); cr.position.set(TOWN[0] + x, 0, z); if (x > 0) cr.rotation.y = Math.PI; R.add(cr); } }
     // ---- the apartment ----
-    this.apt = apartment(); this.apt.g.position.set(...ROOM); R.add(this.apt.g);
+    this.apt = apartment(); this.apt.g.position.set(...ROOM); R.add(this.apt.g); this.apt.g.add(roomExtras());
     // ---- the rubble + the slab over her ----
-    { const rb = rubble(3, 6); rb.position.set(...RUB); R.add(rb); const sl = slab(); sl.position.set(RUB[0], 0, MOMZ); R.add(sl); }
+    { const rb = rubble(3, 6); rb.position.set(...RUB); R.add(rb); this.slab = slab(); this.slab.position.set(RUB[0], 0, MOMZ); R.add(this.slab);
+      const tn = tent(); tn.position.set(RUB[0] - 4.8, 0, -2.6); tn.rotation.y = 0.5; R.add(tn);
+      for (const [x, z, ry] of [[-3.4, -4.4, 0.4], [4.2, -4.8, -0.5]]) { const fl = floodlight(); fl.position.set(RUB[0] + x, 0, z); fl.rotation.y = ry; R.add(fl); }
+      const ex = excavator(); ex.position.set(RUB[0] + 5.4, 0, -3.6); ex.rotation.y = -2.3; R.add(ex);
+      const am = ambulance(); am.position.set(RUB[0] - 7.0, 0, -0.5); am.rotation.y = 0.9; R.add(am);
+      const lt = lostThings(); lt.position.set(...RUB); R.add(lt); }
     this.ph = phone(); R.add(this.ph.g);
   }
 
@@ -71,7 +89,9 @@ export class QWorld {
   update(f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const t = f / FPS, s = shotAt(f), id = s.id, T0 = s.t0;
     const c = camAt(f), sh = shakeAt(f);
-    cam.position.set(c.pos[0] + sh, c.pos[1] + sh * 0.6, c.pos[2] + sh * 0.3); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ((c.roll ?? 0) + sh * 0.4);
+    const hk = id === 17 || id === 18 ? 0.15 : id === 2 || id === 7 ? 0.6 : 1;   // gentle handheld drift
+    const hx = (Math.sin(t * 0.83) * 0.6 + Math.sin(t * 1.91 + 1) * 0.4) * 0.012 * hk, hy = (Math.sin(t * 1.17 + 2) * 0.6 + Math.sin(t * 2.3) * 0.4) * 0.009 * hk;
+    cam.position.set(c.pos[0] + sh + hx, c.pos[1] + sh * 0.6 + hy, c.pos[2] + sh * 0.3); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ((c.roll ?? 0) + sh * 0.4);
     cam.fov = c.fov; cam.near = id === 17 || id === 18 ? 0.01 : 0.03; cam.far = 800; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const focus = V3v(c.look);
     const mood: Mood = SHOT_MOOD[id];
@@ -104,6 +124,7 @@ export class QWorld {
     this.apt.lamp.rotation.z = qk * Math.sin(t * 6) * 0.5; this.apt.lamp.rotation.x = qk * Math.sin(t * 5 + 1) * 0.3;
     (this.apt.clock.material as THREE.MeshBasicMaterial).map = clockTex(2, t > KW.t228 - 0.2 ? 28 : 27);
     // the phone: only in the doctor's hand from the moment he finds it
+    this.slab.visible = id >= 12 && id <= 14;
     this.ph.g.visible = id >= 16 && id <= 20 && !(id === 20 && t >= KW.herself - 0.35); this.ph.g.position.set(...PHONE_P); this.ph.g.rotation.set(-0.05, 0.08, 0.02);
     const nWords = id < 18 ? 0 : id === 18 ? [62.86, 63.1, 64.02, 64.18, 64.3, 65.24, 65.54, 65.8, 66.22, 66.34, 66.52].map((x, i) => [KW.dear, KW.dear + 0.24, KW.survive - 0.28, KW.survive - 0.12, KW.survive, KW.remember - 0.3, KW.remember, KW.remember + 0.26, KW.love - 0.12, KW.love, KW.love + 0.18][i]).filter((x) => t >= x - 0.04).length : MSG_N;
     (this.ph.scr.material as THREE.MeshBasicMaterial).map = phoneTex(nWords);
@@ -116,9 +137,11 @@ export class QWorld {
       const ph = q(opt.phase ?? 0, 32), ht = opt.headTilt ?? Math.sin(t * 1.2 + opt.seed * 1.3) * 2;
       const qp = (a?: [number, number, boolean?]) => (a ? [q(a[0], 20), q(a[1], 20), !!a[2]] as [number, number, boolean] : undefined);
       const pose = opt.pose ? { l: qp(opt.pose.l), r: qp(opt.pose.r) } : undefined;
-      const key = `${name}|${expr}|${opt.mode ?? "stand"}|${opt.side ? 1 : 0}|${ph}|${q(ht, 1)}|${bl ? 1 : 0}|${light.toFixed(2)}|${opt.look ?? 0}|${opt.overKey ?? ""}|${pose ? JSON.stringify(pose) : ""}`;
+      const key = `${name}|${expr}|${opt.mode ?? "stand"}|${opt.side ? 1 : 0}|${ph}|${q(ht, 1)}|${bl ? 1 : 0}|${light.toFixed(2)}|${opt.look ?? 0}|${opt.overKey ?? ""}|${pose ? JSON.stringify(pose) : ""}|${opt.baby ? (opt.baby.awake ? "B" : "b") + q(opt.baby.down ?? 0, 10) : ""}`;
       const draw = (p: Pen) => { if (opt.side) bodySide(p, o, { phase: ph, expr, mode: opt.mode === "march" ? "march" : "stand", blink: bl, light, seed: opt.seed, stride: 1.0 });
-        else bodyFront(p, o, { phase: ph, expr, mode: opt.mode ?? "stand", blink: bl, light, seed: opt.seed, headTilt: q(ht, 1), look: opt.look, facing: 0, pose }); if (!opt.side) opt.over?.(p); };
+        else bodyFront(p, o, { phase: ph, expr, mode: opt.mode ?? "stand", blink: bl, light, seed: opt.seed, headTilt: q(ht, 1), look: opt.look, facing: 0, pose });
+        if (!opt.side && opt.baby) { const g = p.g, Wd = 100 * HEADC.u, sc = (0.86 * Wd) / 192; g.save(); g.translate(HEADC.x - 128 * sc, HEADC.y + 0.56 * Wd - 62 * sc + (opt.baby.down ?? 0) * Wd); g.scale(sc, sc); drawBaby(!!opt.baby.awake)(p); g.restore(); }
+        if (!opt.side) opt.over?.(p); };
       cards.push({ key, draw, at: [x, (opt.y ?? 0) + (opt.hop ?? 0), z], mirror, roll: opt.roll ?? (Math.sin(t * 1.0 + opt.seed * 2.1) * 0.01 + (opt.lean ?? 0)), scale: opt.scale });
       fxc.push({ key: "shadow", cw: 128, ch: 128, draw: SHADOW, at: [x, (opt.y ?? 0) + 0.01, z + 0.02], w: 0.75 * (opt.scale ?? 1), h: 0.3 * (opt.scale ?? 1), rot: 0, soft: true, yaw: true });
     };
@@ -133,8 +156,7 @@ export class QWorld {
       fxc.push({ key: "warm", cw: 256, ch: 256, draw: WARM, at: [x, y + h * 0.55, z - 0.05], w: h * 1.3, h: h * 1.5, soft: true, op: op * 0.6 }); };
     const R0 = RUB[0], A0 = ROOM[0];
     const HOLD: Pz = { l: [-0.2, 0.45, true], r: [-0.2, 0.45, true] };
-    const holdingBaby = (who: "res" | "doc", expr: Expr, extra?: (p: Pen) => void) => { person(who, who === "res" ? RESCUER(0) : DOCTOR, R0 + 0.1, 0.42, expr, { seed: who === "res" ? 40 : 41, pose: HOLD, over: extra, overKey: extra ? "x" + q((t * 0.8) % 1, 8) : "" });
-      baby([R0 + 0.12, 1.22, 0.56], 0.38); };
+    const holdingBaby = (who: "res" | "doc", expr: Expr, extra?: (p: Pen) => void) => { person(who, who === "res" ? RESCUER(0) : DOCTOR, R0 + 0.1, 0.42, expr, { seed: who === "res" ? 40 : 41, pose: HOLD, baby: {}, over: extra, overKey: extra ? "x" + q((t * 0.8) % 1, 8) : "" }); };
     const crowd = (expr: Expr, n = 6, crying = false) => { for (let k = 0; k < n; k++) { const a = Math.PI * (0.15 + k * (0.7 / (n - 1))), r = 1.5 + (k % 2) * 0.35;
       person("rs" + k, RESCUER(k + 1), R0 + Math.cos(a) * r * (k % 2 ? 1 : -1) * 0.9, 0.42 - Math.sin(a) * r * 0.55 - 0.3, expr, { seed: 50 + k, mirror: k % 2 === 1, pose: crying ? { l: [0.2, -0.1, true] } : undefined, over: crying ? (p) => tears(p, (t * 0.8 + k * 0.2) % 1) : undefined, overKey: crying ? "t" + q((t * 0.8 + k * 0.2) % 1, 8) : "" }); } };
 
@@ -147,14 +169,14 @@ export class QWorld {
       for (let k = 0; k < 8; k++) { const dir = k % 2 ? -1 : 1, z = -4 - ((t * 0.6 * dir + k * 3.3) % 30 + 30) % 30; person("tp" + k, TOWN_P(k), TOWN[0] + (k % 2 ? 2.2 : -2.4), z, "smile", { seed: 100 + k, side: false, mode: "march", phase: (t * 1.2 + k * 0.3) % 1 }); }
       text("MAY 12, 2008", [TOWN[0], 6.5, -6], T0 + 0.05, 5.0, "#ffe8c0", 4.0); text("2:28 PM", [TOWN[0], 4.5, -6], KW.t228 - 0.1, 3.4, "#ffffff", 2.0);
     } else if (id === 3) { // a young mother at home with her baby boy
-      person("mom", MOM, A0 + 0.6, -1.85, "smile_closed", { seed: 2, pose: HOLD, headTilt: -5 }); baby([A0 + 0.62, 1.2, -1.72], 0.36, true);
+      person("mom", MOM, A0 + 0.6, -1.85, "smile_closed", { seed: 2, pose: HOLD, headTilt: -5, baby: { awake: true } });
       fxc.push({ key: "warm", cw: 256, ch: 256, draw: WARM, at: [A0 + 0.65, 1.5, -2.5], w: 2.2, h: 2.2, soft: true, op: 0.55 });
     } else if (id === 4) { // only three or four months old (the crib; the mother leans in)
       baby([A0 + 1.4, 0.66, -1.6], 0.42, true); person("mom", MOM, A0 + 1.15, -2.25, "smile", { seed: 2, pose: { l: [0.2, 0.3], r: [0.9, 0.1] }, headTilt: -8 });
       heart([A0 + 1.4, 1.0, -1.55], KW.months, 0.12); sparkle([A0 + 1.6, 0.9, -1.5], 0.08, KW.months + 0.3);
     } else if (id === 5 || id === 6) { // a normal day on the sofa... until the ground started shaking
       const shock = id === 6 && t > KW.shaking - 0.1;
-      person("mom", MOM, A0 - 1.55, -1.0, shock ? "shock" : "smile", { seed: 2, mode: "sit", y: 0.05, pose: HOLD, look: shock ? -1 : 0, roll: shock ? Math.sin(t * 30) * 0.03 : undefined }); baby([A0 - 1.53, 0.95, -0.88], 0.32, shock);
+      person("mom", MOM, A0 - 1.55, -1.0, shock ? "shock" : "smile", { seed: 2, mode: "sit", y: 0.05, pose: HOLD, look: shock ? -1 : 0, roll: shock ? Math.sin(t * 30) * 0.03 : undefined, baby: { awake: true } });
       fxc.push({ key: "warm", cw: 256, ch: 256, draw: WARM, at: [A0 + 0.65, 1.5, -2.5], w: 2.2, h: 2.2, soft: true, op: 0.5 });
       if (shock) for (let k = 0; k < 5; k++) { const u = ((t - KW.shaking) * 1.3 + hh(k, 4)) % 1; fxc.push({ key: "dustp", cw: 256, ch: 256, draw: DUST, at: [A0 - 1.5 + hh(k, 1) * 3, 2.6 - u * 2.4, -1.5 + hh(k, 2)], w: 0.25, h: 0.25, soft: true, op: 0.5 }); }
     } else if (id === 7) { // the biggest earthquake ripped through the mountains: landslides
@@ -163,14 +185,14 @@ export class QWorld {
       for (const b of this.blocks) if (b.fall) { const u = smooth((t - (KW.crashing - 0.6)) / 1.4); if (u > 0.05) fxc.push({ key: "dust", cw: 256, ch: 256, draw: DUST, at: [b.base.x, 2 + u * 4, b.base.z], w: 8 + u * 10, h: 7 + u * 8, soft: true, op: 0.8 * u }); }
       for (let k = 0; k < 8; k++) { const u = ((t * 0.9 + hh(k, 3)) % 1); fxc.push({ key: "chunk", cw: 128, ch: 128, draw: CHUNK, at: [TOWN[0] - 5 + hh(k, 1) * 10, 9 - u * 9, -6 - hh(k, 2) * 12], w: 0.6, h: 0.6, rot: u * 6 }); }
     } else if (id === 9) { // no time to run: the room cracks and comes apart
-      person("mom", MOM, A0 + 0.3, -1.2, "shock", { seed: 2, pose: HOLD, roll: Math.sin(t * 30) * 0.04 }); baby([A0 + 0.32, 1.2, -1.08], 0.36, true);
+      person("mom", MOM, A0 + 0.3, -1.2, "shock", { seed: 2, pose: HOLD, roll: Math.sin(t * 30) * 0.04, baby: { awake: true } });
       fxc.push({ key: "crack", cw: 512, ch: 512, draw: CRACK, at: [A0 - 0.5, 1.6, -2.55], w: 2.4, h: 2.4, yaw: true, op: 1 });
       for (let k = 0; k < 10; k++) { const u = ((t * 1.2 + hh(k, 3)) % 1); fxc.push({ key: "chunk", cw: 128, ch: 128, draw: CHUNK, at: [A0 - 1.5 + hh(k, 1) * 3, 2.6 - u * 2.6, -2 + hh(k, 2) * 2], w: 0.12 + hh(k, 5) * 0.1, h: 0.12 + hh(k, 5) * 0.1, rot: u * 8 }); }
       dust(A0, 0.4, -1.5, 5, 0.45, 3, 1.8);
     } else if (id === 10) { // she drops to her knees, wraps him, covers him with her body
       const down = smooth((t - (KW.dropped - 0.1)) / 0.5), wrap = t > KW.wrapped - 0.1, cover = smooth((t - (KW.covered - 0.1)) / 0.6);
-      person("mom", MOM, A0 + 0.3, -1.2, cover > 0.5 ? "cry" : "shock", { seed: 2, mode: down > 0.5 ? "sit" : "stand", pose: cover > 0.5 ? { l: [-0.1, 0.75, true], r: [-0.1, 0.75, true] } : HOLD, headTilt: -cover * 14, roll: Math.sin(t * 24) * 0.02, over: cover > 0.5 ? (p) => tears(p, (t * 0.9) % 1) : undefined, overKey: cover > 0.5 ? "t" + q((t * 0.9) % 1, 8) : "" });
-      baby([A0 + 0.32, lerp(1.2, 0.38, down), -1.08 + cover * 0.0], 0.34 * (wrap ? 1 : 0.95), false);
+      person("mom", MOM, A0 + 0.3, -1.2, cover > 0.5 ? "cry" : "shock", { seed: 2, mode: down > 0.5 ? "sit" : "stand", pose: cover > 0.5 ? { l: [-0.1, 0.75, true], r: [-0.1, 0.75, true] } : HOLD, headTilt: -cover * 14, roll: Math.sin(t * 24) * 0.02, baby: { awake: !wrap, down: cover * 0.25 }, over: cover > 0.5 ? (p) => tears(p, (t * 0.9) % 1) : undefined, overKey: cover > 0.5 ? "t" + q((t * 0.9) % 1, 8) : "" });
+      void wrap;
       dust(A0, 0.3, -1.5, 5, 0.5, 3, 1.8);
       for (let k = 0; k < 8; k++) { const u = ((t * 1.1 + hh(k, 3)) % 1); fxc.push({ key: "chunk", cw: 128, ch: 128, draw: CHUNK, at: [A0 - 1 + hh(k, 1) * 2.6, 2.6 - u * 2.6, -1.8 + hh(k, 2) * 1.6], w: 0.1 + hh(k, 5) * 0.08, h: 0.1 + hh(k, 5) * 0.08, rot: u * 8 }); }
     } else if (id === 11) { // the walls fell on top of them
@@ -178,7 +200,7 @@ export class QWorld {
       for (let k = 0; k < 14; k++) { const u = clamp01((t - T0 - hh(k, 7) * 0.8) / 0.7); fxc.push({ key: "chunk", cw: 128, ch: 128, draw: CHUNK, at: [A0 - 0.5 + hh(k, 1) * 1.8, 2.7 - u * 2.2, -1.6 + hh(k, 2) * 1.0], w: 0.3 + hh(k, 5) * 0.4, h: 0.3 + hh(k, 5) * 0.4, rot: u * 3 }); }
       dust(A0 + 0.3, 0.3, -1.2, 8, 0.85, 2.5, 2.4);
     } else if (id === 12) { // the next day, rescuers dug through the rubble and found her
-      for (let k = 0; k < 6; k++) person("dg" + k, RESCUER(k), R0 - 2.4 + k * 0.95, -0.2 - (k % 2) * 0.6, k === 2 && t > KW.found - 0.3 ? "shock" : "neutral", { seed: 60 + k, mode: k % 3 === 0 ? "sit" : "stand", mirror: k > 2, pose: { l: [0.4, Math.sin(t * 3 + k) > 0 ? 0.4 : 0.1], r: [0.5, Math.sin(t * 3 + k) > 0 ? 0.5 : 0.1] } });
+      for (let k = 0; k < 6; k++) person("dg" + k, RESCUER(k), R0 + [-2.5, -1.6, -0.85, 0.85, 1.6, 2.5][k], 0.15 + (k % 2) * 0.35, k === 2 && t > KW.found - 0.3 ? "shock" : "neutral", { seed: 60 + k, mode: k % 3 === 0 ? "sit" : "stand", mirror: k > 2, pose: { l: [0.4, Math.sin(t * 3 + k) > 0 ? 0.4 : 0.1], r: [0.5, Math.sin(t * 3 + k) > 0 ? 0.5 : 0.1] } });
       text("THE NEXT DAY", [R0, 2.8, -1.5], T0 + 0.05, 2.6, "#ffe8c0", 2.6); dust(R0, 0.2, -2, 4, 0.35, 6, 3);
     } else if (id === 13) { // still on her knees, hands on the ground, holding up the weight like a shield
       person("momD", MOM_DUST, R0, MOMZ, "neutral", { seed: 2, mode: "sit", blink: true, pose: { l: [0.0, 0.8, true], r: [0.0, 0.8, true] }, headTilt: -12, roll: 0 });
@@ -188,7 +210,7 @@ export class QWorld {
     } else if (id === 15) { // the baby was alive... not a scratch... sound asleep
       const lift = smooth((t - (KW.alive - 0.5)) / 1.0);
       person("res", RESCUER(0), R0 + 0.1, 0.42, lift > 0.5 ? "smile" : "shock", { seed: 40, pose: HOLD, over: lift > 0.8 ? (p) => tears(p, (t * 0.8) % 1) : undefined, overKey: lift > 0.8 ? "t" + q((t * 0.8) % 1, 8) : "" });
-      baby([R0 + 0.12, lerp(0.4, 1.22, lift), lerp(0.1, 0.56, lift)], 0.38);
+      baby([R0 + 0.12, lerp(0.4, 1.02, lift), lerp(0.1, 0.62, lift)], 0.36);
       fxc.push({ key: "warm", cw: 256, ch: 256, draw: WARM, at: [R0 + 0.12, 1.25, 0.5], w: 1.2 * lift, h: 1.2 * lift, soft: true, op: 0.7 * lift }); sparkle([R0 + 0.35, 1.5, 0.6], 0.12, KW.scratch); sparkle([R0 - 0.1, 1.45, 0.6], 0.1, KW.asleep);
     } else if (id === 16) { // the doctor unwrapped the blanket and found her phone
       holdingBaby("doc", t > KW.phone2 - 0.1 ? "shock" : "smile"); fxc.push({ key: "screen", cw: 256, ch: 256, draw: SCREEN, at: [...PHONE_P] as V3, w: 0.35, h: 0.35, soft: true, op: 0.7 });
@@ -203,6 +225,17 @@ export class QWorld {
       heart([R0 + 0.12, 1.6, 0.6], KW.moments, 0.18);
       for (let k = 0; k < 24; k++) { const u = (t * 0.2 + hh(k, 3)) % 1, col = ["#f7c6d4", "#ffe6ee", "#f4b2c4"][k % 3]; fxc.push({ key: "pet" + col, cw: 64, ch: 64, draw: PETAL(col), at: [R0 - 2 + hh(k, 1) * 4, 3.5 - u * 3.4, -0.5 + hh(k, 2) * 1.5], w: 0.07, h: 0.07, rot: u * 9 + k }); }
     }
+
+    // ---- air: floating dust motes (everywhere but the phone screen) and warm light beams ----
+    if (id !== 17 && id !== 18 && id !== 11) {
+      const base = id === 2 || id === 7 || id === 8 ? [TOWN[0], 1.5, -6] : id >= 3 && id <= 10 ? [A0, 1.3, -1.0] : [R0, 1.2, -0.2];
+      const spread = id === 2 || id === 7 || id === 8 ? 8 : 3.2, n = id >= 8 && id <= 10 ? 22 : 14;
+      for (let k = 0; k < n; k++) { const u = (t * 0.05 + hh(k, 21)) % 1, x = base[0] + (hh(k, 22) - 0.5) * spread + Math.sin(t * 0.4 + k) * 0.15, y = base[1] + (u - 0.5) * 2.2, z = base[2] + (hh(k, 23) - 0.5) * spread * 0.6;
+        const sz = 0.025 + hh(k, 24) * 0.035; fxc.push({ key: "mote", cw: 64, ch: 64, draw: MOTE, at: [x, y, z], w: sz, h: sz, soft: true, op: 0.55 * Math.sin(u * Math.PI) }); }
+    }
+    const beams = (pts: V3[], len: number, wd: number, rot: number, op: number) => pts.forEach((pp, k) => fxc.push({ key: "beam", cw: 128, ch: 512, draw: BEAM, at: pp, w: wd, h: len, rot: rot + k * 0.05, soft: true, op: op * (0.85 + 0.15 * Math.sin(t * 0.7 + k)) }));
+    if (id >= 3 && id <= 6) beams([[A0 + 0.3, 1.5, -1.9], [A0 + 0.9, 1.4, -1.7]], 3.0, 0.55, -0.35, 0.35);
+    if (id === 1 || id === 12 || id === 15 || id === 16 || id === 20) beams([[R0 - 1.4, 2.2, -1.8], [R0 - 0.2, 2.4, -2.4], [R0 + 1.2, 2.2, -2.0]], 5.0, 0.9, 0.4, id === 20 ? 0.45 : 0.28);
 
     // ---- cards -> meshes ----
     let ai = 0;
