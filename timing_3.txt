@@ -1,0 +1,17 @@
+build 0.3s engine=eevee
+frame 46: 33.9s
+frame 47: 17.2s
+frame 48: 17.3s
+frame 49: 17.2s
+frame 50: 17.5s
+frame 51: 17.3s
+frame 52: 17.2s
+frame 53: 17.3s
+frame 54: 17.3s
+frame 55: 17.4s
+frame 56: 17.2s
+frame 57: 17.2s
+frame 58: 17.2s
+frame 59: 17.3s
+frame 60: 17.3s
+total 276.1s
