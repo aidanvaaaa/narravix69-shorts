@@ -171,7 +171,7 @@ def room(origin):
     P.picture((X0 + 0.02, 0.6, 1.55), 0.42, 0.58, img=M.image("calendar", 256, 352, _calendar), frame="#c8261e", rot=(math.pi / 2, 0, math.pi / 2))
     P.picture((X0 + 0.02, -0.4, 1.7), 0.5, 0.36, img=M.image("photo", 256, 192, _photo), rot=(math.pi / 2, 0, math.pi / 2))
     P.picture((1.6, Y1 - 0.01, 2.05), 0.3, 0.4, img=M.image("wedding", 192, 256, _wedding), frame="#d8a830")
-    P.sofa((X0 + 0.45, -0.1, 0), rot=-math.pi / 2, col="#5e86a8", w=1.8)
+    P.sofa((X0 + 0.45, -0.1, 0), rot=math.pi / 2, col="#5e86a8", w=1.8)
     P.table((-0.95, -0.2, 0), w=0.95, d=0.55, rot=math.pi / 2)
     P.thermos((-0.95, 0.05, 0.42))
     W["cups"] = [P.cup((-1.05, -0.25, 0.42), "#f4f4f4", name="cupA"), P.cup((-0.85, -0.38, 0.42), "#e8443a", name="cupB")]

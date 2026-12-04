@@ -22,6 +22,14 @@ info = mod["build"](extra)
 sc = bpy.context.scene
 look.engine(sc, engine, extra)
 log = [f"build {time.time() - t0:.1f}s engine={engine}"]
+if extra.get("dbg"):
+    sc.frame_set(int(extra["dbg"])); info["update"](int(extra["dbg"]))
+    for c in bpy.data.collections:
+        print(f"[dbg] coll {c.name} hide_render={c.hide_render} n={len(c.objects)}")
+    for ob in bpy.data.objects:
+        if ob.type == "LIGHT" or ob.name.startswith(("floor", "bw", "lw_", "ceil", "ROOM_root", "sofa")):
+            print(f"[dbg] {ob.name:14s} {ob.type:6s} hide={ob.hide_render} coll={[c.name for c in ob.users_collection]} world={tuple(round(v, 2) for v in ob.matrix_world.translation)} dims={tuple(round(v, 2) for v in ob.dimensions)} vis={ob.visible_get() if hasattr(ob, 'visible_get') else '?'}")
+    w = sc.world; print("[dbg] world", w.name, [(n.type) for n in w.node_tree.nodes])
 
 fr = os.environ.get("RC_FRAMES", "").strip()
 if mode == "video":

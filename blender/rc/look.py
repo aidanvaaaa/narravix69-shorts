@@ -74,13 +74,15 @@ def grade(sc, extra=None):
     gl = t.nodes.new("CompositorNodeGlare"); gl.glare_type = "FOG_GLOW"; gl.quality = "MEDIUM"
     _try(gl, "threshold", 1.1); _try(gl, "mix", -0.88); _try(gl, "size", 8)
     # vignette
-    em = t.nodes.new("CompositorNodeEllipseMask"); em.width, em.height = 1.05, 1.0
+    em = t.nodes.new("CompositorNodeEllipseMask"); em.width, em.height = 1.05, 1.0; em.mask_type = "ADD"
+    zero = t.nodes.new("CompositorNodeMath"); zero.operation = "MULTIPLY"; zero.inputs[1].default_value = 0.0
     bl = t.nodes.new("CompositorNodeBlur"); bl.use_relative = True; bl.factor_x = bl.factor_y = 0.35; bl.filter_type = "GAUSS"
     mr = t.nodes.new("CompositorNodeMapRange"); mr.inputs[1].default_value = 0.0; mr.inputs[2].default_value = 1.0; mr.inputs[3].default_value = 0.72; mr.inputs[4].default_value = 1.0
     mix = t.nodes.new("CompositorNodeMixRGB"); mix.blend_type = "MULTIPLY"; mix.inputs[0].default_value = 1.0
     comp = t.nodes.new("CompositorNodeComposite")
     L = t.links.new
     L(rl.outputs["Image"], cb.inputs["Image"]); L(cb.outputs["Image"], sat.inputs["Image"]); L(sat.outputs["Image"], gl.inputs["Image"])
+    L(rl.outputs["Image"], zero.inputs[0]); L(zero.outputs[0], em.inputs["Mask"])   # gives the mask the render's size
     L(em.outputs["Mask"], bl.inputs["Image"]); L(bl.outputs["Image"], mr.inputs[0])
     L(gl.outputs["Image"], mix.inputs[1]); L(mr.outputs[0], mix.inputs[2]); L(mix.outputs["Image"], comp.inputs["Image"])
 
