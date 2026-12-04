@@ -1,0 +1,4 @@
+build 0.4s engine=eevee
+frame 1: 68.0s
+frame 1000: 37.5s
+total 105.9s
