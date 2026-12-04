@@ -225,7 +225,7 @@ export class DWorld {
       for (let k = 0; k < 8; k++) { const dir = k % 2 ? 1 : -1, x = X + ((((t - T0) * 7 * dir + hh(k, 81) * 22) % 22) + 22) % 22 - 11; person("lap" + k, TOWNIE(k + 4), x, -10 - (k % 4) * 1.6, "neutral", { seed: 120 + k, mode: "stroll", phase: t * 3 + k, mirror: dir < 0 }); }
       if (nk > 0.02) { card("moon", 256, 256, drawMoon, [X - 10, 26, -70], 9, 9, { soft: true, op: nk }); for (let k = 0; k < 24; k++) card("star", 64, 64, drawStar, [X + (hh(k, 91) - 0.5) * 90, 16 + hh(k, 92) * 30, -75], 1.2, 1.2, { soft: true, op: nk * (0.6 + 0.4 * Math.sin(t * 3 + k)) });
         for (const [lx, lz] of [[X - 1.6, -7.2], [X + 1.7, -7.0]] as [number, number][]) card("flame", 128, 128, FLAME, [lx, 1.3, lz], 0.6, 0.6, { soft: true, op: nk }); }
-      text("FOR DAYS", [X, 3.2, -8], KW.days - 0.1, 2.4, "#ffd860", 1.6);
+      text("FOR DAYS", [X, 2.9, -7.6], KW.days - 0.1, 1.5, "#ffd860", 1.6);
     } else if (id === 6) { // dozens join her
       dancer("troffea", TROFFEA(), X, -6.0, "dazed", 1, 1, 1.1);
       const n = 1 + Math.floor(smooth(clamp01((t - T0 + 0.2) / (KW.joined + 0.4 - T0))) * 26);
@@ -260,7 +260,7 @@ export class DWorld {
       dancer("pat", TOWNIE(3), X - 3.4, -29.0, "dazed", 33, 1, 1.0); dancer("pat2", TOWNIE(6), X + 2.6, -29.6, "dazed", 36, 1, 1.0);
       if (id === 10) { if (t > KW.leaders - 0.1) text("THE COUNCIL", [X - 0.5, 3.0, -28.4], KW.leaders - 0.1, 2.0, "#ffffff", 1.1);
         text("HOT BLOOD", [X - 0.9, 2.45, -26.4], KW.hot - 0.1, 1.5, "#ff5040", 1.9); if (t > KW.hot - 0.1) card("flame", 128, 128, FLAME, [X - 0.55, 2.0, -25.9], 0.35, 0.35, { soft: true }); }
-      else { text("MORE DANCING", [X - 1.0, 2.3, -26.3], KW.more - 0.1, 1.2, "#ffd860", 1.8); if (t > KW.dancing2) notes([X - 1.1, 1.9, -25.8], 6, KW.dancing2, 1.4); sparkle([X - 0.75, 2.05, -25.8], 0.3, KW.more); }
+      else { text("MORE DANCING", [X - 1.05, 2.2, -26.1], KW.more - 0.1, 0.78, "#ffd860", 1.8); if (t > KW.dancing2) notes([X - 1.1, 1.9, -25.8], 6, KW.dancing2, 1.4); sparkle([X - 0.75, 2.05, -25.8], 0.3, KW.more); }
     } else if (id === 12) { // guildhalls open, the stage goes up, musicians, strong men holding the dancers up
       if (t > KW.open + 0.3) for (let k = 0; k < 6; k++) { const u = clamp01((t - KW.open - 0.3 - k * 0.25) / 2.2); if (u <= 0) continue;
         dancer("gh" + k, TOWNIE(k + 6), X + 11.4 - u * 4.0 - (k % 2) * 0.6, -13.4 - (k % 3) * 0.6 + 0.6, "dazed", 36 + k, 1, 1.0, { mirror: true }); }
