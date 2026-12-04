@@ -76,7 +76,7 @@ def build(extra):
     M.box("ground_out", (-80, 8, -9.2), (80, 140, -9.0), M.mat("ground_out", "#7a9a5a", rough=1.0))
     M.box("street_out", (-80, 12, -8.99), (80, 18, -8.98), M.mat("road", "#5a5a5e", rough=0.9))
     # ---------------- people ----------------
-    mom_o = T.Outfit(top="#f08ca0", legs="#2a3a5a", shoes="#f4f4f4", skin="#f6d0ac", hair="#1c1410", hair_style="bob", dress=True, buttons="#ffffff", collar="#ffffff")
+    mom_o = T.Outfit(top="#f08ca0", legs="#2a3a5a", shoes="#f4f4f4", skin="#fbf1e6", hair="#1c1410", hair_style="bob", dress=True, buttons="#ffffff", collar="#ffffff")
     mom = T.Toon("mom", mom_o, (0.05, 0.35, 0), rot_z=math.radians(-6))
     mom.set_arms((0.0, 1.0), (0.0, 1.0))
     baby = T.baby_bundle("baby", (0.0, -0.21, 0.93), mom.body, awake=True)

@@ -155,18 +155,18 @@ def build(extra):
     O = ORG
     # ---------------- people ----------------
     M.collection("ROOM")
-    mom_o = T.Outfit(top="#f08ca0", legs="#2a3a5a", shoes="#f4f4f4", skin="#f6d0ac", hair="#1c1410", hair_style="bob", dress=True, buttons="#ffffff", collar="#ffffff")
+    mom_o = T.Outfit(top="#f08ca0", legs="#2a3a5a", shoes="#f4f4f4", skin="#fbf1e6", hair="#1c1410", hair_style="bob", dress=True, buttons="#ffffff", collar="#ffffff")
     mom = T.Toon("mom", mom_o, O["ROOM"] + V(0.05, 0.35, 0))
     babyR = T.baby_bundle("babyR", (0.0, -0.21, 0.93), mom.body, awake=True)
     babyC = T.baby_bundle("babyC", O["ROOM"] + V(1.35, 1.12, 0.62), None, awake=True); babyC.rotation_euler = (-1.25, 0, 0)
     M.collection("RUB")
-    dust_o = T.Outfit(top="#b8aaa6", legs="#6a6a70", shoes="#9a968e", skin="#d8ccc0", hair="#4a4640", hair_style="bob", dress=True, buttons="#c8c4bc", collar="#d8d4cc")
+    dust_o = T.Outfit(top="#b8aaa6", legs="#6a6a70", shoes="#9a968e", skin="#e4dcd2", hair="#4a4640", hair_style="bob", dress=True, buttons="#c8c4bc", collar="#d8d4cc")
     momD = T.Toon("momD", dust_o, O["RUB"] + V(0.0, 1.2, 0))
     resc = []
     for k in range(7):
-        o = T.Outfit(top="#f06a1e", legs="#e85a14", shoes="#2a2a2a", skin=["#f2c9a6", "#e8bf9c", "#d9a47e", "#f0c8a0", "#e6c09a"][k % 5], helmet="#f2c230" if k % 3 != 1 else "#f4f4f4", buttons=None, stripes="#f4f0a0", build=1.08 if k % 4 == 3 else 1.0)
+        o = T.Outfit(top="#f06a1e", legs="#e85a14", shoes="#2a2a2a", skin=["#fbf1e6", "#f8ece0", "#f6e8dc", "#fbf1e6", "#f8ece0"][k % 5], helmet="#f2c230" if k % 3 != 1 else "#f4f4f4", buttons=None, stripes="#f4f0a0", build=1.08 if k % 4 == 3 else 1.0)
         resc.append(T.Toon("resc%d" % k, o, O["RUB"] + V(0, -0.4, 0)))
-    doc = T.Toon("doc", T.Outfit(top="#f6f6f4", legs="#3a4a6a", shoes="#1a1a1a", skin="#eec9a0", hair="#1c1410", hair_style="short", coat=True, buttons="#c8d0d8", collar="#f6f6f4", stetho=True), O["RUB"] + V(0.1, -0.4, 0))
+    doc = T.Toon("doc", T.Outfit(top="#f6f6f4", legs="#3a4a6a", shoes="#1a1a1a", skin="#fbf1e6", hair="#1c1410", hair_style="short", coat=True, buttons="#c8d0d8", collar="#f6f6f4", stetho=True), O["RUB"] + V(0.1, -0.4, 0))
     babyB = T.baby_bundle("babyB", O["RUB"] + V(0, 0, -5), None, awake=False)
     ghost = T.Toon("ghost", mom_o, O["RUB"] + V(0.1, 0.6, 0.35))
     ghost.set_arms((0.35, 0.6), (0.35, 0.6)); ghost.set_expr("smile_closed"); ghost.spirit(0.0)
@@ -175,7 +175,7 @@ def build(extra):
     walkers = []
     cols = ["#3a7ad8", "#e8443a", "#3fae6a", "#f2c230", "#6a4a7a", "#2a2a34", "#e87ab0", "#8a5a36"]
     for k in range(12):
-        o = T.Outfit(top=cols[k % 8], legs=["#2a2a40", "#3a3a40", "#4a3a2a"][k % 3], shoes="#1a1a1a", skin=["#f2c9a6", "#e8bf9c", "#d9a47e", "#f0c8a0"][k % 4],
+        o = T.Outfit(top=cols[k % 8], legs=["#2a2a40", "#3a3a40", "#4a3a2a"][k % 3], shoes="#1a1a1a", skin=["#fbf1e6", "#f8ece0", "#f6e8dc", "#fbf1e6"][k % 4],
                      hair=["#1c1410", "#2a1c14", "#8a8a8a"][k % 3], hair_style=["short", "bob", "bun"][k % 3], dress=k % 3 == 1, buttons="#f4f4f4" if k % 2 else None)
         walkers.append(T.Toon("walker%d" % k, o, O["TOWN"] + V(0, 0, 0), kid=(k % 5 == 4)))
     M.collection("FX")
@@ -192,13 +192,13 @@ def build(extra):
     W.update(mom=mom, momD=momD, resc=resc, doc=doc, walkers=walkers)
 
     MOODS = {   # sun dir (travel), sun colour, sun energy, sky top, sky horizon, sky strength, exposure
-        "morning": ((0.55, 0.75, -0.5), "#ffd8a8", 4.0, "#7aa0d8", "#f6e2cc", 1.1, 0.0),
+        "morning": ((0.55, 0.75, -0.5), "#ffd8a8", 4.6, "#7aa0d8", "#f6e2cc", 1.3, 0.25),
         "day": ((0.3, 0.6, -0.75), "#fff0d8", 4.5, "#5f90dc", "#e8eef0", 1.2, 0.0),
         "warm": ((-0.35, -1.0, -0.55), "#ffcf9a", 5.0, "#6a9ae0", "#ffe6cc", 1.3, 0.0),
         "quake": ((0.3, 0.6, -0.75), "#f8e8d0", 3.6, "#8a98b0", "#d8d0c4", 1.0, -0.1),
         "dust": ((0.3, 0.6, -0.6), "#e8d4b8", 3.0, "#a89a84", "#d0c2aa", 0.9, -0.2),
         "dark": ((0.3, 0.6, -0.6), "#a89880", 1.2, "#3a3630", "#5a5244", 0.4, -0.8),
-        "grey": ((0.4, 0.6, -0.65), "#e8e8ec", 2.4, "#9aa4b0", "#dcdad4", 1.0, -0.05),
+        "grey": ((0.4, 0.6, -0.65), "#eceaee", 3.2, "#9aa4b0", "#dcdad4", 1.2, 0.25),
         "gold": ((0.5, 0.4, -0.45), "#ffc880", 4.5, "#8a8ac0", "#ffd8a8", 1.2, 0.05),
     }
     world = bpy.context.scene.world
@@ -236,11 +236,11 @@ def build(extra):
         # ---- camera (after the people, so it can aim at them) ----
         if sid == 14:
             hp = head_w(momD); fp = hp
-            look.aim(cam, hp + V(0.55, -0.98, 0.12) + V(-0.06, 0.1, 0) * sm((t - T0) / (end(13) - T0)), hp + V(0, 0, -0.02)); cam.data.lens = 40
+            look.aim(cam, hp + V(0.75, -1.65, 0.18) + V(-0.08, 0.16, 0) * sm((t - T0) / (end(13) - T0)), hp + V(0, 0, -0.02)); cam.data.lens = 40
         elif sid in (17, 18):
             pp = ph.matrix_world.translation.copy(); fp = pp
             if sid == 17: look.aim(cam, pp + V(0.05, -0.34 + 0.06 * sm((t - T0) / (end(16) - T0)), 0.02), pp); cam.data.lens = 50
-            else: look.aim(cam, pp + V(0.0, -0.2 + 0.012 * sm((t - T0) / (end(17) - T0)), 0.0), pp + V(0, 0, -0.008)); cam.data.lens = 50
+            else: look.aim(cam, pp + V(0.0, -0.27 + 0.015 * sm((t - T0) / (end(17) - T0)), 0.0), pp + V(0, 0, -0.012)); cam.data.lens = 50
         else:
             pos, at, lens = cam_keys(CAMS[sid], t)
             look.aim(cam, o + pos, o + at); cam.data.lens = lens; fp = o + at
@@ -427,7 +427,7 @@ def build(extra):
             bpy.context.view_layer.update()
             hw = r0.body.matrix_world @ V(0.0, -0.21, 0.93)
             babyB.location = (o + V(0.05, 0.55, 0.18)).lerp(hw, lift); babyB.rotation_euler = (lerp(-1.1, 0.25, lift), 0, 0.1)
-            glows.place(hw + V(0.0, -0.1, 0.0), 1.0 * lift, 0.5 * lift, cam=cam)
+            glows.place(hw + V(0.0, -0.1, 0.0), 0.8 * lift, 0.28 * lift, cam=cam)
             stars.place(hw + V(0.22, -0.12, 0.22), 0.12 * sm((t - KW["scratch"]) * 3), 1 - sm((t - KW["scratch"] - 0.8) / 0.4), rot=t, cam=cam)
             stars.place(hw + V(-0.2, -0.12, 0.18), 0.1 * sm((t - KW["asleep"]) * 3), 1 - sm((t - KW["asleep"] - 0.8) / 0.4), rot=-t, cam=cam)
         elif sid == 16:

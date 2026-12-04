@@ -46,9 +46,34 @@ def engine(sc, name="eevee", extra=None):
         _try(e, "volumetric_end", 40.0)
         _try(e, "use_bokeh_jittered", False)
         _try(e, "bokeh_max_size", 60.0)
+    from . import mat as M
     vs = sc.view_settings
-    _try(vs, "view_transform", "AgX"); _try(vs, "look", "AgX - Punchy"); _try(vs, "exposure", float(extra.get("exposure", 0.0)))
+    if M.TOON:   # flat colours exactly as painted
+        _try(vs, "view_transform", "Standard"); _try(vs, "look", "None")
+        freestyle(sc, float(extra.get("line", 2.2)))
+    else:
+        _try(vs, "view_transform", "AgX"); _try(vs, "look", "AgX - Punchy")
+    _try(vs, "exposure", float(extra.get("exposure", 0.0)))
     grade(sc, extra)
+
+
+def freestyle(sc, px=2.2):
+    """black ink lines on silhouettes, creases and borders of the world (the characters also carry hull ink)"""
+    r = sc.render
+    r.use_freestyle = True; r.line_thickness_mode = "ABSOLUTE"; r.line_thickness = px * r.resolution_percentage / 100
+    vl = sc.view_layers[0]; vl.use_freestyle = True
+    fs = vl.freestyle_settings
+    _try(fs, "crease_angle", 2.2)   # ~126 degrees
+    ls = fs.linesets[0] if len(fs.linesets) else fs.linesets.new("ink")
+    ls.select_by_visibility = True; ls.visibility = "VISIBLE"
+    ls.select_by_edge_types = True
+    for k in ("select_silhouette", "select_border", "select_crease", "select_external_contour"):
+        _try(ls, k, True)
+    for k in ("select_contour", "select_suggestive_contour", "select_ridge_valley", "select_material_boundary", "select_edge_mark"):
+        _try(ls, k, False)
+    st = ls.linestyle
+    st.color = (0.04, 0.03, 0.05); st.thickness = 1.0; st.alpha = 1.0
+    _try(st, "caps", "ROUND")
 
 
 def grade(sc, extra=None):
@@ -64,7 +89,7 @@ def grade(sc, extra=None):
         except Exception:
             try: setattr(cb, sock, v + (1.0,))
             except Exception as e: print("[grade]", sock, e)
-    k = float(extra.get("grade", 1.6))
+    k = float(extra.get("grade", 0.5))
     setc("lift", (1.0 - 0.05 * k, 0.98 - 0.02 * k, 1.0 + 0.08 * k))
     setc("gamma", (1.0 + 0.02 * k, 1.0, 1.0 - 0.03 * k))
     setc("gain", (1.0 + 0.08 * k, 1.0 + 0.01 * k, 1.0 - 0.07 * k))
@@ -84,7 +109,8 @@ def grade(sc, extra=None):
     L(rl.outputs["Image"], cb.inputs["Image"]); L(cb.outputs["Image"], sat.inputs["Image"]); L(sat.outputs["Image"], gl.inputs["Image"])
     L(rl.outputs["Image"], zero.inputs[0]); L(zero.outputs[0], em.inputs["Mask"])   # gives the mask the render's size
     L(em.outputs["Mask"], bl.inputs["Image"]); L(bl.outputs["Image"], mr.inputs[0])
-    L(gl.outputs["Image"], mix.inputs[1]); L(mr.outputs[0], mix.inputs[2]); L(mix.outputs["Image"], comp.inputs["Image"])
+    # (the ellipse-mask vignette came out as a small bright oval in the middle of the frame, so it is not used)
+    L(gl.outputs["Image"], comp.inputs["Image"])
 
 
 def camera(loc, look_at, lens=35.0, fstop=2.8, focus=None, name="Cam"):

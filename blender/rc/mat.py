@@ -35,9 +35,46 @@ def srgb(h):
     return tuple((x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for x in c) + (1.0,)
 
 
+TOON = True                       # flat two-tone cartoon shading (EEVEE): peach lit side, blue-violet shadow side
+LIT = (1.0, 0.94, 0.86)
+SHADE = (0.46, 0.47, 0.82)
+BAND = 0.32                       # light level where shadow turns to lit
+
+
+def _toon_tree(m, col, img=None, emit=0.0):
+    """Diffuse(white) -> Shader to RGB -> grey -> ramp -> mix(base*SHADE, base*LIT) -> Emission.  Returns (nt, colour socket, emission node)."""
+    nt = m.node_tree
+    for nd in list(nt.nodes): nt.nodes.remove(nd)
+    out = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Strength"].default_value = 1.0 + emit * 0.3
+    dif = nt.nodes.new("ShaderNodeBsdfDiffuse"); dif.inputs["Color"].default_value = (1, 1, 1, 1)
+    s2r = nt.nodes.new("ShaderNodeShaderToRGB"); bw = nt.nodes.new("ShaderNodeRGBToBW"); rp = nt.nodes.new("ShaderNodeValToRGB")
+    rp.color_ramp.interpolation = "EASE"
+    rp.color_ramp.elements[0].position = BAND - 0.04; rp.color_ramp.elements[0].color = (0, 0, 0, 1)
+    rp.color_ramp.elements[1].position = BAND + 0.04; rp.color_ramp.elements[1].color = (1, 1, 1, 1)
+    nt.links.new(dif.outputs[0], s2r.inputs[0]); nt.links.new(s2r.outputs["Color"], bw.inputs[0]); nt.links.new(bw.outputs[0], rp.inputs[0])
+    if img is not None:
+        tx = nt.nodes.new("ShaderNodeTexImage"); tx.image = img; base = tx.outputs["Color"]
+    else:
+        rgb = nt.nodes.new("ShaderNodeRGB"); rgb.outputs[0].default_value = srgb(col); base = rgb.outputs[0]
+    def mul(a, tint):
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs[0].default_value = 1.0
+        nt.links.new(a, mx.inputs[6]); mx.inputs[7].default_value = tuple(tint) + (1.0,)
+        return mx.outputs[2]
+    lit, sh = mul(base, LIT), mul(base, SHADE)
+    fin = nt.nodes.new("ShaderNodeMix"); fin.data_type = "RGBA"
+    nt.links.new(rp.outputs["Color"], fin.inputs[0]); nt.links.new(sh, fin.inputs[6]); nt.links.new(lit, fin.inputs[7])
+    nt.links.new(fin.outputs[2], em.inputs["Color"]); nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return nt, fin.outputs[2], em
+
+
 def mat(name, col, rough=0.7, spec=0.25, emit=0.0, sheen=0.0, sss=0.0, img=None, metal=0.0, alpha=1.0):
     key = name
     if key in _M: return _M[key]
+    if TOON:
+        m = bpy.data.materials.new(name); m.use_nodes = True
+        _toon_tree(m, col, img, emit)
+        m.diffuse_color = srgb(col); _M[key] = m
+        return m
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; p = nt.nodes["Principled BSDF"]
     c = srgb(col)
@@ -66,6 +103,15 @@ def mat(name, col, rough=0.7, spec=0.25, emit=0.0, sheen=0.0, sss=0.0, img=None,
 def fog_mat(name, col, haze="#c8d8e4", d0=60.0, d1=500.0, k=0.85, rough=0.95):
     """a material that fades toward the haze colour with distance from the camera (aerial perspective)"""
     if name in _M: return _M[name]
+    if TOON:
+        m = bpy.data.materials.new(name); m.use_nodes = True
+        nt, c, em = _toon_tree(m, col)
+        cd = nt.nodes.new("ShaderNodeCameraData"); mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value = d0; mr.inputs["From Max"].default_value = d1; mr.inputs["To Max"].default_value = k
+        mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.inputs[7].default_value = srgb(haze)
+        nt.links.new(cd.outputs["View Distance"], mr.inputs["Value"]); nt.links.new(mr.outputs["Result"], mx.inputs[0])
+        nt.links.new(c, mx.inputs[6]); nt.links.new(mx.outputs[2], em.inputs["Color"])
+        _M[name] = m; return m
     m = mat(name, col, rough=rough, spec=0.05); nt = m.node_tree; p = nt.nodes["Principled BSDF"]
     cd = nt.nodes.new("ShaderNodeCameraData"); mr = nt.nodes.new("ShaderNodeMapRange")
     mr.inputs["From Min"].default_value = d0; mr.inputs["From Max"].default_value = d1; mr.inputs["To Max"].default_value = k

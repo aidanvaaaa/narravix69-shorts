@@ -7,11 +7,11 @@ from mathutils import Vector, Quaternion, Euler
 from . import mat as M
 
 HEAD = (0.27, 0.235, 0.255)     # half width / depth / height (wider than tall)
-INKT = 0.011
+INKT = 0.014
 
 
 class Outfit:
-    def __init__(self, top="#e87a8a", legs="#2a3a5a", shoes="#f4f4f4", skin="#f6d2b0", hair=None, hair_style="bob",
+    def __init__(self, top="#e87a8a", legs="#2a3a5a", shoes="#f4f4f4", skin="#fbf1e6", hair=None, hair_style="bob",
                  cap=None, dress=False, buttons="#ffffff", collar=None, apron=None, build=1.0, height=1.0, sleeve=None,
                  helmet=None, coat=False, stripes=None, stetho=False):
         self.__dict__.update(locals()); del self.__dict__["self"]
@@ -347,7 +347,7 @@ def baby_bundle(name, loc, parent=None, awake=False, scale=1.0):
     _sphere_uv(q)
     trim = M.mat("quilt_trim", "#f2c230", rough=0.8, sheen=0.4)
     M.torus(name + "_trim", 0.085, 0.022, (0, -0.045, 0.07), trim, root, rot=(1.25, 0, 0), ink=0.006)
-    skin = M.mat("babyskin", "#f8d8bc", rough=0.65, spec=0.1)
+    skin = M.mat("babyskin", "#fdf3ea", rough=0.65, spec=0.1)
     h = bpy.data.objects.new(name + "_head", None); M.link(h, root); h.location = (0, -0.05, 0.085)
     M.ellipsoid(name + "_skull", (0.075, 0.065, 0.07), (0, 0, 0), skin, h, ink=0.007)
     ink = M.mat("faceink", "#120c14")
