@@ -80,7 +80,7 @@ const CAMS: Key[][] = [
   // 14 He learns the rules. (Lefty wags a finger at the bar)
   glide(13, cam(T, [0.55, 1.62, -9.65], [-2.0, 1.4, -11.3], 40, 0), cam(T, [0.35, 1.6, -9.8], [-2.0, 1.4, -11.3], 38, 0.02)),
   // 15 Captain Sonny Black even wants to make him an official member. (low angle on Sonny)
-  glide(14, cam(T, [0.2, 0.95, -15.95], [0.7, 1.85, -18.5], 40, -0.05), cam(T, [0.25, 1.0, -16.2], [0.7, 1.9, -18.5], 38, -0.06)),
+  glide(14, cam(T, [0.2, 1.05, -15.95], [0.7, 1.35, -18.5], 40, -0.05), cam(T, [0.25, 1.08, -16.2], [0.7, 1.4, -18.5], 38, -0.06)),
   // 16 Then Sonny gives Donnie a job. (across the table)
   glide(15, cam(T, [2.7, 1.6, -15.9], [-0.3, 1.3, -17.3], 48, 0.02), cam(T, [2.4, 1.55, -16.05], [-0.3, 1.3, -17.3], 46, 0.02)),
   // 17 Kill a rival. (extreme close on Donnie)
