@@ -298,12 +298,15 @@ class Toon:
             p, _ = surf(sx * 0.1, -0.005 - u * 0.12, out=0.01)
             ob.location = p; k3 = 1 - u * 0.3; ob.scale = (0.014 * k3, 0.01 * k3, 0.02 * k3)
             ob.hide_render = not on
+            for c in ob.children: c.hide_render = not on
 
     def show(self, flag=True):
         for ob in [self.root] + list(self.root.children_recursive):
             ob.hide_render = not flag
         if flag and hasattr(self, "_tears"):
-            for ob in self._tears: ob.hide_render = True
+            for ob in self._tears:
+                ob.hide_render = True
+                for c in ob.children: c.hide_render = True
 
     def spirit(self, alpha):
         """turn every material of this character into a warm glowing see-through version"""

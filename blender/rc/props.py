@@ -20,7 +20,13 @@ def world_sky(top="#5f8fd0", hor="#f3dcc4", strength=1.0, sun_dir=None):
     ramp.color_ramp.elements[1].position = 0.45; ramp.color_ramp.elements[1].color = M.srgb(top)
     nt.links.new(sep.outputs["Z"], ramp.inputs[0]); nt.links.new(ramp.outputs[0], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = strength
-    nt.links.new(bg.outputs[0], out.inputs["Surface"])
+    # the sky shows at full brightness to the camera but lights the world only a little, so shadows stay in the
+    # blue shadow tone of the toon shading
+    amb = nt.nodes.new("ShaderNodeBackground"); amb.name = "ambient"; amb.inputs["Strength"].default_value = 0.12
+    nt.links.new(ramp.outputs[0], amb.inputs["Color"])
+    lp = nt.nodes.new("ShaderNodeLightPath"); mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Camera Ray"], mx.inputs[0]); nt.links.new(amb.outputs[0], mx.inputs[1]); nt.links.new(bg.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs["Surface"])
     return w
 
 

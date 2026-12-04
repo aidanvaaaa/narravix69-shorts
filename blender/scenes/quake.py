@@ -192,17 +192,17 @@ def build(extra):
     W.update(mom=mom, momD=momD, resc=resc, doc=doc, walkers=walkers)
 
     MOODS = {   # sun dir (travel), sun colour, sun energy, sky top, sky horizon, sky strength, exposure
-        "morning": ((0.55, 0.75, -0.5), "#ffd8a8", 4.6, "#7aa0d8", "#f6e2cc", 1.3, 0.25),
-        "day": ((0.3, 0.6, -0.75), "#fff0d8", 4.5, "#5f90dc", "#e8eef0", 1.2, 0.0),
+        "morning": ((0.75, 0.5, -0.42), "#ffd8a8", 4.6, "#7aa0d8", "#f6e2cc", 1.3, 0.25),
+        "day": ((0.8, 0.4, -0.45), "#fff0d8", 4.5, "#5f90dc", "#e8eef0", 1.2, 0.0),
         "warm": ((-0.35, -1.0, -0.55), "#ffcf9a", 5.0, "#6a9ae0", "#ffe6cc", 1.3, 0.0),
         "quake": ((0.3, 0.6, -0.75), "#f8e8d0", 3.6, "#8a98b0", "#d8d0c4", 1.0, -0.1),
         "dust": ((0.3, 0.6, -0.6), "#e8d4b8", 3.0, "#a89a84", "#d0c2aa", 0.9, -0.2),
         "dark": ((0.3, 0.6, -0.6), "#a89880", 1.2, "#3a3630", "#5a5244", 0.4, -0.8),
-        "grey": ((0.4, 0.6, -0.65), "#eceaee", 3.2, "#9aa4b0", "#dcdad4", 1.2, 0.25),
+        "grey": ((0.7, 0.45, -0.5), "#eceaee", 3.2, "#9aa4b0", "#dcdad4", 1.2, 0.25),
         "gold": ((0.5, 0.4, -0.45), "#ffc880", 4.5, "#8a8ac0", "#ffd8a8", 1.2, 0.05),
     }
     world = bpy.context.scene.world
-    ramp = [n for n in world.node_tree.nodes if n.type == "VALTORGB"][0]; bg = [n for n in world.node_tree.nodes if n.type == "BACKGROUND"][0]
+    ramp = [n for n in world.node_tree.nodes if n.type == "VALTORGB"][0]; bg = [n for n in world.node_tree.nodes if n.type == "BACKGROUND" and n.name != "ambient"][0]
     colls = {k: bpy.data.collections[k] for k in ("TOWN", "ROOM", "RUB")}
     HOLD = (0.0, 1.0)
 

@@ -36,9 +36,9 @@ def srgb(h):
 
 
 TOON = True                       # flat two-tone cartoon shading (EEVEE): peach lit side, blue-violet shadow side
-LIT = (1.0, 0.94, 0.86)
-SHADE = (0.46, 0.47, 0.82)
-BAND = 0.32                       # light level where shadow turns to lit
+LIT = (1.0, 0.93, 0.84)
+SHADE = (0.42, 0.44, 0.84)
+BAND = 0.4                       # light level where shadow turns to lit
 
 
 def _toon_tree(m, col, img=None, emit=0.0):
