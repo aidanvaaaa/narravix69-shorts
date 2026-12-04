@@ -13,7 +13,7 @@ INKT = 0.011
 class Outfit:
     def __init__(self, top="#e87a8a", legs="#2a3a5a", shoes="#f4f4f4", skin="#f6d2b0", hair=None, hair_style="bob",
                  cap=None, dress=False, buttons="#ffffff", collar=None, apron=None, build=1.0, height=1.0, sleeve=None,
-                 helmet=None, coat=False):
+                 helmet=None, coat=False, stripes=None, stetho=False):
         self.__dict__.update(locals()); del self.__dict__["self"]
 
 
@@ -54,12 +54,13 @@ class Toon:
         self._torso()
         self.head = bpy.data.objects.new(name + "_head", None); M.link(self.head, self.body)
         self.head.location = (0, 0.0, self.chest + HEAD[2] * 0.82)
-        self.skin = M.mat("skin_" + o.skin, o.skin, rough=0.7, spec=0.1, sss=0.15)
+        self.skin = M.mat("skin_" + o.skin, o.skin, rough=0.7, spec=0.1)
         self.headmesh = M.ellipsoid(name + "_skull", HEAD, (0, 0, 0), self.skin, self.head, ink=INKT)
         self._hair()
         self.face = []; self.expr = None; self.blink = False
         self.inkm = M.mat("faceink", "#120c14", rough=0.4, spec=0.4)
         self._legs(); self._arms_build()
+        self.mode = "stand"; self.body_z = 0.0
         self.set_expr("neutral")
 
     # ---------- body ----------
@@ -86,6 +87,16 @@ class Toon:
                 c.location = (sx * 0.012, -0.13 * o.build, self.chest - 0.0)
                 sol = c.modifiers.new("s", "SOLIDIFY"); sol.thickness = 0.012
                 M.outline(c, 0.006)
+        if o.stripes:   # reflective bands on a rescue suit
+            stm = M.mat("stripe_" + o.stripes, o.stripes, rough=0.3, spec=0.6, emit=0.15)
+            for z in (zc - 0.08, zc + 0.12):
+                k = math.sqrt(max(0.05, 1 - ((z - zc) / hz) ** 2))
+                b = M.cyl(n + "_band%.2f" % z, w * k * 1.03, 0.035, (0, 0, z), stm, self.body, seg=32, r2=w * k * 1.03, cap=False)
+                b.scale = (1, 0.145 * o.build / w, 1)
+        if o.stetho:
+            sm = M.mat("stetho", "#2a2a30", rough=0.4)
+            M.tube(n + "_stetho", [(-0.09, -0.11, self.chest + 0.02), (-0.07, -0.15, self.chest - 0.16), (0.0, -0.165, self.chest - 0.26), (0.07, -0.15, self.chest - 0.16), (0.09, -0.11, self.chest + 0.02)], 0.008, sm, self.body)
+            M.cyl(n + "_stetho_bell", 0.025, 0.012, (0.0, -0.17, self.chest - 0.27), M.mat("chrome", "#d8d8dc", rough=0.2, metal=0.9), self.body, rot=(math.pi / 2, 0, 0), seg=16)
         if o.buttons:
             bm = M.mat("btn_" + o.buttons, o.buttons, rough=0.4, spec=0.5)
             for k in range(3):
@@ -127,9 +138,10 @@ class Toon:
         return [sh, el, ha]
 
     def set_arms(self, left=(0.0, 0.0), right=None):
+        """each arm: (raise, forward) or an explicit [shoulder, elbow, hand] list in body space"""
         right = right if right is not None else left
         for sx, pose in ((-1, left), (1, right)):
-            pts = self._arm_pts(sx, pose)
+            pts = [Vector(p) for p in pose] if len(pose) == 3 else self._arm_pts(sx, pose)
             t, h = self.arms[sx]
             M.set_tube(t, pts); h.location = pts[-1]
 
@@ -235,11 +247,92 @@ class Toon:
             pts = [surf(mw * u, mz + mc * 0.03 * (u * u - 0.3), out=0.005)[0] for u in (-1, -0.5, 0, 0.5, 1)]
             F.append(M.tube(n + "mouth", pts, 0.0075, ink, self.head))
 
+    def shoulder(self, sx):
+        return Vector((sx * 0.165 * self.o.build, 0, self.chest - 0.06))
+
+    # ---------- body modes ----------
+    def set_mode(self, mode="stand", k=1.0):
+        """stand | sit (on a seat ~0.45 high) | kneel (on both knees);  k blends from standing"""
+        self.mode = mode
+        drop = {"stand": 0.0, "sit": 0.14, "kneel": 0.3}[mode] * k
+        self.drop = drop
+        hipz = self.hip + 0.05
+        for (t, sh), sx in zip(self.legs, (-1, 1)):
+            if mode == "sit":
+                pts = [(sx * 0.07, 0, hipz), (sx * 0.08, -0.36 * k, hipz - 0.02 * k + (1 - k) * -0.25), (sx * 0.09, -0.4 * k, 0.05 + drop)]
+                sh.location = (sx * 0.09, -0.43 * k - 0.03, 0.035 + drop)
+            elif mode == "kneel":
+                pts = [(sx * 0.07, 0, hipz), (sx * 0.08, -0.16 * k, 0.07 + drop * (1 - k) + drop), (sx * 0.08, 0.2 * k, 0.05 + drop)]
+                sh.location = (sx * 0.085, 0.26 * k - 0.03 * (1 - k), 0.035 + drop)
+            else:
+                pts = [(sx * 0.07, 0, self.hip + 0.05), (sx * 0.075, 0, self.hip * 0.5), (sx * 0.08, 0, 0.05)]
+                sh.location = (sx * 0.085, -0.03, 0.035)
+            M.set_tube(t, [Vector(p) for p in pts])
+        self.body_z = -drop
+
+    def walk(self, phase, stride=1.0, run=False):
+        """leg + arm swing; phase in cycles (1.0 = two steps)"""
+        a = phase * 2 * math.pi; amp = (0.2 if run else 0.13) * stride
+        for (t, sh), sx in zip(self.legs, (-1, 1)):
+            sw = math.sin(a + (0 if sx < 0 else math.pi)); lift = max(0.0, math.cos(a + (0 if sx < 0 else math.pi))) * (0.12 if run else 0.06) * stride
+            foot = Vector((sx * 0.08, -sw * amp, 0.05 + lift))
+            knee = Vector((sx * 0.075, -sw * amp * 0.5 - 0.03 - lift * 0.5, self.hip * 0.5 + lift * 0.5))
+            M.set_tube(t, [Vector((sx * 0.07, 0, self.hip + 0.05)), knee, foot])
+            sh.location = foot + Vector((0.005 * sx, -0.03, -0.015))
+        r = 0.35 if run else 0.18
+        self.set_arms((-0.15 + (0.3 if run else 0.0), 0.0), (-0.15 + (0.3 if run else 0.0), 0.0))
+        for sx in (-1, 1):
+            t, h = self.arms[sx]
+            sh0 = self.shoulder(sx); sw = math.sin(a + (math.pi if sx < 0 else 0)) * r
+            pts = [sh0, sh0 + Vector((sx * 0.06, -sw * 0.15, -0.17)), sh0 + Vector((sx * 0.09, -sw * 0.3, -0.34 + abs(sw) * 0.08))]
+            M.set_tube(t, pts); h.location = pts[-1]
+        self.body_z = abs(math.sin(a)) * (0.03 if run else 0.012)
+
+    def tears(self, t, on=True):
+        """two drops running down the cheeks (cycle 0.9 s)"""
+        if not hasattr(self, "_tears"):
+            tm = M.mat("tear", "#8fd0ff", rough=0.05, spec=0.9, emit=0.3)
+            self._tears = [M.ellipsoid(self.name + "_tear%d" % sx, (0.014, 0.01, 0.02), (0, 0, 0), tm, self.head, seg=12, ring=8, ink=0.003) for sx in (-1, 1)]
+        for k, (ob, sx) in enumerate(zip(self._tears, (-1, 1))):
+            u = ((t + k * 0.45) % 0.9) / 0.9
+            p, _ = surf(sx * 0.1, -0.005 - u * 0.12, out=0.01)
+            ob.location = p; ob.scale = (1 - u * 0.3,) * 3
+            ob.hide_render = not on
+
+    def show(self, flag=True):
+        for ob in [self.root] + list(self.root.children_recursive):
+            ob.hide_render = not flag
+        if flag and hasattr(self, "_tears"):
+            for ob in self._tears: ob.hide_render = True
+
+    def spirit(self, alpha):
+        """turn every material of this character into a warm glowing see-through version"""
+        if not hasattr(self, "_spm"):
+            m = bpy.data.materials.new(self.name + "_spirit"); m.use_nodes = True; nt = m.node_tree
+            for nd in list(nt.nodes): nt.nodes.remove(nd)
+            o = nt.nodes.new("ShaderNodeOutputMaterial"); e = nt.nodes.new("ShaderNodeEmission"); e.inputs["Color"].default_value = (1.0, 0.86, 0.68, 1); e.inputs["Strength"].default_value = 1.6
+            tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader")
+            nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(e.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs["Surface"])
+            try: m.surface_render_method = "BLENDED"
+            except Exception: pass
+            fm = m.copy(); fm.node_tree.nodes["Emission"].inputs["Color"].default_value = (0.32, 0.18, 0.14, 1); fm.node_tree.nodes["Emission"].inputs["Strength"].default_value = 1.0
+            self._spm = m; self._spmix = [mx, fm.node_tree.nodes["Mix Shader"]]
+            for ob in list(self.root.children_recursive):
+                if ob.name.endswith("_ink"): bpy.data.objects.remove(ob, do_unlink=True)
+            for ob in [self.root] + list(self.root.children_recursive):
+                if ob.type in ("MESH", "CURVE"):
+                    if len(ob.material_slots) == 0: continue
+                    face = "_f" in ob.name[len(self.name):len(self.name) + 2]
+                    for sl in ob.material_slots: sl.link = "OBJECT"; sl.material = fm if face else m
+                    try: ob.visible_shadow = False
+                    except Exception: pass
+        for mx in self._spmix: mx.inputs[0].default_value = max(0.0, min(1.0, alpha))
+
     # ---------- per-frame pose ----------
-    def pose(self, t, breathe=1.0, tilt=0.0, nod=0.0, turn=0.0, lean=0.0, sway=0.0):
+    def pose(self, t, breathe=1.0, tilt=0.0, nod=0.0, turn=0.0, lean=0.0, sway=0.0, shake=0.0):
         b = math.sin(t * 2.2) * 0.012 * breathe
-        self.torso.scale.z = self.torso.scale.z  # (kept)
-        self.body.location.z = b * 0.4
+        self.body.location.z = b * 0.4 + getattr(self, "body_z", 0.0)
+        self.body.location.x = math.sin(t * 37) * shake
         self.head.rotation_euler = (nod + math.sin(t * 1.3) * 0.02 * breathe, tilt + math.sin(t * 0.9) * 0.025 * breathe, turn)
         self.body.rotation_euler = (lean, sway + math.sin(t * 0.7) * 0.01 * breathe, 0)
 
@@ -254,7 +347,7 @@ def baby_bundle(name, loc, parent=None, awake=False, scale=1.0):
     _sphere_uv(q)
     trim = M.mat("quilt_trim", "#f2c230", rough=0.8, sheen=0.4)
     M.torus(name + "_trim", 0.085, 0.022, (0, -0.045, 0.07), trim, root, rot=(1.25, 0, 0), ink=0.006)
-    skin = M.mat("babyskin", "#f8d8bc", rough=0.55, sss=0.2)
+    skin = M.mat("babyskin", "#f8d8bc", rough=0.65, spec=0.1)
     h = bpy.data.objects.new(name + "_head", None); M.link(h, root); h.location = (0, -0.05, 0.085)
     M.ellipsoid(name + "_skull", (0.075, 0.065, 0.07), (0, 0, 0), skin, h, ink=0.007)
     ink = M.mat("faceink", "#120c14")

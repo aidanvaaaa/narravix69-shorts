@@ -8,8 +8,22 @@ _M = {}
 INK = (0.03, 0.02, 0.035)
 
 
+COLL = None
+
+
+def collection(name):
+    """make (or reuse) a child collection of the scene; new objects without a parent go there"""
+    global COLL
+    c = bpy.data.collections.get(name)
+    if c is None:
+        c = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(c)
+    COLL = c
+    return c
+
+
 def link(ob, parent=None):
-    bpy.context.scene.collection.objects.link(ob)
+    coll = parent.users_collection[0] if (parent is not None and parent.users_collection) else None
+    (coll or COLL or bpy.context.scene.collection).objects.link(ob)
     if parent is not None: ob.parent = parent
     return ob
 
@@ -47,6 +61,21 @@ def mat(name, col, rough=0.7, spec=0.25, emit=0.0, sheen=0.0, sss=0.0, img=None,
     m.diffuse_color = c
     _M[key] = m
     return m
+
+
+def fog_mat(name, col, haze="#c8d8e4", d0=60.0, d1=500.0, k=0.85, rough=0.95):
+    """a material that fades toward the haze colour with distance from the camera (aerial perspective)"""
+    if name in _M: return _M[name]
+    m = mat(name, col, rough=rough, spec=0.05); nt = m.node_tree; p = nt.nodes["Principled BSDF"]
+    cd = nt.nodes.new("ShaderNodeCameraData"); mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = d0; mr.inputs["From Max"].default_value = d1; mr.inputs["To Max"].default_value = k
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+    mx.inputs[6].default_value = srgb(col); mx.inputs[7].default_value = srgb(haze)
+    nt.links.new(cd.outputs["View Distance"], mr.inputs["Value"]); nt.links.new(mr.outputs["Result"], mx.inputs["Factor"])
+    nt.links.new(mx.outputs[2], p.inputs["Base Color"])
+    p.inputs["Emission Color"].default_value = srgb(haze); nt.links.new(mx.outputs[2], p.inputs["Emission Color"])
+    nt.links.new(mr.outputs["Result"], p.inputs["Emission Strength"])
+    _M[name] = m; return m
 
 
 def emission(name, col, strength=1.0, img=None):
@@ -95,7 +124,7 @@ def outline(ob, t=0.012, col=INK):
     o.parent = ob; o.matrix_parent_inverse.identity(); o.location = (0, 0, 0); o.rotation_euler = (0, 0, 0); o.rotation_mode = "XYZ"; o.scale = (1, 1, 1)
     try: o.visible_shadow = False
     except Exception: pass
-    bpy.context.scene.collection.objects.link(o)
+    (ob.users_collection[0] if ob.users_collection else bpy.context.scene.collection).objects.link(o)
     return o
 
 

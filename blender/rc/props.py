@@ -326,7 +326,7 @@ def curtains(x0, x1, ztop, y, col="#e88aa0", parent=None, h=1.5, seed=1):
     return out
 
 
-def mountains(center, n=9, rmin=60, rmax=160, seed=4, col="#4f8a52", far="#8ab0a8", parent=None):
+def mountains(center, n=9, rmin=60, rmax=160, seed=4, col="#4f8a52", far="#8ab0a8", parent=None, haze="#d8e4ec"):
     """steep green karst peaks (cones with noise), lighter with distance"""
     rnd = random.Random(seed)
     import bmesh
@@ -334,7 +334,7 @@ def mountains(center, n=9, rmin=60, rmax=160, seed=4, col="#4f8a52", far="#8ab0a
     for k in range(n):
         a = math.radians(rnd.uniform(-60, 60)); r = rnd.uniform(rmin, rmax)
         x, y = center[0] + math.sin(a) * r, center[1] + math.cos(a) * r
-        h = rnd.uniform(40, 90) * (r / rmin) ** 0.6; rad = h * rnd.uniform(0.35, 0.55)
+        h = rnd.uniform(28, 60) * (r / rmin) ** 0.7; rad = h * rnd.uniform(0.35, 0.55)
         me = bpy.data.meshes.new("peak"); bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=False, segments=24, radius1=rad, radius2=rad * 0.12, depth=h)
         bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=3, use_grid_fill=True)
@@ -345,7 +345,7 @@ def mountains(center, n=9, rmin=60, rmax=160, seed=4, col="#4f8a52", far="#8ab0a
         ob = bpy.data.objects.new("peak%d" % k, me); ob.location = (x, y, h / 2 - 2); M.link(ob, parent)
         t = (r - rmin) / max(1, rmax - rmin)
         c = M.hexf(col) * (1 - t) + M.hexf(far) * t
-        me.materials.append(M.mat("peak_%d" % k, "#%02x%02x%02x" % tuple(int(v * 255) for v in c), rough=0.95, spec=0.05))
+        me.materials.append(M.fog_mat("peak_%d_%d" % (seed, k), "#%02x%02x%02x" % tuple(int(v * 255) for v in c), haze, d0=rmin * 0.5, d1=rmax * 1.6, k=0.8))
         for p in me.polygons: p.use_smooth = True
         out.append(ob)
     return out
