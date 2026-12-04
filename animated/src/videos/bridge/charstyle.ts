@@ -68,4 +68,22 @@ export const PROTOTYPES: Prototype[] = [
       { name: "mailman", build: "tall", jacket: "#3a6ad8", pants: "#2a3a6a", boots: K, pocket: "#f2c230", hat: "cap", cap: "#2a4ab0", moustache: "#5a3a1a", stache: "handlebar", expr: "grin" },
       { name: "baker", build: "big", jacket: "#f6f6f6", pants: "#5a5a64", boots: W, pattern: "dots", patternCol: "#ff9ab8", scarf: "#ff6a8a", hat: "hair", hair: "#3a2414", hairStyle: "pompadour", expr: "smile" },
     ] },
+  { id: "G", name: "ANCIENT WARRIORS & RULERS", forVideos: "ancient history: Sparta, Rome, Egypt, Vikings, samurai, kings", style: { head: 1.0, legs: 1.1, body: 0.98, limbs: 1.15, outline: 1.15 },
+    cast: [
+      { name: "spartan", build: "tall", jacket: "#c8902a", pants: "#8a2a1a", boots: "#6a4a2a", armor: "bronze", cape: "#b81e1e", hat: "spartan", shield: "#c8902a", spear: true, beard: "#2a1c14", beardStyle: "full", brows: "bushy", expr: "stern" },
+      { name: "legionary", build: "adult", jacket: "#b81e1e", pants: "#8a6a4a", boots: "#6a4a2a", armor: "steel", cape: "#b81e1e", hat: "roman", spear: true, expr: "stern" },
+      { name: "pharaoh", build: "thin", jacket: "#f6f2e6", pants: "#e8dcc0", boots: "#c8a060", collarEgypt: true, hat: "nemes", beard: "#2a2a6a", beardStyle: "goatee", skin: "#e8c49a", expr: "neutral" },
+      { name: "viking", build: "big", jacket: "#6a5a4a", pants: "#4a3a2a", boots: "#3a2a1a", cape: "#8a6a4a", hat: "viking", beard: "#e8782a", beardStyle: "forked", moustache: "#e8782a", stache: "walrus", brows: "bushy", browCol: "#e8782a", shield: "#3a6aa8", expr: "grin" },
+      { name: "samurai", build: "adult", jacket: "#2a2a3a", pants: "#3a3a5a", boots: K, kimono: "#c8302a", obi: "#e8b83a", hat: "kabuto", moustache: K, stache: "whiskers", brows: "slit", expr: "stern" },
+      { name: "king", build: "round", jacket: "#6a2a8a", pants: "#3a2a4a", boots: K, cape: "#c8261e", medal: GOLD, chain: true, vest: "#e8b83a", hat: "crown", beard: "#8a5a2a", beardStyle: "full", moustache: "#8a5a2a", stache: "handlebar", expr: "grin" },
+    ] },
+  { id: "H", name: "CULTURES & TRAVELLERS", forVideos: "Silk Road, empires, traders, faith & world-history stories", style: { head: 1.02, legs: 1.06, body: 1.0, limbs: 1.12, outline: 1.1 },
+    cast: [
+      { name: "maharaja", build: "big", jacket: "#e8a020", pants: "#f4f1ea", boots: "#8a2a1a", vest: "#c8261e", pattern: "dots", patternCol: "#f6d36a", hat: "turban", cap: "#f4f1ea", beard: K, beardStyle: "full", moustache: K, stache: "handlebar", skin: "#c8946a", expr: "smile" },
+      { name: "merchant", build: "round", jacket: "#2a5a3a", pants: "#3a3a40", boots: K, lapels: true, vest: "#c8a060", chain: true, hat: "fez", moustache: "#2a1c14", stache: "handlebar", brows: "bushy", skin: "#e0b48a", expr: "grin" },
+      { name: "traveller", build: "tall", jacket: "#f6f4ee", pants: "#e8e4d8", boots: "#8a6a4a", dress: "#f6f4ee", hat: "keffiyeh", beard: "#2a1c14", beardStyle: "full", skin: "#d8a878", expr: "neutral" },
+      { name: "scholar", build: "thin", jacket: "#2a6a8a", pants: "#2a2a40", boots: K, dress: "#2a6a8a", scarf: GOLD, hat: "hijab", cap: "#6a3a7a", glasses: "round", skin: "#e8c09a", expr: "smile" },
+      { name: "rice farmer", build: "lanky", jacket: "#5a7a9a", pants: "#3a4a5a", boots: "#6a5a4a", kimono: "#f4f1ea", obi: "#3a3a44", hat: "conical", beard: "#d8d8d8", beardStyle: "wizard", brows: "long", browCol: "#d8d8d8", expr: "smile_closed" },
+      { name: "philosopher", build: "adult", jacket: "#f6f2e6", pants: "#e8dcc0", boots: "#a07a4a", toga: "#f8f6ee", hat: "laurel", hair: "#d8d8d8", hairStyle: "bald", beard: "#e0e0e0", beardStyle: "long", brows: "bushy", browCol: "#e0e0e0", expr: "dazed" },
+    ] },
 ];

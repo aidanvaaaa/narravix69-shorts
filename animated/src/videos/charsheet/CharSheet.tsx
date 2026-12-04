@@ -67,7 +67,7 @@ export const CharacterChoices: React.FC = () => (
 );
 
 /** one style per kind of video: 6 rows, 6 characters each */
-export const PROTO_H = 130 + 6 * 830;
+export const PROTO_H = 130 + PROTOTYPES.length * 830;
 export const CharacterPrototypes: React.FC = () => {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {

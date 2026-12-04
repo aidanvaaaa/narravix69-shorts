@@ -30,6 +30,9 @@ export type Outfit = {
   glasses?: "round" | "square" | "shades" | "monocle";
   shirt?: string; lapels?: boolean; vest?: string; tie?: string; bowtie?: string; scarf?: string; suspenders?: string;
   pattern?: "stripes" | "plaid" | "dots" | "zigzag"; patternCol?: string; pocket?: string; medal?: string; chain?: boolean;
+  // ---- history & cultures ----
+  /** hat can also be: turban, fez, spartan, roman, viking, kabuto, nemes, crown, conical, keffiyeh, hijab, laurel (colour in cap where it has one) */
+  armor?: "bronze" | "steel" | "leather"; toga?: string; kimono?: string; obi?: string; collarEgypt?: boolean; cape?: string; spear?: boolean; shield?: string;
 };
 type P2 = [number, number];
 
@@ -366,7 +369,80 @@ const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: nu
   p.inkRing(bb, ow * 0.85, thick);
 };
 
+const HIST_HATS = ["turban", "fez", "spartan", "roman", "viking", "kabuto", "nemes", "crown", "conical", "keffiyeh", "hijab", "laurel"];
+/** the part of the head outline above y = cut, pushed out by k (a closed dome) */
+const domeOf = (hp: P2[], cx: number, hc: number, cut: number, k: number): P2[] => {
+  const keep = (y: number) => y < cut, n = hp.length;
+  const start = Math.max(0, hp.findIndex(([, y], i) => keep(y) && !keep(hp[(i + n - 1) % n][1])));
+  return [...hp.slice(start), ...hp.slice(0, start)].filter(([, y]) => keep(y)).map(([x, y]) => [cx + (x - cx) * k, hc + (y - hc) * k] as P2);
+};
+const histHat = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, light: number, ow: number) => {
+  const a = H.a, b = H.b, W = 2 * a, u = W / 100, crown = hc - b, GOLD = "#e8b83a", RED = "#c8261e";
+  const metal = (pts: P2[], col: string) => { p.shadedFill(pts, col, mul(col, [0.6, 0.6, 0.7]), light, a, 0.3); p.poly(pts, null, ow); };
+  switch (o.hat) {
+    case "turban": { const col = o.cap ?? "#f4f1ea";
+      const t = blobPts(cx, crown + 0.2 * b, { ...H, a: a * 1.12, b: b * 0.6, egg: -0.12, asym: 0, noise: 0.01, seed: H.seed + 21 });
+      p.shadedFill(t, col, mul(col, SH_CLOTH), light, a * 1.1); p.poly(t, null, ow);
+      for (let k = 0; k < 4; k++) p.arc(cx + (k % 2 ? 6 : -6) * u, crown + (0.02 + k * 0.15) * b, a * (0.98 - k * 0.12), 0.22 * b, 205, 335, 1.8 * u, mul(col, [0.72, 0.72, 0.76]));
+      p.ell(cx, crown + 0.38 * b, 0.07 * W, 0.085 * W, "#2a6ad0", 1.6 * u); p.ell(cx, crown + 0.38 * b, 0.035 * W, 0.04 * W, GOLD, 0);
+      p.stroke(curve([cx, crown + 0.3 * b], [cx + 0.1 * W, crown - 0.2 * b], [cx + 0.04 * W, crown - 0.5 * b]), 3 * u, "#f8f4ec"); break; }
+    case "fez": { const col = o.cap ?? "#b81e24";
+      p.poly([[cx - 0.27 * W, crown + 0.2 * b], [cx + 0.27 * W, crown + 0.2 * b], [cx + 0.2 * W, crown - 0.62 * b], [cx - 0.2 * W, crown - 0.62 * b]], col, ow);
+      p.stroke(curve([cx, crown - 0.62 * b], [cx + 0.22 * W, crown - 0.55 * b], [cx + 0.25 * W, crown - 0.1 * b]), 1.8 * u, INK); p.ell(cx + 0.25 * W, crown - 0.05 * b, 2.5 * u, 4 * u, INK, 0); break; }
+    case "spartan": case "roman": case "viking": case "kabuto": {
+      const col = o.hat === "spartan" ? "#c8902a" : o.hat === "kabuto" ? "#2a2a34" : o.hat === "viking" ? "#9aa0aa" : "#b8bcc4";
+      if (o.hat === "spartan") { const cr: P2[] = [[cx - 0.1 * a, crown + 0.06 * b], [cx - 0.24 * a, crown - 0.95 * b], [cx, crown - 1.08 * b], [cx + 0.24 * a, crown - 0.95 * b], [cx + 0.1 * a, crown + 0.06 * b]];
+        p.poly(cr, RED, ow * 0.8); for (let k = -2; k <= 2; k++) p.stroke([[cx + k * 0.04 * a, crown - 0.05 * b], [cx + k * 0.08 * a, crown - 0.95 * b]], 1.2 * u, mul(RED, [0.7, 0.7, 0.7])); }
+      if (o.hat === "roman") { p.ell(cx, crown - 0.18 * b, 0.8 * a, 0.3 * b, RED, ow * 0.8); for (let k = -5; k <= 5; k++) p.stroke([[cx + k * 0.12 * a, crown - 0.02 * b], [cx + k * 0.14 * a, crown - 0.4 * b]], 1.2 * u, mul(RED, [0.7, 0.7, 0.7])); }
+      if (o.hat === "kabuto") for (const sgn of [-1, 1]) p.poly([[cx + sgn * 0.8 * a, hc - 0.25 * b], [cx + sgn * 1.5 * a, hc + 0.05 * b], [cx + sgn * 1.42 * a, hc + 0.32 * b], [cx + sgn * 0.85 * a, hc + 0.12 * b]], "#3a3a48", ow * 0.8);
+      metal(domeOf(hp, cx, hc, hc - 0.28 * b, 1.07), col);
+      p.band([[cx - 1.0 * a, hc - 0.3 * b], [cx + 1.0 * a, hc - 0.3 * b]], o.hat === "kabuto" ? "#8a2a2a" : mul(col, [0.85, 0.85, 0.85]), 0.1 * b, 1.2 * u);
+      if (o.hat === "spartan" || o.hat === "roman") for (const sgn of [-1, 1]) metal([[cx + sgn * 1.02 * a, hc - 0.3 * b], [cx + sgn * 1.0 * a, hc + 0.5 * b], [cx + sgn * 0.5 * a, hc + (o.hat === "spartan" ? 0.62 : 0.42) * b], [cx + sgn * 0.62 * a, hc - 0.1 * b]], col);
+      if (o.hat === "spartan" || o.hat === "viking") metal([[cx - 0.07 * a, hc - 0.3 * b], [cx + 0.07 * a, hc - 0.3 * b], [cx + 0.06 * a, hc + 0.2 * b], [cx - 0.06 * a, hc + 0.2 * b]], col);
+      if (o.hat === "viking") for (const sgn of [-1, 1]) { const h1: P2 = [cx + sgn * 0.88 * a, crown + 0.35 * b], h2: P2 = [cx + sgn * 1.3 * a, crown - 0.05 * b], h3: P2 = [cx + sgn * 1.38 * a, crown - 0.55 * b];
+        taper(p, h1, h2, 13 * u, 8 * u, INK); taper(p, h2, h3, 8 * u + 4, 1.5 * u + 4, INK); taper(p, h1, h2, 10 * u, 6 * u, "#f2ead6"); taper(p, h2, h3, 6 * u, 1.5 * u, "#f2ead6"); }
+      if (o.hat === "kabuto") for (const sgn of [-1, 1]) { taper(p, [cx + sgn * 0.08 * a, hc - 0.45 * b], [cx + sgn * 0.55 * a, crown - 0.55 * b], 7 * u, 2 * u, GOLD); }
+      if (o.hat === "viking") for (let k = -4; k <= 4; k++) p.dot(cx + k * 0.22 * a, hc - 0.3 * b, 1.6 * u, "#5a5e66");
+      break; }
+    case "nemes": {
+      const cloth = [...domeOf(hp, cx, hc, hc - 0.2 * b, 1.08)];
+      for (const sgn of [-1, 1]) { const lap: P2[] = [[cx + sgn * 0.95 * a, hc - 0.25 * b], [cx + sgn * 1.18 * a, hc + 1.35 * b], [cx + sgn * 0.78 * a, hc + 1.35 * b], [cx + sgn * 0.78 * a, hc + 0.1 * b]];
+        p.poly(lap, GOLD, ow * 0.8); p.clip(lap, () => { for (let k = 0; k < 12; k++) p.stroke([[cx - 2 * a, hc - 0.2 * b + k * 0.14 * b], [cx + 2 * a, hc - 0.2 * b + k * 0.14 * b]], 0.06 * b, "#2a4ab0"); }); p.poly(lap, null, ow * 0.8); }
+      p.poly(cloth, GOLD, 0); p.clip(cloth, () => { for (let k = 0; k < 14; k++) p.stroke([[cx - 0.2 * a + (k - 7) * 0.16 * a, crown - 0.2 * b], [cx + (k - 7) * 0.2 * a, hc]], 0.06 * a, "#2a4ab0"); }); p.poly(cloth, null, ow);
+      p.band([[cx - 1.0 * a, hc - 0.24 * b], [cx + 1.0 * a, hc - 0.24 * b]], GOLD, 0.08 * b, 1.2 * u);
+      p.ell(cx, hc - 0.32 * b, 0.05 * W, 0.08 * W, RED, 1.4 * u); break; }
+    case "crown": {
+      const y0 = crown + 0.22 * b, h = 0.55 * b, w = 0.6 * a, pts: P2[] = [[cx - w, y0]];
+      for (let k = 0; k <= 4; k++) { const x = cx - w + (k / 4) * 2 * w; pts.push([x, y0 - h]); if (k < 4) pts.push([x + w / 4, y0 - h * 0.45]); }
+      pts.push([cx + w, y0]); p.poly(pts, GOLD, ow * 0.85);
+      for (let k = 0; k <= 4; k++) p.dot(cx - w + (k / 4) * 2 * w, y0 - h - 2 * u, 3 * u, k % 2 ? "#2a6ad0" : RED);
+      p.band([[cx - w, y0 - 0.08 * b], [cx + w, y0 - 0.08 * b]], "#c8302a", 0.08 * b, 1 * u); break; }
+    case "conical": { const col = o.cap ?? "#d8b878";
+      p.poly([[cx - 1.65 * a, crown + 0.38 * b], [cx, crown - 0.6 * b], [cx + 1.65 * a, crown + 0.38 * b]], col, ow);
+      for (let k = 1; k < 5; k++) p.stroke([[cx - 1.65 * a * k / 5, crown + 0.38 * b - 0.98 * b * (1 - k / 5)], [cx + 1.65 * a * k / 5, crown + 0.38 * b - 0.98 * b * (1 - k / 5)]], 1.2 * u, mul(col, [0.75, 0.72, 0.65]));
+      p.stroke([[cx - 0.6 * a, crown + 0.5 * b], [cx - 0.55 * a, hc + 0.9 * b]], 1.2 * u); p.stroke([[cx + 0.6 * a, crown + 0.5 * b], [cx + 0.55 * a, hc + 0.9 * b]], 1.2 * u); break; }
+    case "keffiyeh": case "hijab": {
+      const col = o.cap ?? (o.hat === "keffiyeh" ? "#f6f4ee" : "#3a6a8a");
+      const top = domeOf(hp, cx, hc, hc + 0.05 * b, 1.12);
+      const drape: P2[] = [...top, [cx - 1.12 * a, hc + 0.1 * b], [cx - 1.3 * a, hc + 1.5 * b], [cx + 1.3 * a, hc + 1.5 * b], [cx + 1.12 * a, hc + 0.1 * b]];
+      // order: dome runs right->top->left, so close via the left drape then across the bottom
+      const cl: P2[] = [[cx - 1.12 * a, hc + 0.1 * b], ...top, [cx + 1.12 * a, hc + 0.1 * b], [cx + 1.3 * a, hc + 1.5 * b], [cx - 1.3 * a, hc + 1.5 * b]];
+      void drape;
+      p.shadedFill(cl, col, mul(col, SH_CLOTH), light, a * 1.2); p.poly(cl, null, ow);
+      if (o.hat === "keffiyeh") p.clip(cl, () => { for (let k = -8; k <= 8; k++) { p.stroke([[cx + k * 0.16 * a, crown - b], [cx + k * 0.16 * a + 0.4 * b, hc + 2 * b]], 0.7 * u, "#c8302a"); p.stroke([[cx + k * 0.16 * a, crown - b], [cx + k * 0.16 * a - 0.4 * b, hc + 2 * b]], 0.7 * u, "#c8302a"); } });
+      // the face opening
+      const face = blobPts(cx, hc + 0.1 * b, { ...H, a: a * 0.74, b: b * 0.8, egg: 0.1, asym: 0, noise: 0, seed: H.seed + 4 });
+      p.shadedFill(face, o.skin ?? SKIN, mul(o.skin ?? SKIN, SH_SKIN), light, a * 0.74); p.poly(face, null, 2 * u);
+      if (o.hat === "keffiyeh") for (const dy of [0, 0.13]) p.ell(cx, crown + (0.22 + dy) * b, 0.98 * a, 0.12 * b, null, 4 * u, 180, 360);
+      break; }
+    case "laurel": {
+      for (const sgn of [-1, 1]) for (let k = 0; k < 7; k++) { const t = k / 6, ang = Math.PI * (0.55 + 0.4 * t), x = cx + sgn * Math.cos(Math.PI - ang) * 0.98 * a, y = hc - 0.1 * b - Math.sin(ang) * 0.92 * b;
+        p.ell(x, y, 0.07 * a, 0.14 * b, "#5a9a3a", 1.4 * u, 0, 360, sgn * (40 + 60 * t)); }
+      break; }
+  }
+};
 const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, light: number, seed: number, facing: number, side: boolean) => {
+  if (o.hat && HIST_HATS.includes(o.hat)) { if (o.hat === "laurel" && o.hair && o.hairStyle !== "bald") hatOn(p, { ...o, hat: "hair" }, hp, H, cx, hc, light, seed, facing, side); histHat(p, o, hp, H, cx, hc, light, 0.85 * 5 * (2 * H.a / 100)); return; }
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, crown = hc - H.b, ow = 0.85 * 5 * u;
   const a = H.rot + rad(4 * (rnd(seed, 20) - 0.5)); // tilt with the head, +-2 deg extra
   const R = (pts: P2[]) => rotPts(pts, a, cx, hc);
@@ -478,6 +554,15 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 // ======================= flair: clothes details, hair, facial hair, brows, glasses =======================
 const torsoFlair = (p: Pen, o: Outfit, x: number, chin: number, bot: number, a: number, HH: number, u: number, light: number) => {
   const top = chin - 0.1 * HH, h = bot - top;
+  if (o.armor) { const col = o.armor === "bronze" ? "#c8902a" : o.armor === "steel" ? "#aab0ba" : "#8a5a32";
+    p.gradFill([[x - 1.6 * a, top], [x + 1.6 * a, top], [x + 1.6 * a, bot + 20], [x - 1.6 * a, bot + 20]], col, mul(col, [0.62, 0.62, 0.7]), light);
+    const ln = shade(col, 0.62);
+    for (const s of [-1, 1]) p.arc(x + s * 0.4 * a, chin + 0.3 * HH, 0.36 * a, 0.12 * HH, 20, 160, 2.2 * u, ln);
+    for (let k = 0; k < 3; k++) for (const s of [-1, 1]) p.arc(x + s * 0.2 * a, chin + (0.55 + k * 0.17) * HH, 0.17 * a, 0.05 * HH, 20, 160, 1.8 * u, ln);
+    p.stroke([[x, chin + 0.42 * HH], [x, bot]], 1.8 * u, ln);
+    if (o.armor !== "leather") p.arc(x - 0.5 * a, chin + 0.2 * HH, 0.2 * a, 0.06 * HH, 200, 300, 2 * u, "#ffffff"); }
+  if (o.kimono) { for (const [s, w] of [[1, 0.18], [-1, 0.18]] as [number, number][]) p.band([[x + s * 0.42 * a, top], [x - s * 0.18 * a, chin + 0.72 * HH]], o.kimono, w * a, 1.2 * u);
+    p.band([[x - 1.6 * a, chin + 0.86 * HH], [x + 1.6 * a, chin + 0.86 * HH]], o.obi ?? "#c8302a", 0.24 * HH, 1.4 * u); }
   if (o.pattern) {
     const c = o.patternCol ?? shade(o.jacket, 0.72);
     if (o.pattern === "stripes") for (let i = -6; i <= 6; i++) p.stroke([[x + i * 0.3 * a, top], [x + i * 0.3 * a, bot + 10]], 0.11 * a, c);
@@ -497,6 +582,8 @@ const torsoFlair = (p: Pen, o: Outfit, x: number, chin: number, bot: number, a: 
     }
     if (o.lapels) for (const s of [-1, 1]) p.poly([[x + s * 0.42 * a, top], [x + s * 0.16 * a, chin + 0.6 * HH], [x + s * 0.36 * a, chin + 0.36 * HH], [x + s * 0.62 * a, chin + 0.18 * HH]], shade(o.jacket, 1.12), 1.8 * u);
   }
+  if (o.toga) { p.band([[x - 1.0 * a, top - 0.05 * HH], [x + 1.0 * a, bot + 0.05 * HH]], o.toga, 0.75 * a, 1.6 * u);
+    for (let k = -1; k <= 1; k++) p.stroke([[x - 1.0 * a + k * 0.2 * a, top + 0.1 * HH], [x + 0.9 * a + k * 0.2 * a, bot]], 1.2 * u, mul(o.toga, [0.78, 0.78, 0.82])); }
   if (o.suspenders) for (const s of [-1, 1]) p.band([[x + s * 0.45 * a, top], [x + s * 0.42 * a, bot + 10]], o.suspenders, 0.12 * a, 1.2 * u);
   if (o.pocket) { const px = x + 0.52 * a, py = chin + 0.42 * HH; p.poly([[px - 0.16 * a, py], [px + 0.16 * a, py], [px + 0.15 * a, py + 0.06 * HH], [px - 0.15 * a, py + 0.06 * HH]], shade(o.jacket, 0.82), 1.2 * u);
     p.poly([[px - 0.12 * a, py + 0.01 * HH], [px - 0.04 * a, py - 0.08 * HH], [px + 0.02 * a, py - 0.02 * HH], [px + 0.1 * a, py - 0.09 * HH], [px + 0.12 * a, py + 0.01 * HH]], o.pocket, 1.2 * u); }
@@ -504,6 +591,9 @@ const torsoFlair = (p: Pen, o: Outfit, x: number, chin: number, bot: number, a: 
 };
 const neckFlair = (p: Pen, o: Outfit, x: number, chin: number, bot: number, a: number, HH: number, u: number) => {
   const ny = chin + 0.04 * HH;
+  if (o.collarEgypt) { const cols = ["#e8b83a", "#2a6ad0", "#c8302a", "#3fae8a", "#e8b83a"];
+    for (let k = cols.length - 1; k >= 0; k--) { const pts: P2[] = []; for (let i = 0; i <= 20; i++) { const t = Math.PI * i / 20; pts.push([x - Math.cos(t) * (0.5 + 0.13 * k) * a, ny - 0.05 * HH + Math.sin(t) * (0.2 + 0.07 * k) * HH]); }
+      pts.push([x + 0.3 * a, ny - 0.1 * HH], [x - 0.3 * a, ny - 0.1 * HH]); p.poly(pts, cols[k], 1.4 * u); } }
   if (o.scarf) {
     p.band([[x - 0.75 * a, ny], [x, ny + 0.06 * HH], [x + 0.75 * a, ny]], o.scarf, 0.13 * HH, 1.6 * u, "round");
     p.poly([[x + 0.25 * a, ny + 0.04 * HH], [x + 0.48 * a, ny + 0.05 * HH], [x + 0.52 * a, ny + 0.55 * HH], [x + 0.28 * a, ny + 0.52 * HH]], o.scarf, 1.6 * u);
@@ -709,6 +799,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const s0: P2 = [tcx - 0.75 * T.a, torsoBot - 0.2 * HH];
     p.band([s0, [s0[0] - Math.sin(rad(25)) * 0.8 * HH, s0[1] + Math.cos(rad(25)) * 0.8 * HH]], "#c9ccd2", 3 * u, 1.2 * u, "round");
   }
+  if (o.cape && mode !== "sit") { const cp: P2[] = [[tcx - 0.8 * T.a, chin + 0.02 * HH], [tcx + 0.8 * T.a, chin + 0.02 * HH], [tcx + 1.35 * T.a, sole - 0.12 * HH], [tcx, sole - 0.06 * HH], [tcx - 1.35 * T.a, sole - 0.12 * HH]];
+    p.gradFill(cp, o.cape, mul(o.cape, SH_CLOTH), light); p.poly(cp, null, ow * 0.9); }
   for (const a of arms) if (!a.front) drawArm(a);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
@@ -756,6 +848,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u);
     }
   }
+  if (o.spear && arms[1]) { const [hx, hy] = arms[1].pts[2]; p.band([[hx, sole - 0.02 * HH], [hx, crown - 0.45 * HH]], "#7a4b2a", 3.4 * u, 1.3 * u, "round");
+    p.poly([[hx - 5 * u, crown - 0.42 * HH], [hx, crown - 0.68 * HH], [hx + 5 * u, crown - 0.42 * HH]], "#c8ccd4", 1.6 * u); p.dot(hx, hy, 5.5 * u * Math.sqrt(STYLE.limbs)); }
+  if (o.shield) { const sx = tcx - 0.62 * T.a, sy = chin + 0.62 * HH, r = 0.78 * T.a;
+    p.ell(sx, sy, r, r, o.shield, ow * 0.9); p.ell(sx, sy, r * 0.82, r * 0.82, null, 1.8 * u);
+    p.stroke([[sx - 0.35 * r, sy + 0.35 * r], [sx, sy - 0.4 * r], [sx + 0.35 * r, sy + 0.35 * r]], 4 * u, "#c8261e"); }
   if (prop === "shako") { // carried by the left hand
     const [hx, hy] = arms[0].pts[2];
     p.poly([[hx - 14 * u, hy + 3 * u], [hx + 14 * u, hy + 3 * u], [hx + 16 * u, hy + 30 * u], [hx - 16 * u, hy + 30 * u]], "#3a3d47", 2.2 * u);
