@@ -51,7 +51,7 @@ const CARAVAN_FLY: [number, Cam][] = [[S[3], cam(DES, [1.4, 1.5, 3.6], [0.3, 1.5
   [15.4, cam(DES, [5.5, 6.0, 9.0], [0, 1, -8], 52, -0.06)], [16.6, cam(DES, [3, 11, 13], [0, 0, -22], 55, -0.03)], [S[5], cam(DES, [0, 14, 13], [0, 0, -32], 55, 0)]];
 const CAMS: Key[][] = [
   // 1 HOOK: In 1324, a king walked into Egypt... and accidentally broke its economy
-  FLY([[S[0], SKY_A], [1.0, cam(DES, [-8, 16, -28], [0, 1, -4], 52, 0.12)], [2.0, cam(DES, [-2.5, 4.5, -4], [0, 1.4, -1], 50, 0.06)], [2.9, cam(DES, [0.6, 1.5, 4.6], [0, 1.6, -1.6], 44, 0)],
+  FLY([[S[0], SKY_A], [1.0, cam(DES, [-8, 16, -28], [0, 1, -4], 52, 0.12)], [2.0, cam(DES, [-1.8, 3.4, 8.5], [0, 1.4, -1.5], 50, 0.06)], [2.9, cam(DES, [0.6, 1.5, 4.6], [0, 1.6, -1.6], 44, 0)],
     [KW.broke - 0.15, cam(DES, [0.3, 1.4, 4.0], [0, 1.5, -1.6], 42, 0)], [KW.broke + 0.35, cam(DES, [0.0, 1.5, 3.2], [0, 1.4, -1.4], 46, -0.04)], [S[1], cam(DES, [0.0, 1.55, 3.0], [0, 1.45, -1.4], 46, -0.03)]]),
   // 2 His name was Mansa Musa, ruler of Mali (on his throne)
   glide(1, cam(MALI, [0.6, 1.5, 0.2], [0, 1.4, -6], 42, 0), cam(MALI, [0.3, 1.45, -0.8], [0, 1.4, -6], 40, 0)),
@@ -74,7 +74,7 @@ const CAMS: Key[][] = [
   // 11 He had come to pray, and nothing else (by the window, a beam of light)
   glide(10, cam(PAL, [0.5, 1.6, -0.6], [-2.8, 1.5, -3.6], 44, 0), cam(PAL, [0.2, 1.58, -1.0], [-2.8, 1.5, -3.6], 42, 0)),
   // 12 Then he started giving gifts... every officer, every official, every man at the royal court got a load of gold
-  FLY([[S[11], cam(PAL, [4.4, 5.2, -3.6], [3.95, 0.9, -4.75], 46, 0)], [30.5, cam(PAL, [3.9, 2.2, -4.3], [3.8, 1.05, -4.8], 40, 0.1)], [31.4, cam(PAL, [2.6, 1.8, -2.4], [0.6, 1.4, -4.6], 44, 0.04)],
+  FLY([[S[11], cam(PAL, [3.9, 3.4, -2.4], [5.0, 0.8, -4.4], 46, 0)], [30.6, cam(PAL, [4.2, 2.1, -3.0], [5.0, 0.9, -4.5], 42, 0.1)], [31.4, cam(PAL, [1.8, 1.8, -2.6], [0, 1.4, -5], 44, 0.04)],
     [KW.every1 + 0.1, cam(PAL, [-1.5, 1.6, -3.4], [-2.6, 1.4, -6.0], 40, -0.05)], [KW.every2 + 0.1, cam(PAL, [1.6, 1.6, -3.4], [2.6, 1.4, -6.0], 40, 0.05)],
     [KW.every3 + 0.6, cam(PAL, [0, 3.8, 0.4], [0, 1.2, -6], 50, 0)], [end(11), cam(PAL, [0, 5.4, 1.6], [0, 1.0, -7], 52, 0)]]),
   // 13 The merchants of Cairo made fortunes just selling him things (the bazaar)
