@@ -229,7 +229,7 @@ export class TWorld {
     // whip-pan motion blur: how far the look direction swept across the screen since the previous frame
     { const c0 = camAt(Math.max(0, f - 1)); const d0 = new THREE.Vector3(...c0.look).sub(new THREE.Vector3(...c0.pos)).normalize(), d1 = new THREE.Vector3(...c.look).sub(new THREE.Vector3(...c.pos)).normalize();
       const ang = d0.angleTo(d1), px = (ang / ((c.fov * Math.PI) / 180)) * 1920; const sameShot = shotAt(Math.max(0, f - 1)).id === id;
-      if (sameShot && px > 14) { const p0 = new THREE.Vector3().copy(cam.position).add(d0).project(cam); this.motion = [-p0.x * 540 * 0.6, -p0.y * 960 * 0.6]; } else this.motion = [0, 0]; }
+      if (sameShot && px > 30) { const p0 = new THREE.Vector3().copy(cam.position).add(d0).project(cam); this.motion = [-p0.x * 540 * 0.6, -p0.y * 960 * 0.6]; } else this.motion = [0, 0]; }
     const place = placeOf(id), inside = INSIDE.includes(id), snowy = SNOW.includes(id);
     this.sets.TOWN.visible = place === TOWN; this.sets.FIELD.visible = place === FIELD;
     const md = inside ? INSIDE_MD : place === FIELD ? FIELD_MD : snowy ? SNOW_MD : NIGHT, sunDir = new THREE.Vector3(...md.dir).normalize();
@@ -244,7 +244,7 @@ export class TWorld {
     const PL: [V3, number, string][] = [];
     if (inside) PL.push([[-21.9, 0.7, -0.8], 16, "#ff9a40"], [[-18.63, 2.4, -0.8], 10, "#ffc070"], [[-17.0, 1.2, 0.8], 5, "#ffb060"], [[-20.2, 1.2, 0.6], 5, "#ffb060"]);
     else if (place === TOWN) { const lamps = [...this.lampsW, [-14.6, 1.8, 0.1] as V3, [13.4, 1.6, 9.8] as V3, [-13.4, 1.6, 10.4] as V3].sort((a, b) => focus.distanceTo(this.v.set(...a)) - focus.distanceTo(this.v.set(...b))).slice(0, 4); lamps.forEach((l) => PL.push([l, 9, "#ffb466"])); }
-    else PL.push([[FIELD[0] - 9, 7, -32], 8, "#ffc070"], [[FIELD[0] + 0.9, 1.0, 1.2], macro < 1 ? 2.2 : 0, "#ffd8a0"], [[FIELD[0], -10, 0], 0, "#000000"], [[FIELD[0], -10, 0], 0, "#000000"]);
+    else PL.push([[FIELD[0] - 9, 7, -32], 8, "#ffc070"], [[FIELD[0] + 3, 0.2, 8.4], id === 10 ? 5 : 0, "#ffd0a0"], [[FIELD[0] + 0.9, 1.0, 1.2], macro < 1 ? 2.2 : 0, "#ffd8a0"], [[FIELD[0], -10, 0], 0, "#000000"], [[FIELD[0], -10, 0], 0, "#000000"]);
     this.pts.forEach((p, k) => { const e = PL[k]; if (!e) { p.intensity = 0; return; } p.position.set(...e[0]); p.intensity = e[1]; p.color.set(e[2]); p.distance = inside ? 9 : 16; });
     const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
     const light2D = (mirror: boolean) => Math.round(Math.atan2(-sunDir.y, sunDir.dot(right) * (mirror ? -1 : 1)) / (Math.PI / 4)) * (Math.PI / 4);
@@ -299,7 +299,7 @@ export class TWorld {
       motes([X, 2, 4.5], 5, 10, 0.5);
     } else if (id === 2) { // Holland, 1636: the canal at night
       strollers(5, -15.5, -13, 0.6, 3);
-      text("HOLLAND", [X + 8, 8.2, -26], KW.holland - 0.05, 7, "#ffd860", 2.2); text("1636", [X + 8, 5.6, -26], KW.y1636 - 0.05, 4.6, "#ffffff", 1.8);
+      text("HOLLAND", [X + 7, 7.2, -20.8], KW.holland - 0.05, 5.6, "#ffd860", 2.2); text("1636", [X + 7, 5.0, -20.8], KW.y1636 - 0.05, 3.8, "#ffffff", 1.8);
     } else if (id === 3 || id === 7) { // the tulip stall; everyone rushes in
       person("vendor", TOWNIE(4), X + 6.5, -7.1, "grin", { seed: 20, pose: { r: [0.6, -0.1, true] } });
       if (id === 3) { for (let k = 0; k < 4; k++) { const [bx, bz] = [[X + 5.0, -4.7], [X + 7.9, -4.9], [X + 4.2, -5.6], [X + 8.8, -5.9]][k]; person("buy" + k, TOWNIE(k * 3 + 2), bx, bz, (["laugh", "grin", "smile", "laugh"] as Expr[])[k], { seed: 21 + k, pose: { r: [0.4, -0.35, true] }, mirror: k % 2 === 1 }); }
@@ -310,14 +310,14 @@ export class TWorld {
       motes([Fx0, 0.65, 0.2], 1.4, 14, 0.7, id === 4 ? 0.01 : 0.008);
       if (id === 4) sparkle([Fx0 + 0.05, 0.7, 0.1], 0.035, KW.flames);
       if (id === 24 && t > KW.virus - 0.15) { for (let k = 0; k < 9; k++) { const a = hh(k, 91) * Math.PI * 2, r = 0.035 + hh(k, 92) * 0.05, u = smooth(clamp01((t - KW.virus + 0.15 - k * 0.05) / 0.3));
-          card("vir" + (k % 3), 128, 128, VIRUS(k), [Fx0 + Math.cos(a) * r, 0.635 + (hh(k, 93) - 0.5) * 0.08 + Math.sin(t * 2 + k) * 0.003, 0.03 + Math.sin(a) * r * 0.5 + 0.02], 0.022 * u, 0.022 * u, { rot: Math.sin(t * 2 + k) * 0.3 }); }
-        text("A VIRUS", [Fx0 + 0.02, 0.672, 0.07], KW.virus - 0.05, 0.06, "#9af06a", 0.9); }
+          card("vir" + (k % 3), 128, 128, VIRUS(k), [Fx0 + Math.cos(a) * r, 0.635 + (hh(k, 93) - 0.5) * 0.08 + Math.sin(t * 2 + k) * 0.003, 0.03 + Math.sin(a) * r * 0.5 + 0.02], 0.03 * u, 0.03 * u, { rot: Math.sin(t * 2 + k) * 0.3 }); }
+        text("A VIRUS", [Fx0 + 0.03, 0.73, 0.1], KW.virus - 0.05, 0.13, "#9af06a", 0.9); }
       if (id === 23) text("THE TWIST?", [Fx0, 0.83, 0.15], KW.twist - 0.05, 0.36, "#ffd860", 0.9);
       if (id === 25 && t > KW.sick - 0.1) text("SICK", [Fx0 + 0.05, 0.75, 0.2], KW.sick - 0.08, 0.32, "#b8d070", 1.2);
     } else if (id === 5 || id === 6) { // the Semper Augustus in its glass case; whip to the mansion
       person("rich", RICH, X + 12.4, 8.7, id === 5 ? "smile_closed" : "grin", { seed: 40, pose: { r: [0.7, -0.15, true] } });
       if (id === 5) { text("SEMPER AUGUSTUS", [X + 12.0, 2.15, 9.75], KW.semper - 0.08, 0.95, "#ffd860", 2.0); sparkle([X + 12.5, 1.75, 9.7], 0.25, KW.augustus); motes([X + 12.5, 1.6, 9.6], 1.2, 8, 0.7, 0.012); }
-      else { if (t > KW.priced) text("A MANSION", [X + 2.3, 5.0, -19.5], KW.mansion - 0.05, 4.2, "#ffd860", 2.0); strollers(4, -16.8, -15.5, 0.6, 9); }
+      else { if (t > KW.priced) text("A MANSION", [X + 2.4, 5.4, -21.5], KW.mansion - 0.05, 3.4, "#ffd860", 2.0); strollers(4, -16.8, -15.5, 0.6, 9); }
     } else if (id === 8) { // bakers, weavers, chimney sweeps
       person("baker", BAKER, X - 12.7, 10.6, t < KW.weavers ? "laugh" : "smile", { seed: 50, pose: { r: [0.5, -0.1, true] }, mirror: true });
       card("bread", 256, 256, BREAD, [X - 12.45, 1.35, 10.1], 0.42, 0.42);
@@ -335,7 +335,7 @@ export class TWorld {
         for (let k = 0; k < 4; k++) seat("pat" + k, TOWNIE(k + 5), [X - 16.6, X - 17.4, X - 19.8, X - 20.6][k], [1.2, 0.4, 1.0, 0.2][k], k % 2 ? "laugh" : "smile", 70 + k, { mirror: k % 2 === 1 });
         text("TAVERNS", [X - 14.2, 3.4, 0.4], KW.taverns - 0.05, 2.0, "#ffd860", 1.0); }
       else if (id === 11) { person("trader2", TOWNIE(6), X - 18.0, 0.4, "nervous", { seed: 61, pose: { l: [0.2, 0.1, true], r: [0.2, 0.1, true] }, headTilt: 6 });
-        card("contract", 256, 320, CONTRACT, [X - 17.85, 1.25, 0.25], 0.42, 0.52); if (t > KW.see - 0.2) card("qm", 256, 256, QMARK, [X - 17.75, 2.3, 0.1], 0.6, 0.6);
+        card("contract", 256, 320, CONTRACT, [X - 17.85, 1.25, 0.25], 0.42, 0.52); if (t > KW.see - 0.2) card("qm", 256, 256, QMARK, [X - 17.7, 2.12, 0.15], 0.48, 0.48);
         for (let k = 0; k < 3; k++) seat("pat" + k, TOWNIE(k + 5), [X - 19.8, X - 20.6, X - 18.9][k], [1.0, 0.2, -1.6][k], "smile", 70 + k); }
       else if (id === 15) { const hi = t < KW.double ? 0 : t < KW.double2 ? 1 : 2;
         for (let k = 0; k < 4; k++) { const [px, pz] = [[X - 17.4, 1.5], [X - 18.4, 1.8], [X - 19.3, 1.5], [X - 16.6, 1.7]][k]; const cheer = hi > 0;
@@ -350,48 +350,48 @@ export class TWorld {
         const crowd: [number, number][] = [[-16.6, 1.25], [-17.4, 1.25], [-16.6, 0.35], [-17.6, 0.3], [-17.7, -1.2], [-17.7, -2.2], [-19.1, -1.4], [-19.1, -2.3], [-19.5, 1.0], [-20.9, 0.9], [-15.6, -2.0], [-15.4, 1.9]];
         crowd.forEach(([cx, cz], k) => { const stand = k >= 10; const e: Expr = silent ? (k % 3 === 0 ? "nervous" : k % 3 === 1 ? "neutral" : "dazed") : k % 2 ? "smile" : "neutral";
           if (stand) person("cr" + k, TOWNIE(k + 9), X + cx, cz, e, { seed: 100 + k, look: silent ? (k % 2 ? 1 : -1) : 0 }); else seat("cr" + k, TOWNIE(k + 9), X + cx, cz, e, 100 + k, { look: silent ? ((k + Math.floor(t * 1.5)) % 2 ? 1 : -1) : 0, mirror: k % 2 === 1 }); });
-        if (id === 19) text("NOBODY BIDS", [X - 17.6, 2.6, -0.3], KW.nobody - 0.08, 2.2, "#ffffff", 1.4);
+        if (id === 19) text("NOBODY BIDS", [X - 17.8, 2.3, -0.4], KW.nobody - 0.08, 1.45, "#ffffff", 1.4);
         if (id === 20) text("NOT ONE.", [X - 20.95, 2.2, -2.1], KW.one - 0.1, 0.8, "#ffd860", 1.6); }
       motes([X - 18.5, 1.8, -0.8], 4, 16, 0.5, 0.025);
     } else if (id === 10) { // bulbs buried in the ground (the cutaway)
       motes([Fx0 + 3, 0.2, 7.0], 2.5, 10, 0.6, 0.015);
-      text("STILL IN THE GROUND", [Fx0 + 3, 0.25, 6.4], KW.buried - 0.05, 1.6, "#ffd860", 1.6);
+      text("STILL IN THE GROUND", [Fx0 + 3, 0.12, 6.6], KW.buried - 0.05, 0.95, "#ffd860", 1.6);
     } else if (id === 12) { // the wind trade: contracts swirl out of the window into the night
       for (let k = 0; k < 14; k++) { const u = ((t - T0) * (0.45 + hh(k, 41) * 0.3) + hh(k, 42) * 0.4); if (u < 0) continue; const x = X - 14.2 + u * 5.5, y = 1.8 + u * 2.6 + Math.sin(u * 6 + k) * 0.4, z = 0.1 + Math.sin(u * 4 + k * 1.7) * 1.4;
         card("contract", 256, 320, CONTRACT, [x, y, z], 0.32, 0.4, { rot: u * 5 + k, op: Math.min(1, (3 - u) * 2) }); }
       for (let k = 0; k < 3; k++) card("wind", 256, 160, WIND, [X - 11.8 + k * 0.6, 2.4 + k * 0.5, 0.8 - k * 0.6], 1.6, 1.0, { soft: true, op: 0.6 });
-      text("THE WIND TRADE", [X - 12.4, 3.6, 0.7], KW.wind - 0.08, 2.4, "#ffd860", 1.9);
+      text("THE WIND TRADE", [X - 11.2, 3.4, 1.2], KW.wind - 0.08, 2.0, "#ffd860", 1.9);
     } else if (id === 13 || id === 14) { // the barter: one bulb = oxen, pigs, sheep, wine, beer, cheese, a bed... and a silver cup
       const popC = (k: string, cw: number, ch: number, d: (p: Pen) => void, at: V3, w: number, h: number, t0: number) => { const u = smooth(clamp01((t - t0 + 0.1) / 0.3)); if (u <= 0) return; const b = 1 + Math.sin(clamp01((t - t0) / 0.4) * Math.PI) * 0.15; card(k, cw, ch, d, [at[0], at[1] + (h * u * b) / 2, at[2]], w * u * b, h * u * b, { yaw: true }); if (t - t0 < 1) sparkle([at[0], at[1] + h, at[2]], 0.5, t0); };
       popC("ox", 640, 420, OX, [X - 7.6, 0, -9.8], 2.6, 1.7, KW.oxen); popC("pig", 512, 340, PIG, [X - 1.0, 0, -9.4], 1.15, 0.76, KW.pigs); popC("pig", 512, 340, PIG, [X - 0.3, 0, -8.2], 1.0, 0.66, KW.pigs + 0.12);
       popC("sheep", 512, 360, SHEEP, [X - 6.0, 0, -11.6], 1.3, 0.9, KW.sheep); popC("sheep", 512, 360, SHEEP, [X - 5.0, 0, -12.6], 1.2, 0.84, KW.sheep + 0.1);
       if (t > KW.beer - 0.1) for (let k = 0; k < 2; k++) card("mug", 256, 256, MUG, [X - 2.4 + k * 0.8, 1.15, -11.2 + k * 0.2], 0.32, 0.32);
       for (const [k0, w] of [["oxen", "OXEN"], ["pigs", "PIGS"], ["sheep", "SHEEP"], ["wine", "WINE"], ["beer", "BEER"], ["cheese", "CHEESE"], ["bed", "A BED"]] as [keyof typeof KW, string][]) { const t0 = KW[k0], nxt = { oxen: KW.pigs, pigs: KW.sheep, sheep: KW.wine, wine: KW.beer, beer: KW.cheese, cheese: KW.bed, bed: KW.silver }[k0 as "oxen"] ?? t0 + 0.8;
-        text(w, [X - 4.3, 3.1, -9.6], t0 - 0.05, 1.6, "#ffd860", nxt - t0 - 0.05); }
-      if (t > KW.silver - 0.1) { sparkle([X - 3.6, 1.05, -6.85], 0.18, KW.silver); sparkle([X - 3.55, 0.95, -6.8], 0.12, KW.cup); text("A SILVER CUP", [X - 3.58, 1.18, -6.8], KW.silver - 0.05, 0.36, "#e8eef8", 1.4); }
+        text(w, [X - 4.3, 2.45, -9.6], t0 - 0.05, 1.5, "#ffd860", nxt - t0 - 0.05); }
+      if (t > KW.silver - 0.1) { sparkle([X - 3.55, 1.0, -6.8], 0.07, KW.silver); sparkle([X - 3.66, 0.9, -6.8], 0.05, KW.cup); text("A SILVER CUP", [X - 3.6, 1.2, -6.85], KW.silver - 0.05, 0.28, "#e8eef8", 1.4); }
       card("glowB", 128, 128, GLOWT, [X - 4, 0.95, -6.95], 0.5, 0.5, { soft: true, op: 0.5 });
       if (id === 13 && t < KW.oxen) text("ONE BULB", [X - 4.0, 1.22, -6.9], KW.bulb - 0.05, 0.62, "#ffd860", KW.oxen - KW.bulb);
       strollers(4, -16, -14, 0.5, 11);
     } else if (id === 16) { // February 1637, Haarlem: snow on the canal
-      text("FEBRUARY 1637", [X + 6, 8.0, -22.4], KW.february - 0.05, 9, "#ffffff", 2.6); text("HAARLEM", [X + 6, 5.0, -22.4], KW.haarlem - 0.05, 7, "#ffd860", 1.4);
+      text("FEBRUARY 1637", [X + 6, 7.4, -22.0], KW.february - 0.05, 6, "#ffffff", 2.6); text("HAARLEM", [X + 6, 5.2, -22.0], KW.haarlem - 0.05, 4.6, "#ffd860", 1.4);
     } else if (id === 21) { // panic spreads overnight: people run through the snow, papers flying
       for (let k = 0; k < 12; k++) { const dir = k % 2 ? 1 : -1, x = X + ((((t - T0) * 3.2 * dir + hh(k, 101) * 18) % 18) + 18) % 18 - 9, z = -2 - hh(k, 102) * 9;
         person("pan" + k, TOWNIE(k + 2), x, z, (["shock", "cry", "pained", "shock"] as Expr[])[k % 4], { seed: 110 + k, mode: "march", phase: t * 3 + k, pose: { l: [0.8, -0.85], r: [0.8, -0.85] }, mirror: dir < 0, roll: dir * 0.1 }); }
       for (let k = 0; k < 10; k++) { const u = ((t - T0) * 0.6 + hh(k, 103)) % 1; card("contract", 256, 320, CONTRACT, [X - 4 + hh(k, 104) * 9 + u * 3, 0.5 + u * 3, -3 - hh(k, 105) * 6], 0.3, 0.38, { rot: u * 7 + k }); }
-      text("PANIC", [X - 0.6, 3.2, -4.5], KW.panic - 0.05, 3.2, "#ff6a5a", 1.4);
+      text("PANIC", [X - 0.5, 3.0, -4.5], KW.panic - 0.05, 2.3, "#ff6a5a", 1.4);
     } else if (id === 22) { // worthless: bulbs into the canal
-      person("thrower", TRADER, X + 1.8, -17.0, "cry", { seed: 1, pose: { r: [0.7, -0.8, true] } });
-      person("sitter", TOWNIE(7), X - 0.4, -17.4, "sad", { seed: 120, mode: "sit", y: 0.1 });
-      for (let k = 0; k < 7; k++) { const t0 = T0 + 0.25 + k * 0.38, u = t - t0; if (u < 0) continue; if (u < 0.75) { const s2 = u / 0.75; card("bulb", 256, 256, BULB, [X + 2.0 + s2 * 0.6, 2.3 + s2 * 1.2 - s2 * s2 * 3.6, -17.1 - s2 * 3.2], 0.24, 0.24, { rot: u * 9 }); }
-        else if (u < 1.3) card("splash", 128, 128, SPLASH, [X + 2.6, -0.6, -20.3], 0.7 * (1 - (u - 0.75) / 0.55) + 0.3, 0.6, { op: 1 - (u - 0.75) / 0.55 }); }
-      for (let k = 0; k < 6; k++) card("bulb", 256, 256, BULB, [X + 1.6 + hh(k, 111) * 3, -0.8, -21 - hh(k, 112) * 2.5], 0.2, 0.2, { rot: Math.sin(t + k) * 0.3, op: 0.7 });
-      text("WORTHLESS", [X + 0.8, 3.0, -17.8], KW.worthless - 0.06, 2.6, "#ff6a5a", 1.4);
+      person("thrower", TRADER, X + 0.5, -17.0, "cry", { seed: 1, pose: { r: [0.7, -0.8, true] } });
+      person("sitter", TOWNIE(7), X - 1.3, -17.3, "sad", { seed: 120, mode: "sit", y: 0.1 });
+      for (let k = 0; k < 7; k++) { const t0 = T0 + 0.25 + k * 0.38, u = t - t0; if (u < 0) continue; if (u < 0.75) { const s2 = u / 0.75; card("bulb", 256, 256, BULB, [X + 0.8 + s2 * 0.8, 2.3 + s2 * 1.2 - s2 * s2 * 3.6, -17.1 - s2 * 3.2], 0.24, 0.24, { rot: u * 9 }); }
+        else if (u < 1.3) card("splash", 128, 128, SPLASH, [X + 1.6, -0.6, -20.3], 0.7 * (1 - (u - 0.75) / 0.55) + 0.3, 0.6, { op: 1 - (u - 0.75) / 0.55 }); }
+      for (let k = 0; k < 6; k++) card("bulb", 256, 256, BULB, [X + 0.2 + hh(k, 111) * 3, -0.8, -21 - hh(k, 112) * 2.5], 0.2, 0.2, { rot: Math.sin(t + k) * 0.3, op: 0.7 });
+      text("WORTHLESS", [X + 0.2, 2.9, -17.8], KW.worthless - 0.06, 2.2, "#ff6a5a", 1.4);
     } else if (id === 26) { // historians argue under the lamp
       const turn = Math.floor((t - T0) / 0.9) % 2;
       person("sch0", SCHOLAR(0), X - 11.4, -14.4, t > KW.ruined - 0.1 ? "sad" : turn ? "stern" : "nervous", { seed: 130, pose: turn ? { r: [0.6, -0.4, true] } : undefined, mirror: true });
       person("sch1", SCHOLAR(1), X - 9.9, -14.9, t > KW.ruined - 0.1 ? "sad" : turn ? "nervous" : "stern", { seed: 131, pose: turn ? undefined : { l: [0.6, -0.4, true] } });
       card("glowD", 128, 128, GLOWT, [X - 10.35, 1.0, -15.1], 0.6, 0.6, { soft: true, op: 0.8 });
-      text("HOW MANY?", [X - 10.6, 2.6, -14.7], KW.argue - 0.05, 1.5, "#ffd860", 1.8);
+      text("HOW MANY?", [X - 10.7, 2.35, -14.7], KW.argue - 0.05, 1.15, "#ffd860", 1.8);
     }
 
     // ---- cards -> meshes ----

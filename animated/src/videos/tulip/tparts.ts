@@ -55,7 +55,7 @@ const soilCutTex = () => ctex("t_soilcut", 512, 160, (c, r) => { const g = c.cre
     c.fillStyle = "#c8a070"; c.strokeStyle = "#1c1226"; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y - 30); c.bezierCurveTo(x + 30, y - 6, x + 30, y + 26, x, y + 28); c.bezierCurveTo(x - 30, y + 26, x - 30, y - 6, x, y - 30); c.fill(); c.stroke();
     c.strokeStyle = "rgba(120,70,40,0.6)"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 26); c.quadraticCurveTo(x + 10, y, x + 2, y + 24); c.stroke(); c.strokeStyle = "#6aa04a"; c.lineWidth = 5; c.beginPath(); c.moveTo(x, y - 30); c.lineTo(x + 2, 0); c.stroke(); } });
 const flameTex = (base: string, flame: string, k: number) => ctex("t_flame" + base + flame + k, 128, 256, (c, r) => { c.fillStyle = base; c.fillRect(0, 0, 128, 256); const g = c.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, "rgba(255,255,255,0.25)"); g.addColorStop(1, "rgba(0,0,0,0.12)"); c.fillStyle = g; c.fillRect(0, 0, 128, 256);
-  c.fillStyle = flame; for (let i = 0; i < 5; i++) { const x = 14 + i * 25 + (r() - 0.5) * 6; c.beginPath(); c.moveTo(x - 7, 256); for (let y = 256; y > 40 + r() * 50; y -= 14) c.lineTo(x + Math.sin(y * 0.06 + i) * 7 - 3, y); c.lineTo(x, 30 + r() * 40); for (let y = 60; y < 256; y += 14) c.lineTo(x + Math.sin(y * 0.06 + i) * 7 + 4, y); c.closePath(); c.fill(); }
+  c.fillStyle = flame; for (let i = 0; i < 6; i++) { const x = 8 + i * 22 + (r() - 0.5) * 6; c.beginPath(); c.moveTo(x - 7, 256); for (let y = 256; y > 40 + r() * 50; y -= 14) c.lineTo(x + Math.sin(y * 0.06 + i) * 7 - 3, y); c.lineTo(x, 30 + r() * 40); for (let y = 60; y < 256; y += 14) c.lineTo(x + Math.sin(y * 0.06 + i) * 7 + 4, y); c.closePath(); c.fill(); }
   c.fillStyle = flame; c.fillRect(0, 230, 128, 26); c.strokeStyle = "rgba(60,0,20,0.25)"; c.lineWidth = 1.5; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(i * 16 + 8, 256); c.lineTo(64 + (i * 16 + 8 - 64) * 0.4, 0); c.stroke(); } });
 
 // ---------------- the merged builder ----------------
@@ -268,14 +268,14 @@ export const miniHouse = () => { const h = dutchHouse(3, 4.4, 2, "step", null, {
 // ---------------- tulips ----------------
 /** one tulip petal: a cupped, pointed plane (6 make a head) */
 const petalGeo = (len = 0.2, wid = 0.12, cup = 0.5) => { const g = new THREE.PlaneGeometry(wid, len, 6, 8); const P = g.attributes.position;
-  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i) + len / 2, t = y / len; const w = Math.sin(Math.min(1, t * 1.05) * Math.PI) ** 0.6 * (1 - t * 0.25); P.setX(i, x * w * 1.15); P.setY(i, y); P.setZ(i, (x * x) / wid * -cup * 2 + Math.sin(t * Math.PI) * 0.02 - t * t * 0.02); }
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i) + len / 2, t = y / len; const w = 0.32 + 0.68 * Math.sin(Math.min(1, t * 1.02) * Math.PI * 0.92 + 0.08) ** 0.7 * (1 - t * 0.2); P.setX(i, x * w * 1.12); P.setY(i, y); P.setZ(i, (x * x) / wid * -cup * 2 + Math.sin(t * Math.PI) * 0.035 - t * t * 0.045); }
   g.computeVertexNormals(); return g; };
 /** the hero tulip: stem, two leaves, six petals with a flamed texture; returns parts so the world can wilt it */
-export const heroTulip = (base = "#f6f0e4", flame = "#c8102e") => { const g = new THREE.Group(); const stemC = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.01, 0.2, 0), new THREE.Vector3(-0.01, 0.4, 0.01), new THREE.Vector3(0, 0.55, 0)]);
+export const heroTulip = (base = "#f6f0e4", flame = "#b8001e") => { const g = new THREE.Group(); const stemC = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.01, 0.2, 0), new THREE.Vector3(-0.01, 0.4, 0.01), new THREE.Vector3(0, 0.55, 0)]);
   const stemM = lam("#4a8a3a"); const stem = new THREE.Mesh(new THREE.TubeGeometry(stemC, 16, 0.012, 8), stemM); stem.castShadow = true; g.add(stem);
   for (const s of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.06, 0.12, 0.012, 0.32); sh.quadraticCurveTo(-0.04, 0.12, 0, 0); const lg = new THREE.ShapeGeometry(sh, 8); const P = lg.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, (P.getY(i) ** 2) * 0.9);
     lg.computeVertexNormals(); const l = new THREE.Mesh(lg, lam("#3f7a34", undefined, { side: THREE.DoubleSide })); l.rotation.y = s * 1.2; l.rotation.x = -0.2; l.position.y = 0.02; l.castShadow = true; g.add(l); g.add(ink(lg.clone().applyMatrix4(new THREE.Matrix4().compose(l.position, l.quaternion, l.scale)), true, 60)); }
-  const head = new THREE.Group(); head.position.set(0, 0.55, 0); g.add(head); const petals: THREE.Mesh[] = [];
+  const head = new THREE.Group(); head.position.set(0, 0.55, 0); g.add(head); const petals: THREE.Mesh[] = []; const rec = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), stemM); rec.scale.y = 0.8; head.add(rec);
   for (let k = 0; k < 6; k++) { const inner = k % 2; const pm = new THREE.MeshLambertMaterial({ map: flameTex(base, flame, k), side: THREE.DoubleSide, emissive: "#3a3430" }); const pg = petalGeo(inner ? 0.18 : 0.2, 0.13, 0.32); const p = new THREE.Mesh(pg, pm); p.add(ink(pg, true, 80));
     const piv = new THREE.Group(); piv.rotation.y = (k / 6) * Math.PI * 2 + (inner ? 0.5 : 0); head.add(piv); p.position.z = inner ? 0.02 : 0.032; p.rotation.x = -0.05; piv.add(p); p.castShadow = true; petals.push(p); }
   return { g, head, petals, stem }; };

@@ -56,7 +56,7 @@ const BARTER_FLY: [number, Cam][] = [[S[12], cam(T, [-3.6, 1.15, -4.7], [-4, 1.0
 const CAMS: Key[][] = [
   // 1 HOOK: A single flower cost more than a house. (dive from the night sky to a low angle under the scale)
   FLY([[S[0], SKY_A], [0.95, cam(T, [9, 18, 20], [0, 3, 2], 52, -0.06)], [1.8, cam(T, [2.8, 3.0, 11.5], [0, 2.1, 4], 48, 0)],
-    [KW.house + 0.02, cam(T, [2.3, 1.75, 9.2], [0, 1.95, 4], 46, 0.05)], [S[1], cam(T, [2.05, 1.7, 8.6], [0, 1.95, 4], 44, 0.06)]]),
+    [KW.house + 0.02, cam(T, [3.1, 2.0, 11.6], [0, 1.9, 4], 46, 0.05)], [S[1], cam(T, [2.85, 1.95, 11.0], [0, 1.9, 4], 44, 0.06)]]),
   // 2 Holland, 1636. (the canal at night, lamps in the water, the clock tower)
   glide(1, cam(T, [-4.6, 2.2, -14.6], [16, 5.0, -25], 54, -0.03), cam(T, [-3.6, 2.4, -15.1], [16, 5.5, -25], 54, -0.03)),
   // 3 Tulips are the hottest thing in the country. (cobble-level dolly toward the tulip stall)
@@ -82,14 +82,14 @@ const CAMS: Key[][] = [
   // 11 They never even see the flower. (a trader frowns at his paper contract)
   glide(10, cam(T, [-15.5, 1.58, -0.9], [-18.0, 1.5, 0.4], 40, 0.03), cam(T, [-16.0, 1.56, -0.5], [-18.0, 1.5, 0.4], 38, 0.03)),
   // 12 They call it the wind trade. (contracts blow out of the window into the night, low angle outside)
-  glide(11, cam(T, [-9.7, 0.95, 2.2], [-14, 2.5, 0.1], 46, 0.06), cam(T, [-10.3, 1.05, 1.5], [-14, 2.7, 0.1], 46, 0.06)),
+  glide(11, cam(T, [-7.2, 1.5, 3.8], [-13, 2.5, 0.4], 50, 0.05), cam(T, [-7.8, 1.55, 3.2], [-13, 2.6, 0.4], 50, 0.05)),
   // 13-14 One bulb was said to be worth oxen, pigs, sheep, wine, beer, cheese, a bed... and a silver cup.
   FLY(BARTER_FLY), FLY(BARTER_FLY),
   // 15 Prices double. Then double again. (the chalkboard in the tavern)
   [K(S[14], cam(T, [-17.3, 1.62, -2.6], [-18.2, 1.95, 2.9], 46, 0.02)), K(S[14] + 0.02, cam(T, [-17.5, 1.66, -1.8], [-18.2, 1.95, 2.9], 44, 0.02), KW.double2 - S[14] - 0.2),
     K(KW.double2 - 0.1, cam(T, [-17.7, 1.75, -0.6], [-18.2, 2.0, 2.9], 40, 0.04), end(14) - KW.double2)],
   // 16 Then, February 1637. Haarlem. (snow on the canal, from the bridge)
-  glide(15, cam(T, [-7, 2.3, -21.2], [16, 6, -24], 52, 0.02), cam(T, [-5.6, 2.4, -21.6], [16, 6.5, -24], 52, 0.02)),
+  glide(15, cam(T, [-7, 3.4, -20.8], [16, 4.5, -23], 52, 0.02), cam(T, [-5.8, 3.5, -21.2], [16, 5, -23], 52, 0.02)),
   // 17 A normal auction. (behind the crowd, the auctioneer by the fire)
   glide(16, cam(T, [-15.2, 2.2, 0.2], [-21.4, 1.6, -0.8], 50, 0), cam(T, [-15.7, 2.1, -0.1], [-21.4, 1.6, -0.8], 48, 0)),
   // 18 The seller calls out the price... (low angle on the auctioneer, bulb held high)
@@ -105,16 +105,16 @@ const CAMS: Key[][] = [
   // 23 And the twist? (back to the field: the flamed tulip)
   glide(22, cam(F, [0.95, 0.72, 1.7], [0, 0.6, 0], 36, -0.02), cam(F, [0.62, 0.68, 1.1], [0, 0.62, 0], 34, -0.02)),
   // 24 Those beautiful flames on the petals came from a virus. (push into the petal)
-  [K(S[23], cam(F, [0.36, 0.66, 0.5], [0, 0.63, 0], 30, 0)), K(S[23] + 0.02, cam(F, [0.22, 0.65, 0.33], [0, 0.635, 0.02], 28, 0.02), KW.virus - S[23] - 0.1),
-    K(KW.virus - 0.05, cam(F, [0.13, 0.645, 0.2], [0, 0.635, 0.03], 26, 0.03), end(23) - KW.virus)],
+  [K(S[23], cam(F, [0.42, 0.68, 0.62], [0, 0.63, 0], 32, 0)), K(S[23] + 0.02, cam(F, [0.32, 0.67, 0.48], [0, 0.635, 0.02], 30, 0.02), KW.virus - S[23] - 0.1),
+    K(KW.virus - 0.05, cam(F, [0.24, 0.66, 0.36], [0, 0.635, 0.03], 28, 0.03), end(23) - KW.virus)],
   // 25 The flowers everyone fought over... were sick. (the tulip wilts)
   glide(24, cam(F, [0.85, 0.55, 1.35], [0, 0.45, 0], 36, 0), cam(F, [0.65, 0.5, 1.05], [0, 0.42, 0], 34, -0.02)),
   // 26 Historians still argue about how many people were really ruined. (two scholars under a lamp by the canal)
   glide(25, cam(T, [-8.2, 1.6, -11.4], [-10.9, 1.5, -14.8], 42, 0), cam(T, [-8.8, 1.58, -12.2], [-10.9, 1.5, -14.8], 40, 0.02)),
   // 27 But the lesson stuck. (the scale again, low angle)
-  glide(26, cam(T, [2.4, 1.7, 9.3], [0, 1.95, 4], 46, 0.05), cam(T, [2.15, 1.68, 8.8], [0, 1.95, 4], 44, 0.06)),
+  glide(26, cam(T, [3.2, 1.9, 11.8], [0, 1.85, 4], 46, 0.05), cam(T, [2.9, 1.88, 11.2], [0, 1.85, 4], 44, 0.06)),
   // 28 Because back in 1637... (rise from the scale back to the sky of the first frame)
-  FLY([[S[27], cam(T, [2.15, 1.68, 8.8], [0, 1.95, 4], 44, 0.06)], [KW.y1637b, cam(T, [6, 9, 18], [0, 3, 2], 50, -0.02)], [end(27), SKY_A]]),
+  FLY([[S[27], cam(T, [2.9, 1.88, 11.2], [0, 1.85, 4], 44, 0.06)], [KW.y1637b, cam(T, [6, 9, 18], [0, 3, 2], 50, -0.02)], [end(27), SKY_A]]),
 ];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), keys = CAMS[Math.min(s.id, CAMS.length) - 1];
