@@ -120,13 +120,13 @@ export class BWorld {
       for (const [lx, lz, ry] of [[-24, -4.5, 0], [-8, -4.5, 0], [8, -4.5, 0], [24, -4.5, 0], [-16, 4.5, Math.PI], [0, 4.5, Math.PI], [16, 4.5, Math.PI]] as [number, number, number][]) { const lp = cobraLamp(); add(g, lp, lx, 0, lz, ry); collect(lp, lampGlow); const v = new THREE.Vector3(0, 7.4, 2.7).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry); this.lampsW.push([[lx + v.x, 7.2, lz + v.z], "#ffb466"]); }
       // parked cars
       for (const [cx, cz, col] of [[-14, -3.0, "#6a2a1a"], [9.5, -3.0, "#2a4a3a"], [-24, 3.0, "#c8b89a"], [4, 3.0, "#3a3a5a"], [18, 3.0, "#8a6a2a"], [30, -3.0, "#5a1a2a"]] as [number, number, string][]) add(g, car(col), cx, 0, cz, cz > 0 ? Math.PI : 0);
-      this.cab = add(g, car("#f2c23a", true), 30, 0, 1.6, Math.PI); this.fbiCar = add(g, car("#141418"), 40, 0, -2.0, Math.PI);
+      this.cab = add(g, car("#f2c23a", true), 30, 0, 1.6, Math.PI); this.fbiCar = add(g, car("#2a2e3a"), 40, 0, -1.6, Math.PI);
       for (let k = 0; k < 2; k++) { const pc = car("#e8e8e0"); const b = new THREE.Group(); const r = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.5), new THREE.MeshBasicMaterial({ color: "#ff2030" })), bl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.5), new THREE.MeshBasicMaterial({ color: "#2a5aff" }));
         r.position.set(0, 1.64, -0.3); bl.position.set(0, 1.64, 0.3); pc.add(r, bl); b.add(pc); this.police.push(add(g, b, -6 + k * 7.5, 0, 1.8, k ? Math.PI : 0)); }
       { const vb = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.4, 2.1), new THREE.MeshLambertMaterial({ color: "#2a3a6a" })); body.position.set(0, 1.5, 0); body.castShadow = true; vb.add(body);
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(5.22, 0.3, 2.12), new THREE.MeshLambertMaterial({ color: "#e8e8e0" })); stripe.position.set(0, 1.4, 0); vb.add(stripe); for (const x of [-1.7, 1.7]) for (const z of [-1.0, 1.0]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.3, 12), new THREE.MeshLambertMaterial({ color: "#141418" })); w.rotation.x = Math.PI / 2; w.position.set(x, 0.4, z); vb.add(w); }
         this.van = add(g, vb, 2.5, 0, 2.2); }
-      add(g, hydrant(), 6.4, 0.16, -4.6); add(g, hydrant(), -20.5, 0.16, 4.7); add(g, phoneBooth(), 13.6, 0.16, -5.0); add(g, newsstand(), -11.6, 0.16, 5.6, Math.PI); for (const [tx, tz] of [[-6.4, -4.6], [4.6, -4.7], [-3, 4.7], [19.5, -4.6]] as [number, number][]) add(g, trashCan(), tx, 0.16, tz);
+      add(g, hydrant(), 9.6, 0.16, -4.6); add(g, hydrant(), -20.5, 0.16, 4.7); add(g, phoneBooth(), 13.6, 0.16, -5.0); add(g, newsstand(), -11.6, 0.16, 5.6, Math.PI); for (const [tx, tz] of [[-6.4, -4.6], [16.2, -4.7], [-3, 4.7], [19.5, -4.6]] as [number, number][]) add(g, trashCan(), tx, 0.16, tz);
       for (const [mx, mz] of [[-8, 1.4], [11, -1.2], [-26, -0.8]] as [number, number][]) { const m = manhole(); m.position.x = mx; m.position.z = mz; g.add(m); }
       // wet-street reflections under every neon sign and streetlight (one additive mesh)
       { const byCol: Record<string, THREE.BufferGeometry[]> = {}; for (const [p, col] of [...neonGlow, ...lampGlow.map((l) => [l, "#ffc070"] as [V3, string])]) { const pg = new THREE.PlaneGeometry(0.5 + hh(p[0], 1) * 0.3, 4.2); pg.rotateX(-Math.PI / 2); pg.translate(p[0], 0.02, p[2] < 0 ? -1.8 : 1.8); (byCol[col] ??= []).push(pg); }
@@ -207,7 +207,7 @@ export class BWorld {
       card("mote", 64, 64, MOTE, [base[0] + (hh(k, 22) - 0.5) * spread + Math.sin(t * 0.4 + k) * spread * 0.05, base[1] + (u - 0.5) * spread * 0.5, base[2] + (hh(k, 23) - 0.5) * spread * 0.6], sz, sz, { soft: true, op: op * Math.sin(u * Math.PI) }); } };
     const smoke = (p: V3, n = 3, s0 = 0.6, op = 0.35) => { for (let k = 0; k < n; k++) { const u = (t * 0.25 + k / n) % 1; card("smoke", 256, 256, SMOKE, [p[0] + Math.sin(t * 0.7 + k) * 0.15, p[1] + u * 1.4, p[2]], s0 * (0.5 + u), s0 * (0.5 + u), { soft: true, op: op * Math.sin(u * Math.PI) }); } };
     const steam = (p: V3) => { for (let k = 0; k < 5; k++) { const u = (t * 0.3 + k / 5) % 1; card("steam", 256, 256, SMOKE, [p[0] + Math.sin(t + k) * 0.3, p[1] + u * 3.2, p[2]], 1.2 + u * 2.4, 1.2 + u * 2.4, { soft: true, op: 0.45 * Math.sin(u * Math.PI) }); } };
-    const passers = (n: number, z0: number, z1: number, spd = 1, seed = 0) => { for (let k = 0; k < n; k++) { const dir = (k + seed) % 2 ? 1 : -1, x = ((((t - T0) * spd * dir + hh(k + seed, 71) * 40) % 40) + 40) % 40 - 20, z = z0 + hh(k + seed, 72) * (z1 - z0);
+    const passers = (n: number, z0: number, z1: number, spd = 1, seed = 0) => { for (let k = 0; k < n; k++) { const dir = (k + seed) % 2 ? 1 : -1, x = ((((t - T0) * spd * dir + hh(k + seed, 71) * 40) % 40) + 40) % 40 - 20, z = z0 + hh(k + seed, 72) * (z1 - z0); if (cam.position.distanceTo(this.v.set(x, 1.2, z)) < 5 || Math.abs(x - focus.x) < 1.6) continue;
       person("ps" + ((k + seed) % 10), PASSER(k + seed), x, z, (k % 3 ? "neutral" : "smile") as Expr, { seed: 300 + k + seed, mode: "stroll", phase: t * 0.8 + k * 0.3, mirror: dir < 0, y: 0.16 }); } };
     const seat = (n: string, o: Outfit, x: number, z: number, e: Expr, seed: number, extra: Partial<PO> = {}) => person(n, o, x, z, e, { seed, mode: "sit", y: 0.45, noShadow: true, ...extra });
     const SW = 0.16; // sidewalk height
@@ -229,24 +229,24 @@ export class BWorld {
       if (id === 3) { person("pistone", PISTONE, X + 0.25, -3.1, t > KW.name - 0.2 ? "nervous" : "neutral", { seed: 2, headTilt: 0 }); person("boss", FBI(0), X + 1.35, -2.95, "stern", { seed: 210, mirror: true, pose: t > KW.name - 0.4 ? { l: [0.5, 0.05, true] } : undefined });
         person("ag1", FBI(1), X - 3.1, 0.2, "neutral", { seed: 211 }); if (t > KW.name - 0.3) card("idcard", 512, 360, IDCARD, [X + 0.85, 1.25, -2.75], 0.3, 0.21);
         text("JOE PISTONE", [X + 0.3, 2.55, -3.0], KW.pistone - 0.1, 1.5, "#ffd860", 1.6); }
-      else if (id === 4) { const u = smooth(clamp01((t - T0 + 0.1) / 0.4)); card("idcard", 512, 360, IDCARD, [X + 0.0, 0.84, -2.25], 0.5 * u, 0.35 * u); text("DONNIE BRASCO", [X + 0.0, 1.06, -2.2], KW.donnie - 0.08, 0.5, "#ffd860", 1.4);
-        if (t > KW.jewel - 0.1) { for (let k = 0; k < 8; k++) { const a = hh(k, 81) * Math.PI * 2, r = 0.12 + hh(k, 82) * 0.18, u2 = smooth(clamp01((t - KW.jewel + 0.1 - k * 0.05) / 0.3)); card("jw" + (k % 4), 128, 128, JEWEL(k), [X + Math.cos(a) * r, 0.82 + u2 * 0.02, -2.25 + Math.sin(a) * r * 0.6 + 0.12], 0.07 * u2, 0.07 * u2); sparkle([X + Math.cos(a) * r, 0.86, -2.2 + Math.sin(a) * r * 0.6], 0.05, KW.jewel + k * 0.06); }
-          text("JEWEL THIEF", [X + 0.0, 1.06, -2.2], KW.jewel - 0.05, 0.45, "#bce8ff", 1.2); } }
+      else if (id === 4) { const u = smooth(clamp01((t - T0 + 0.1) / 0.4)); card("idcard", 512, 360, IDCARD, [X - 0.4, 0.84, -2.25], 0.42 * u, 0.29 * u); text("DONNIE BRASCO", [X - 0.4, 1.02, -2.2], KW.donnie - 0.08, 0.3, "#ffd860", 1.4);
+        if (t > KW.jewel - 0.1) { for (let k = 0; k < 8; k++) { const a = hh(k, 81) * Math.PI * 2, r = 0.12 + hh(k, 82) * 0.18, u2 = smooth(clamp01((t - KW.jewel + 0.1 - k * 0.05) / 0.3)); card("jw" + (k % 4), 128, 128, JEWEL(k), [X - 0.4 + Math.cos(a) * r, 0.82 + u2 * 0.02, -2.25 + Math.sin(a) * r * 0.6 + 0.12], 0.07 * u2, 0.07 * u2); sparkle([X - 0.4 + Math.cos(a) * r, 0.86, -2.2 + Math.sin(a) * r * 0.6], 0.05, KW.jewel + k * 0.06); }
+          text("JEWEL THIEF", [X - 0.4, 1.02, -2.2], KW.jewel - 0.05, 0.3, "#bce8ff", 1.2); } }
       else { const drop = smooth(clamp01((t - KW.badge + 0.2) / 0.5)); if (t < KW.backup - 0.15) { card("badge", 256, 256, BADGE, [X + 0.15, 1.1 - drop * 0.32, -2.3], 0.22, 0.22, { op: 1 - drop * 0.6 }); text("NO BADGE.", [X + 0.1, 1.38, -2.3], KW.badge - 0.1, 0.5, "#ffffff", 0.9); }
         else { text("NO BACKUP.", [X - 2.4, 1.85, 0.6], KW.backup - 0.05, 1.2, "#ffffff", 1.2); } }
     } else if (id === 6) { // alone on the sidewalk
-      person("donnie", DONNIE, 7.6 - (t - T0) * 1.1, -5.4, "neutral", { seed: 1, y: SW, mode: "stroll", phase: t * 0.9, mirror: true });
-      passers(4, 4.6, 6.4, 0.8, 2); steamAll(); text("A FAKE ID", [5.4, 2.6, -5.6], KW.fake - 0.05, 1.6, "#ffd860", 1.5);
+      person("donnie", DONNIE, 3.8 - (t - T0) * 1.1, -5.4, "neutral", { seed: 1, y: SW, mode: "stroll", phase: t * 0.9, mirror: true });
+      passers(4, 4.6, 6.4, 0.8, 2); steamAll(); text("A FAKE ID", [2.6, 2.6, -5.6], KW.fake - 0.05, 1.5, "#ffd860", 1.5);
     } else if ([7, 8, 9, 14].includes(id)) { // the lounge bar
       person("bartender", BARTENDER, -3.75, -11.0, "neutral", { seed: 4, pose: { r: [0.4, 0.2, true] } });
       const lefty = id === 8 ? t > KW.lefty - 0.25 : true, wing = id === 8 && t > KW.wing - 0.15;
       if (id !== 9) { seat("donnie", DONNIE, -2.0, -11.75, id === 7 ? "neutral" : id === 14 ? "nervous" : wing ? "smile" : "neutral", 1);
         if (lefty && (id === 8 || id === 14)) seat("lefty", LEFTY, -2.0, -10.9, id === 14 ? "stern" : wing ? "grin" : "smile", 3, { pose: wing ? { r: [-0.5, -0.1, true] } : id === 14 ? { r: [0.5, -0.7, true] } : undefined, mirror: true }); }
-      if (id === 7) { for (let k = 0; k < 3; k++) seat("pat" + k, WISE(k + 6), -2.0, [-9.2, -10.05, -13.45][k], "neutral", 220 + k); const m = Math.floor((t - KW.months + 0.6) * 4); if (t > KW.months - 0.6) card("cal" + (m % 8), 256, 256, CALENDAR(m), [-1.4, 2.05, -11.6], 0.5, 0.5); }
+      if (id === 7) { for (let k = 0; k < 2; k++) seat("pat" + k, WISE(k + 6), -2.0, [-13.45, -14.3][k], "neutral", 220 + k); const m = Math.floor((t - KW.months + 0.6) * 4); if (t > KW.months - 0.6) card("cal" + (m % 8), 256, 256, CALENDAR(m), [-1.4, 2.05, -11.6], 0.5, 0.5); }
       if (id === 8) { text("LEFTY RUGGIERO", [-1.9, 2.25, -11.3], KW.lefty - 0.1, 1.0, "#ffd860", 2.0); for (let k = 0; k < 2; k++) seat("pat" + k, WISE(k + 6), -2.0, [-13.45, -14.3][k], "neutral", 220 + k); }
       if (id === 14) { const u = smooth(clamp01((t - KW.rules + 0.3) / 0.3)); card("rules", 256, 256, RULES, [-1.75, 1.85, -11.3], 0.42 * u, 0.42 * u); text("THE RULES", [-1.9, 2.3, -11.3], KW.rules - 0.05, 0.85, "#ffd860", 1.2); }
-      if (id === 9) { person("lefty", LEFTY, 2.0, -9.1, "grin", { seed: 3, pose: { r: [0.6, -0.2, true] }, mirror: true }); person("donnie", DONNIE, 1.3, -9.9, "smile", { seed: 1 });
-        seat("w2", WISE(2), 3.7, -8.75, "neutral", 230, { y: 0.4 }); seat("w3", WISE(3), 3.7, -10.05, "stern", 231, { y: 0.4, mirror: true }); text("VOUCHES", [2.6, 2.45, -9.6], KW.vouches - 0.05, 1.2, "#ffd860", 1.4); }
+      if (id === 9) { person("lefty", LEFTY, 2.0, -9.5, "grin", { seed: 3, pose: { r: [0.6, -0.2, true] }, mirror: true }); person("donnie", DONNIE, 2.4, -8.5, "smile", { seed: 1 });
+        seat("w2", WISE(2), 3.7, -8.75, "neutral", 230, { y: 0.4 }); seat("w3", WISE(3), 3.7, -10.05, "stern", 231, { y: 0.4, mirror: true }); text("VOUCHES", [2.4, 2.45, -9.2], KW.vouches - 0.05, 1.3, "#ffd860", 1.4); }
       smoke([-2.4, 1.6, -10.6], 2, 0.5, 0.2); motes([-1.5, 1.8, -11], 4, 14, 0.4, 0.02);
     } else if ([10, 11, 13, 15, 16, 17, 21, 23].includes(id)) { // the back room
       const ring = (k: number): V3 => { const a = (k / 5) * Math.PI * 2 + 0.4; return [Math.sin(a) * 1.25, 0, -10.1 - 7.2 + Math.cos(a) * 1.25]; };
@@ -254,28 +254,28 @@ export class BWorld {
         for (let k = 0; k < 5; k++) { const [x, , z] = ring(k); if (z > -16.6) continue; if (id === 11 && x < 0) continue; if ((id === 15 || id === 16) && k === 2) continue;
           const who = k === 2 ? (id === 13 || id === 23 ? "sonny" : "w" + k) : "w" + k; const o = who === "sonny" ? SONNY : WISE(k + 1);
           seat(who, o, x, z, id === 10 ? "stern" : id === 13 ? (k % 2 ? "smile" : "neutral") : id === 23 ? "stern" : "neutral", 240 + k, { mirror: x > 0 }); } }
-      if (id === 10) { person("lefty", LEFTY, -1.0, -16.0, "nervous", { seed: 3 }); if (t > KW.rat - 0.15) { card("rat", 256, 256, RAT, [-0.1, 1.05, -16.9], 0.4, 0.4); text("A RAT?", [0, 1.95, -16.6], KW.rat - 0.08, 1.0, "#ff6a5a", 1.0); } }
+      if (id === 10) { person("lefty", LEFTY, 1.0, -17.0, "nervous", { seed: 3 }); if (t > KW.rat - 0.15) { card("rat", 256, 256, RAT, [-0.1, 1.05, -16.9], 0.4, 0.4); text("A RAT?", [0, 1.95, -16.6], KW.rat - 0.08, 1.0, "#ff6a5a", 1.0); } }
       if (id === 11) { person("lefty", LEFTY, -2.6, -17.0, t > KW.life - 0.1 ? "pained" : "stern", { seed: 3, headTilt: 0 }); text("HIS LIFE", [-2.55, 2.15, -16.9], KW.life - 0.1, 0.7, "#ff6a5a", 1.2); }
       if (id === 13) { person("donnie", DONNIE, 2.0, -17.6, "smile", { seed: 1 }); person("lefty", LEFTY, 2.6, -18.2, "grin", { seed: 3, mirror: true }); text("THE BOSSES", [0, 2.2, -17.2], KW.bosses - 0.05, 1.5, "#ffd860", 1.2); }
-      if (id === 15) { person("sonny", SONNY, 0.7, -18.5, "grin", { seed: 5, pose: { r: [0.6, -0.15, true] }, headTilt: 0 }); text("SONNY BLACK", [0.7, 2.6, -18.3], KW.sonny - 0.08, 1.4, "#ffd860", 1.7); text("A MEMBER", [0.7, 2.6, -18.3], KW.member - 0.08, 1.4, "#ffd860", 1.2); }
-      if (id === 16 || id === 17) { if (id === 16) person("sonny", SONNY, 0.9, -18.4, "stern", { seed: 5, pose: { r: [-0.4, 0.05, true] } }); person("donnie", DONNIE, -1.4, -16.5, id === 17 ? "nervous" : "neutral", { seed: 1, headTilt: 0 });
+      if (id === 15) { person("sonny", SONNY, 0.7, -18.5, "grin", { seed: 5, pose: { r: [0.6, -0.15, true] }, headTilt: 0 }); text("SONNY BLACK", [0.7, 2.45, -18.2], KW.sonny - 0.08, 1.0, "#ffd860", 1.7); text("A MEMBER", [0.7, 2.45, -18.2], KW.member - 0.08, 1.0, "#ffd860", 1.2); }
+      if (id === 16 || id === 17) { if (id === 16) person("sonny", SONNY, 0.9, -18.4, "stern", { seed: 5, pose: { r: [-0.4, 0.05, true] } }); person("donnie", DONNIE, -1.0, -16.9, id === 17 ? "nervous" : "neutral", { seed: 1, headTilt: 0 });
         if (id === 16 && t > KW.job - 0.3) card("env", 256, 256, ENVELOPE, [-0.4, 0.95, -17.0], 0.32, 0.32);
-        if (id === 17) { card("rival", 256, 276, PHOTO("rival"), [-1.08, 1.25, -16.15], 0.22, 0.24, { rot: -0.08 }); text("KILL A RIVAL", [-1.3, 1.98, -16.4], KW.kill - 0.06, 0.5, "#ff4a4a", 1.4); card("sw", 64, 64, SWEAT, [-1.22, 1.82, -16.4], 0.05, 0.05); } }
-      if (id === 21) { smoke([0.5, 0.85, -16.5], 3, 0.4, 0.35); text("WEEKS LATER", [0, 2.2, -17.2], KW.weeks - 0.05, 1.4, "#ffffff", 0.95); text("VANISHED", [0, 2.2, -17.2], KW.vanished - 0.05, 1.5, "#ffd860", 1.2); }
+        if (id === 17) { card("rival", 256, 276, PHOTO("rival"), [-0.6, 1.28, -16.55], 0.2, 0.22, { rot: -0.08 }); text("KILL A RIVAL", [-0.85, 1.94, -16.75], KW.kill - 0.06, 0.42, "#ff4a4a", 1.4); card("sw", 64, 64, SWEAT, [-0.82, 1.8, -16.75], 0.05, 0.05); } }
+      if (id === 21) { smoke([0.5, 0.85, -16.5], 3, 0.4, 0.35); text("WEEKS LATER", [0, 1.95, -17.2], KW.weeks - 0.05, 1.2, "#ffffff", 0.95); text("VANISHED", [0, 1.95, -17.2], KW.vanished - 0.05, 1.25, "#ffd860", 1.2); }
       if (id === 23) { card("photo", 256, 276, PHOTO("fbi"), [0, 0.84, -17.25], 0.32, 0.34, { rot: 0.1 }); for (let k = 0; k < 3; k++) card("cash", 256, 256, CASH, [-0.5 + k * 0.5, 0.86, -17.0 - (k % 2) * 0.3], 0.34, 0.34);
-        text("$500,000", [0, 1.75, -17.1], KW.half - 0.05, 1.3, "#7aff8a", 2.6); }
-      smoke([0.4, 0.9, -17.4], 2, 0.4, 0.25); motes([0, 1.9, -17], 3, 10, 0.35, 0.02);
+        text("$500,000", [0, 1.45, -17.0], KW.half - 0.05, 0.85, "#7aff8a", 2.6); }
+      if (id !== 15) smoke([0.4, 0.9, -17.4], 2, 0.4, 0.25); motes([0, 1.9, -17], 3, 10, 0.35, 0.02);
     } else if (id === 12) { // Donnie climbs (low angle by the social club)
       person("donnie", DONNIE, 21.2, -5.6, "grin", { seed: 1, y: SW, mode: "stroll", phase: t * 0.9, headTilt: 0 }); person("w4", WISE(4), 20.0, -6.4, "neutral", { seed: 204, y: SW }); person("w5", WISE(5), 22.4, -6.5, "neutral", { seed: 205, y: SW, mirror: true });
       text("CLIMBS", [21.2, 3.0, -5.8], KW.climbs - 0.05, 1.6, "#ffd860", 1.2);
     } else if (id === 18) { // the FBI pulls him out
-      if (t < KW.out - 0.05) person("donnie", DONNIE, 0.3 + Math.min(0.6, Math.max(0, t - KW.fbi2 - 0.4)) * 0.6, -3.7, "nervous", { seed: 1 });
-      text("FBI", [0.6, 2.4, -2.6], KW.fbi2 - 0.05, 1.5, "#ffd860", 1.4); passers(3, -6.6, -5.0, 0.8, 6);
+      if (t < KW.out - 0.05) { const w = smooth(clamp01((t - KW.fbi2 - 0.1) / 0.7)); person("donnie", DONNIE, 1.6 - w * 0.5, -4.4 + w * 1.4, "nervous", { seed: 1, y: SW * (1 - w), mode: w > 0 && w < 1 ? "stroll" : "stand", phase: t * 1.2 }); }
+      text("FBI", [0.6, 2.5, -2.4], KW.fbi2 - 0.05, 1.4, "#ffd860", 1.4); passers(3, -6.6, -5.0, 0.8, 6);
     } else if (id === 19 || id === 20) { // the agents tell Sonny
-      person("sonny", SONNY, 1.2, -6.5, id === 20 ? "shock" : t > KW.really - 0.1 ? "shock" : "stern", { seed: 5, y: SW, headTilt: 0 });
+      person("sonny", SONNY, 0.4, -6.6, id === 20 ? "shock" : t > KW.really - 0.1 ? "shock" : "stern", { seed: 5, y: SW, headTilt: 0 });
       if (id === 19) { person("fbiA", FBI(0), 2.4, -5.3, "stern", { seed: 210, y: SW, mirror: true, pose: { l: [0.55, -0.1, true] } }); person("fbiB", FBI(1), 3.2, -5.6, "stern", { seed: 211, y: SW, mirror: true });
-        if (t > KW.tell - 0.2) card("photoF", 256, 276, PHOTO("fbi"), [1.95, 1.62, -5.25], 0.36, 0.38); text("HE WAS FBI", [1.6, 2.6, -5.8], KW.really - 0.1, 1.4, "#ffd860", 1.4); }
-      else { text("NO WAY", [1.2, 2.25, -6.4], KW.believe - 0.1, 0.65, "#ffffff", 1.0); card("sw", 64, 64, SWEAT, [1.42, 1.98, -6.3], 0.06, 0.06); }
+        if (t > KW.tell - 0.2) card("photoF", 256, 276, PHOTO("fbi"), [2.3, 1.55, -5.1], 0.34, 0.36); text("HE WAS FBI", [1.5, 2.55, -5.8], KW.really - 0.1, 1.3, "#ffd860", 1.4); }
+      else { text("NO WAY", [0.4, 2.2, -6.5], KW.believe - 0.1, 0.55, "#ffffff", 1.0); card("sw", 64, 64, SWEAT, [0.62, 1.98, -6.4], 0.06, 0.06); }
       card("neonglow", 128, 128, COLGLOW("#ff4ab0"), [1.0, 3.0, -6.8], 2.4, 2.4, { soft: true, op: 0.4 });
     } else if (id === 22) { // the newspaper on the wet street
       card("news", 512, 340, NEWSPAPER, [-0.6, 0.06 + Math.sin(t * 2) * 0.02, -3.4], 0.7, 0.46, { rot: Math.sin(t * 1.3) * 0.05 }); steamAll();

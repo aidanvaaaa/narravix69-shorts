@@ -56,19 +56,19 @@ const CAMS: Key[][] = [
   // 3 Agent Joe Pistone gets a new name. (the FBI office)
   glide(2, cam(OF, [0.7, 1.62, 0.8], [0.4, 1.5, -3.0], 44, 0), cam(OF, [0.55, 1.6, 0.1], [0.4, 1.5, -3.0], 42, 0.02)),
   // 4 Donnie Brasco. Jewel thief. (down on the desk: the new ID, then the jewels)
-  glide(3, cam(OF, [0.3, 1.3, -1.45], [0.0, 0.8, -2.25], 38, 0.04), cam(OF, [0.22, 1.2, -1.65], [0.0, 0.8, -2.25], 34, 0.05)),
+  glide(3, cam(OF, [-0.15, 1.32, -1.4], [-0.4, 0.8, -2.25], 40, 0.04), cam(OF, [-0.2, 1.24, -1.6], [-0.4, 0.8, -2.25], 36, 0.05)),
   // 5 No badge. No backup. (the badge goes in the drawer; empty desks)
   [K(S[4], cam(OF, [-0.5, 1.4, -1.0], [0.1, 0.95, -2.4], 40, 0.02)), K(S[4] + 0.02, cam(OF, [-0.4, 1.38, -1.25], [0.1, 0.92, -2.4], 38, 0.02), KW.backup - S[4] - 0.2),
     W(KW.backup - 0.15, cam(OF, [1.2, 1.7, -0.6], [-3.0, 1.1, 0.8], 46, -0.03), 0.28), K(KW.backup + 0.2, cam(OF, [1.0, 1.7, -0.4], [-3.0, 1.1, 0.8], 46, -0.03), end(4) - KW.backup)],
   // 6 Just a fake ID and a story. (low on the sidewalk, Donnie walks alone)
-  glide(5, cam(T, [12.4, 0.45, -3.3], [7.6, 1.35, -5.4], 46, 0.07), cam(T, [10.6, 0.55, -3.4], [6.2, 1.4, -5.4], 46, 0.06)),
+  glide(5, cam(T, [8.4, 0.45, -3.2], [3.8, 1.35, -5.4], 46, 0.07), cam(T, [7.2, 0.55, -3.3], [2.6, 1.4, -5.4], 46, 0.06)),
   // 7 He hangs around mob bars for months... (in through the lounge window)
   FLY([[S[6], cam(T, [-2.3, 1.95, -1.6], [-2.3, 1.8, -9], 48, 0)], [KW.bars, cam(T, [-2.3, 1.78, -6.5], [-2.5, 1.4, -11], 46, 0)],
     [KW.months, cam(T, [-1.9, 1.68, -8.7], [-2.4, 1.3, -11.6], 44, 0.02)], [end(6), cam(T, [-1.3, 1.6, -9.5], [-2.1, 1.3, -11.7], 42, 0.03)]]),
   // 8 until a wiseguy named Lefty Ruggiero takes him under his wing.
-  glide(7, cam(T, [-0.7, 1.55, -10.0], [-2.0, 1.28, -11.3], 40, 0.02), cam(T, [-0.95, 1.52, -10.4], [-2.0, 1.28, -11.3], 38, 0.03)),
+  glide(7, cam(T, [0.7, 1.62, -9.5], [-2.0, 1.3, -11.3], 42, 0.02), cam(T, [0.45, 1.6, -9.7], [-2.0, 1.3, -11.3], 40, 0.03)),
   // 9 Lefty vouches for him. (the booth of wiseguys)
-  glide(8, cam(T, [0.1, 1.62, -8.0], [3.2, 1.3, -9.7], 44, -0.02), cam(T, [0.4, 1.6, -8.2], [3.2, 1.3, -9.7], 42, -0.02)),
+  glide(8, cam(T, [-0.7, 1.7, -7.8], [2.8, 1.25, -9.2], 50, -0.02), cam(T, [-0.4, 1.68, -7.9], [2.8, 1.25, -9.2], 48, -0.02)),
   // 10 And in the Mafia, that means if Donnie's a rat... (the back room, slow push from the doorway)
   glide(9, cam(T, [2.8, 1.7, -15.85], [-0.2, 1.15, -17.6], 50, 0.03), cam(T, [2.4, 1.62, -16.05], [-0.2, 1.15, -17.6], 46, 0.05)),
   // 11 Lefty pays with his life. (close on Lefty under the lamp)
@@ -78,19 +78,19 @@ const CAMS: Key[][] = [
   // 13 He meets the bosses. (whip into the back room table)
   [K(S[12], cam(T, [2.9, 1.75, -15.9], [4.2, 1.4, -18.0], 46, 0)), W(KW.bosses - 0.2, cam(T, [2.8, 1.85, -15.9], [0, 1.0, -17.6], 50, 0.03), 0.26), K(KW.bosses + 0.1, cam(T, [2.6, 1.8, -16.0], [0, 1.0, -17.6], 48, 0.03), end(12) - KW.bosses)],
   // 14 He learns the rules. (Lefty wags a finger at the bar)
-  glide(13, cam(T, [-0.85, 1.5, -10.6], [-2.0, 1.32, -11.25], 38, 0), cam(T, [-1.0, 1.5, -10.75], [-2.0, 1.32, -11.25], 36, 0.02)),
+  glide(13, cam(T, [0.55, 1.62, -9.65], [-2.0, 1.4, -11.3], 40, 0), cam(T, [0.35, 1.6, -9.8], [-2.0, 1.4, -11.3], 38, 0.02)),
   // 15 Captain Sonny Black even wants to make him an official member. (low angle on Sonny)
   glide(14, cam(T, [0.2, 0.95, -15.95], [0.7, 1.85, -18.5], 40, -0.05), cam(T, [0.25, 1.0, -16.2], [0.7, 1.9, -18.5], 38, -0.06)),
   // 16 Then Sonny gives Donnie a job. (across the table)
   glide(15, cam(T, [2.7, 1.6, -15.9], [-0.3, 1.3, -17.3], 48, 0.02), cam(T, [2.4, 1.55, -16.05], [-0.3, 1.3, -17.3], 46, 0.02)),
   // 17 Kill a rival. (extreme close on Donnie)
-  glide(16, cam(T, [-0.7, 1.62, -15.8], [-1.4, 1.6, -16.5], 34, -0.04), cam(T, [-0.78, 1.61, -15.88], [-1.4, 1.6, -16.5], 32, -0.06)),
+  glide(16, cam(T, [-0.3, 1.62, -16.15], [-1.0, 1.58, -16.9], 34, -0.04), cam(T, [-0.36, 1.61, -16.22], [-1.0, 1.58, -16.9], 32, -0.06)),
   // 18 The FBI pulls him out. (low on the street: the black sedan)
-  glide(17, cam(T, [-3.2, 0.6, 1.6], [1.0, 1.0, -2.8], 48, 0.05), cam(T, [-2.8, 0.65, 1.2], [1.4, 1.0, -2.8], 48, 0.05)),
+  glide(17, cam(T, [4.2, 1.45, -5.5], [0.6, 1.15, -2.3], 48, 0.04), cam(T, [3.8, 1.45, -5.3], [0.6, 1.15, -2.3], 46, 0.04)),
   // 19 And then they tell the Mafia who Donnie really was. (agents at the lounge door)
-  glide(18, cam(T, [3.8, 1.6, -2.6], [1.3, 1.5, -6.2], 44, 0), cam(T, [3.4, 1.6, -3.1], [1.3, 1.5, -6.2], 42, 0.02)),
+  glide(18, cam(T, [3.8, 1.6, -2.6], [1.4, 1.55, -6.0], 46, 0), cam(T, [3.4, 1.6, -3.0], [1.4, 1.55, -6.0], 44, 0.02)),
   // 20 Sonny Black couldn't believe it. (close on Sonny under the neon)
-  glide(19, cam(T, [1.75, 1.62, -4.6], [1.2, 1.65, -6.5], 34, 0.03), cam(T, [1.62, 1.63, -4.9], [1.2, 1.65, -6.5], 32, 0.05)),
+  glide(19, cam(T, [0.95, 1.62, -4.7], [0.4, 1.65, -6.6], 34, 0.03), cam(T, [0.82, 1.63, -5.0], [0.4, 1.65, -6.6], 32, 0.05)),
   // 21 Weeks later, he vanished. (the empty back room)
   glide(20, cam(T, [2.9, 1.7, -15.85], [0, 1.0, -17.4], 48, 0), cam(T, [2.5, 1.6, -16.05], [0, 1.0, -17.4], 44, 0.02)),
   // 22 Killed for letting Donnie in. (a newspaper on the wet street, the neon flickering)
@@ -98,7 +98,7 @@ const CAMS: Key[][] = [
   // 23 The mob put a half-million-dollar contract on Donnie's head. (high over the back-room table)
   glide(22, cam(T, [0.7, 2.6, -15.9], [0, 0.8, -17.4], 46, 0), cam(T, [0.6, 2.45, -16.1], [0, 0.8, -17.4], 42, 0.03)),
   // 24 His work helped send over a hundred mobsters to prison. (police lights on the street)
-  glide(23, cam(T, [6.5, 1.7, 1.8], [0, 1.3, -2.2], 48, -0.02), cam(T, [5.6, 1.7, 1.4], [0, 1.3, -2.2], 46, -0.02)),
+  glide(23, cam(T, [4.2, 1.6, -0.4], [0, 1.3, -4.2], 48, -0.02), cam(T, [3.7, 1.6, -0.8], [0, 1.3, -4.2], 46, -0.02)),
   // 25 And the Mafia never forgot. (Lefty alone outside the lounge, the neon dies)
   glide(24, cam(T, [-0.3, 1.62, -2.5], [-0.9, 1.62, -5.6], 40, 0), cam(T, [-0.45, 1.62, -3.0], [-0.9, 1.62, -5.6], 38, 0.02)),
   // 26 Because for almost six years... (rise back up the street to the sky of the first frame)
