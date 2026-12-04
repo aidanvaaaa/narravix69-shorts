@@ -18,6 +18,7 @@ import { LadderShort, LADDER_FRAMES } from "./videos/ladder/Ladder";
 import { QuakeShort, QuakeShortFlat, QUAKE_FRAMES } from "./videos/quake/Quake";
 import { MansaShort, MANSA_FRAMES } from "./videos/mansa/Mansa";
 import { DanceShort, DANCE_FRAMES } from "./videos/dance/Dance";
+import { TulipShort, TULIP_FRAMES } from "./videos/tulip/Tulip";
 import { CharacterSheet, CharacterChoices, CharacterPrototypes, PROTO_H } from "./videos/charsheet/CharSheet";
 import { TestCube } from "./Test";
 
@@ -33,6 +34,7 @@ export const Root: React.FC = () => (
     <Composition id="QuakeShort" component={QuakeShort} durationInFrames={QUAKE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MansaShort" component={MansaShort} durationInFrames={MANSA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DanceShort" component={DanceShort} durationInFrames={DANCE_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="TulipShort" component={TulipShort} durationInFrames={TULIP_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={1} fps={30} width={1920} height={1080} />
     <Composition id="CharacterPrototypes" component={CharacterPrototypes} durationInFrames={1} fps={30} width={1920} height={PROTO_H} />
     <Composition id="CharacterChoices" component={CharacterChoices} durationInFrames={1} fps={30} width={1920} height={1080} />

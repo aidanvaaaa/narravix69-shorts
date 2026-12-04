@@ -29,7 +29,7 @@ export type Outfit = {
   browCol?: string;
   glasses?: "round" | "square" | "shades" | "monocle";
   shirt?: string; lapels?: boolean; vest?: string; tie?: string; bowtie?: string; scarf?: string; suspenders?: string;
-  pattern?: "stripes" | "plaid" | "dots" | "zigzag"; patternCol?: string; pocket?: string; medal?: string; chain?: boolean;
+  pattern?: "stripes" | "plaid" | "dots" | "zigzag"; patternCol?: string; pocket?: string; medal?: string; chain?: boolean; ruff?: boolean;
   // ---- history & cultures ----
   /** hat can also be: turban, fez, spartan, roman, viking, kabuto, nemes, crown, conical, keffiyeh, hijab, laurel (colour in cap where it has one) */
   armor?: "bronze" | "steel" | "leather"; toga?: string; kimono?: string; obi?: string; collarEgypt?: boolean; cape?: string; spear?: boolean; shield?: string;
@@ -506,6 +506,16 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.poly(body, null, ow);
     const [bx, by] = R([[cx, yb + 1 * u]])[0];
     p.ell(bx, by, 0.45 * W, 0.05 * HH, "#1d1b22", ow, 0, 360, (a * 180) / Math.PI);
+  } else if (o.hat === "brimhat") {   // Dutch Golden Age: tall felt crown, wide brim, band with a gold buckle (colour in cap)
+    const yb = crown + 0.2 * HH, ht = 0.64 * HH, wb = 0.3 * W, wt = 0.25 * W, col = o.cap ?? "#2a2430";
+    const [bx, by] = R([[cx, yb + 1 * u]])[0];
+    p.ell(bx, by, 0.64 * W, 0.08 * HH, mul(col, [0.82, 0.82, 0.9]), ow, 0, 360, (a * 180) / Math.PI);
+    const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
+    p.shadedFill(body, col, mul(col, SH_FELT), light, wt, 0.4);
+    p.clip(body, () => p.band(R([[cx - wt - 6 * u, yb - 0.1 * HH], [cx + wt + 6 * u, yb - 0.1 * HH]]), "#17121a", 0.13 * HH, 0.8 * u));
+    p.poly(body, null, ow);
+    const [kx, ky] = R([[cx, yb - 0.1 * HH]])[0];
+    p.poly(rrect(kx - 10 * u, ky - 9 * u, kx + 10 * u, ky + 9 * u, 2 * u), "#e8c45a", 2.2 * u); p.poly(rrect(kx - 4.5 * u, ky - 4.5 * u, kx + 4.5 * u, ky + 4.5 * u, 1 * u), "#17121a", 0);
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);
@@ -594,6 +604,9 @@ const neckFlair = (p: Pen, o: Outfit, x: number, chin: number, bot: number, a: n
   if (o.collarEgypt) { const cols = ["#e8b83a", "#2a6ad0", "#c8302a", "#3fae8a", "#e8b83a"];
     for (let k = cols.length - 1; k >= 0; k--) { const pts: P2[] = []; for (let i = 0; i <= 20; i++) { const t = Math.PI * i / 20; pts.push([x - Math.cos(t) * (0.5 + 0.13 * k) * a, ny - 0.05 * HH + Math.sin(t) * (0.2 + 0.07 * k) * HH]); }
       pts.push([x + 0.3 * a, ny - 0.1 * HH], [x - 0.3 * a, ny - 0.1 * HH]); p.poly(pts, cols[k], 1.4 * u); } }
+  if (o.ruff) {   // a white pleated ruff collar: a ring of puffs
+    for (let i = -5; i <= 5; i++) p.ell(x + i * 0.16 * a, ny + 0.03 * HH - Math.abs(i) * 0.006 * HH, 0.11 * a, 0.08 * HH, i % 2 ? "#f6f2ea" : "#e8e2d6", 1.5 * u);
+  }
   if (o.scarf) {
     p.band([[x - 0.75 * a, ny], [x, ny + 0.06 * HH], [x + 0.75 * a, ny]], o.scarf, 0.13 * HH, 1.6 * u, "round");
     p.poly([[x + 0.25 * a, ny + 0.04 * HH], [x + 0.48 * a, ny + 0.05 * HH], [x + 0.52 * a, ny + 0.55 * HH], [x + 0.28 * a, ny + 0.52 * HH]], o.scarf, 1.6 * u);
