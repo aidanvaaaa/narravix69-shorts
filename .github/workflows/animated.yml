@@ -127,7 +127,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-ipafont-gothic fonts-ipafont-mincho fonts-noto-cjk && fc-cache -f
+      - name: System packages (retries if a mirror hangs)
+        timeout-minutes: 12
+        run: |
+          for i in 1 2 3; do
+            sudo timeout 200 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 update -qq && \
+            sudo timeout 240 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 install -y -qq ffmpeg fonts-ipafont-gothic fonts-ipafont-mincho fonts-noto-cjk && break
+            echo "apt attempt $i failed, retrying"; sleep 5
+          done
+          fc-cache -f
       - name: Install
         run: npm install --no-audit --no-fund --loglevel=error
       - name: Kenney CC0 models (optional; the scene still renders without them)
