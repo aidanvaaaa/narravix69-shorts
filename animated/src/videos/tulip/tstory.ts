@@ -56,17 +56,17 @@ const BARTER_FLY: [number, Cam][] = [[S[12], cam(T, [-3.6, 1.15, -4.7], [-4, 1.0
 const CAMS: Key[][] = [
   // 1 HOOK: A single flower cost more than a house. (dive from the night sky to a low angle under the scale)
   FLY([[S[0], SKY_A], [0.95, cam(T, [9, 18, 20], [0, 3, 2], 52, -0.06)], [1.8, cam(T, [2.8, 3.0, 11.5], [0, 2.1, 4], 48, 0)],
-    [KW.house + 0.02, cam(T, [1.5, 1.05, 8.4], [0, 2.0, 4], 44, 0.05)], [S[1], cam(T, [1.25, 0.98, 7.7], [0, 2.05, 4], 42, 0.06)]]),
+    [KW.house + 0.02, cam(T, [2.3, 1.75, 9.2], [0, 1.95, 4], 46, 0.05)], [S[1], cam(T, [2.05, 1.7, 8.6], [0, 1.95, 4], 44, 0.06)]]),
   // 2 Holland, 1636. (the canal at night, lamps in the water, the clock tower)
-  glide(1, cam(T, [-4.5, 2.4, -12.2], [9, 5, -30], 54, -0.03), cam(T, [-3.4, 2.7, -13.2], [9, 5.5, -30], 54, -0.03)),
+  glide(1, cam(T, [-4.6, 2.2, -14.6], [16, 5.0, -25], 54, -0.03), cam(T, [-3.6, 2.4, -15.1], [16, 5.5, -25], 54, -0.03)),
   // 3 Tulips are the hottest thing in the country. (cobble-level dolly toward the tulip stall)
   FLY([[S[2], cam(T, [1.4, 0.45, 2.6], [6.5, 1.2, -6], 46, 0.07)], [end(2), cam(T, [4.4, 0.85, -2.0], [6.5, 1.35, -6], 42, 0.03)]]),
   // 4 And the rarest ones have flames painted across their petals. (macro, the field at night)
   glide(3, cam(F, [0.62, 0.5, 1.45], [0, 0.58, 0], 34, 0.02), cam(F, [0.26, 0.6, 0.62], [0, 0.63, 0], 32, 0.04)),
   // 5 The most famous, the Semper Augustus, (low angle on the glass case outside the flower shop)
-  glide(4, cam(T, [10.3, 0.95, 10.7], [12.5, 1.4, 9.5], 38, 0.06), cam(T, [10.85, 1.05, 10.2], [12.5, 1.4, 9.5], 36, 0.06)),
+  glide(4, cam(T, [10.1, 1.45, 11.4], [12.5, 1.55, 9.4], 42, 0.05), cam(T, [10.5, 1.45, 11.0], [12.5, 1.55, 9.4], 40, 0.05)),
   // 6 was priced like a mansion on an Amsterdam canal. (whip from the case across the canal to the mansion, then crane up)
-  [K(S[5], cam(T, [10.85, 1.05, 10.2], [12.5, 1.4, 9.5], 36, 0.06)), W(KW.priced - 0.05, cam(T, [3.8, 1.7, -11.6], [2.3, 6.5, -27.5], 50, -0.03), 0.3),
+  [K(S[5], cam(T, [10.5, 1.45, 11.0], [12.5, 1.55, 9.4], 40, 0.05)), W(KW.priced - 0.05, cam(T, [3.8, 1.7, -11.6], [2.3, 6.5, -27.5], 50, -0.03), 0.3),
     K(KW.priced + 0.3, cam(T, [2.9, 2.6, -13.0], [2.3, 7.5, -27.5], 50, 0), end(5) - KW.priced - 0.3)],
   // 7 So everyone wants in. (low by the stall, the whole town rushing at us)
   glide(6, cam(T, [5.8, 0.5, -4.0], [-0.5, 1.3, 7], 50, 0.08), cam(T, [5.3, 0.6, -3.1], [-0.5, 1.3, 7], 48, 0.06)),
@@ -112,9 +112,9 @@ const CAMS: Key[][] = [
   // 26 Historians still argue about how many people were really ruined. (two scholars under a lamp by the canal)
   glide(25, cam(T, [-8.2, 1.6, -11.4], [-10.9, 1.5, -14.8], 42, 0), cam(T, [-8.8, 1.58, -12.2], [-10.9, 1.5, -14.8], 40, 0.02)),
   // 27 But the lesson stuck. (the scale again, low angle)
-  glide(26, cam(T, [1.5, 1.0, 8.3], [0, 2.0, 4], 42, 0.05), cam(T, [1.3, 0.98, 7.8], [0, 2.05, 4], 41, 0.06)),
+  glide(26, cam(T, [2.4, 1.7, 9.3], [0, 1.95, 4], 46, 0.05), cam(T, [2.15, 1.68, 8.8], [0, 1.95, 4], 44, 0.06)),
   // 28 Because back in 1637... (rise from the scale back to the sky of the first frame)
-  FLY([[S[27], cam(T, [1.3, 0.98, 7.8], [0, 2.05, 4], 41, 0.06)], [KW.y1637b, cam(T, [6, 9, 18], [0, 3, 2], 50, -0.02)], [end(27), SKY_A]]),
+  FLY([[S[27], cam(T, [2.15, 1.68, 8.8], [0, 1.95, 4], 44, 0.06)], [KW.y1637b, cam(T, [6, 9, 18], [0, 3, 2], 50, -0.02)], [end(27), SKY_A]]),
 ];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), keys = CAMS[Math.min(s.id, CAMS.length) - 1];

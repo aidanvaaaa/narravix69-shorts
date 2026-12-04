@@ -17,7 +17,7 @@ const Inner: React.FC = () => {
   const { camera, scene, gl } = useThree();
   const world = useMemo(() => new TWorld(), []);
   const lens = useMemo(() => new LensPass(), []);
-  useEffect(() => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0; gl.outputColorSpace = THREE.SRGBColorSpace; gl.autoClear = true; }, [gl]);
+  useEffect(() => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.3; gl.outputColorSpace = THREE.SRGBColorSpace; gl.autoClear = true; }, [gl]);
   const v = gl.getDrawingBufferSize(new THREE.Vector2()); setInkRes(v.x, v.y, v.y / 1920);
   world.update(f, camera as THREE.PerspectiveCamera, scene);
   noInkFallback(world.root);
@@ -36,7 +36,7 @@ export const TulipShort: React.FC = () => {
         </ThreeCanvas>
       </AbsoluteFill>
       {/* night grade: cool shadows, warm highlights, deep vignette */}
-      <AbsoluteFill style={{ background: inside ? "#3a2418" : "#1a2058", mixBlendMode: "lighten", opacity: inside ? 0.35 : 0.42 }} />
+      <AbsoluteFill style={{ background: inside ? "#3a2418" : "#1e2458", mixBlendMode: "lighten", opacity: inside ? 0.3 : 0.25 }} />
       <AbsoluteFill style={{ background: inside ? "linear-gradient(170deg, #ffb070 0%, #ff9850 60%, #6a3a2a 100%)" : "linear-gradient(170deg, #6a7ad8 0%, #8a6ac8 50%, #ffb070 100%)", mixBlendMode: "soft-light", opacity: inside ? 0.45 : 0.38 }} />
       {snow && <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(180,200,255,1) 0%, rgba(120,140,220,0.5) 100%)", mixBlendMode: "soft-light", opacity: 0.3 }} />}
       {field && <AbsoluteFill style={{ background: "radial-gradient(ellipse at 30% 10%, rgba(160,190,255,0.9) 0%, rgba(0,0,0,0) 60%)", mixBlendMode: "screen", opacity: 0.14 }} />}

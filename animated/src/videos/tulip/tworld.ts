@@ -94,10 +94,10 @@ const WIND = (p: Pen) => { const g = p.g; g.strokeStyle = "rgba(220,230,255,0.75
 const SPLASH = (p: Pen) => { const g = p.g; g.fillStyle = "rgba(200,220,255,0.9)"; for (let k = 0; k < 7; k++) { const a = Math.PI + (k / 6) * Math.PI; g.beginPath(); g.ellipse(64 + Math.cos(a) * 40, 90 + Math.sin(a) * 50, 7, 14, a + Math.PI / 2, 0, 7); g.fill(); } g.fillStyle = "rgba(200,220,255,0.5)"; g.beginPath(); g.ellipse(64, 100, 50, 12, 0, 0, 7); g.fill(); };
 
 type MD = { top: string; hor: string; moon: string; moonI: number; hemi: number; hemiSky: string; hemiGnd: string; dir: V3; ch: V3; fog: [number, number]; fogC: string };
-const NIGHT: MD = { top: "#081238", hor: "#34407e", moon: "#a8baff", moonI: 1.15, hemi: 0.7, hemiSky: "#5a6ab8", hemiGnd: "#2a2030", dir: [-0.45, 0.62, 0.55], ch: [0.95, 0.94, 1.04], fog: [40, 260], fogC: "#2a3570" };
+const NIGHT: MD = { top: "#122a6a", hor: "#4a5aa8", moon: "#b8c8ff", moonI: 1.7, hemi: 1.15, hemiSky: "#7a8ad8", hemiGnd: "#3a3040", dir: [-0.45, 0.62, 0.55], ch: [1.02, 1.0, 1.06], fog: [45, 280], fogC: "#3a4a8a" };
 const INSIDE_MD: MD = { ...NIGHT, moonI: 0.2, hemi: 0.55, hemiSky: "#ffcf98", hemiGnd: "#4a2a1a", ch: [1.08, 0.97, 0.88], fog: [30, 200], fogC: "#2a1a14" };
-const FIELD_MD: MD = { ...NIGHT, top: "#0a1640", hor: "#4a5a9a", moonI: 1.3, hemi: 0.75, dir: [0.35, 0.5, -0.8], fog: [25, 220], fogC: "#3a4a8a" };
-const SNOW_MD: MD = { ...NIGHT, hor: "#5a6aa0", fogC: "#4a5890", fog: [22, 170], hemi: 0.8 };
+const FIELD_MD: MD = { ...NIGHT, top: "#12286a", hor: "#5a6ab0", moonI: 1.8, hemi: 1.2, dir: [0.35, 0.5, -0.8], fog: [25, 220], fogC: "#4a5a9a" };
+const SNOW_MD: MD = { ...NIGHT, hor: "#6a7ab0", fogC: "#5a68a0", fog: [22, 170], hemi: 1.25 };
 
 export class TWorld {
   root = new THREE.Group();
@@ -149,18 +149,18 @@ export class TWorld {
       for (let k = 0; k < 26; k++) { const a = (k / 26) * Math.PI * 2, r = 46 + hh(k, 3) * 16, hx = Math.cos(a) * r, hz = Math.sin(a) * r - 4; if (hz < -30 && Math.abs(hx) < 40) continue;
         const h = dutchHouse(60 + k, 5 + hh(k, 1) * 1.5, 3 + (k % 2), (["step", "neck", "bell", "spout"] as Gable[])[k % 4], null, { simple: true, litK: 0.4 }); add(g, h, hx, 0, hz, -a - Math.PI / 2); collect(h); }
       // lamps, trees, boats, barrels, carts, stalls, the scale
-      for (const [lx, lz] of [[-11, -16.6], [0, -16.6], [11, -16.6], [-7.5, 10.5], [7.5, 10.5], [-12.2, -4.8], [12.2, 4.2], [-11, -25.2], [3, -25.2]] as [number, number][]) { const lp = lampPost(); add(g, lp, lx, 0, lz); collect(lp, lampGlow); this.lampsW.push([lx, 3.5, lz]); }
-      for (const [tx, tz, s] of [[-21, -16.8, 5.2], [5.5, -16.8, 4.6], [20, -16.8, 5.4], [-24, -25.4, 5], [25, -25.4, 5.6]] as [number, number, number][]) add(g, tree(Math.round(tx), s), tx, 0, tz);
+      for (const [lx, lz] of [[-11, -16.6], [11, -16.6], [-7.5, 10.5], [7.5, 10.5], [-12.2, -4.8], [12.2, 4.2], [-11, -25.2], [3, -25.2]] as [number, number][]) { const lp = lampPost(); add(g, lp, lx, 0, lz); collect(lp, lampGlow); this.lampsW.push([lx, 3.5, lz]); }
+      for (const [tx, tz, s] of [[-21, -16.8, 5.2], [20, -16.8, 5.4], [-24, -25.4, 5], [25, -25.4, 5.6]] as [number, number, number][]) add(g, tree(Math.round(tx), s), tx, 0, tz);
       add(g, boat("#2a4a6a"), -16, -0.85, -21.2, 0.1); add(g, boat("#7a2a2a"), 12, -0.85, -23.4, -0.15);
       for (const [bx, bz] of [[-12.6, 8.2], [12.3, -3.2], [-12.4, -10.4], [12.4, 12.6], [-12.6, 16.6]] as [number, number][]) add(g, barrel(), bx, 0, bz);
       for (const [cx, cz] of [[-12.5, -12.6], [12.4, -8.6], [-12.6, 2.4]] as [number, number][]) add(g, crate(), cx, 0, cz);
       { const st = stall("#c8304a", "#f4ece0"); add(g, st, 6.5, 0, -6, 0); const tf = tulipField(-1.45, 1.45, -0.42, 0.42, 4, 14, ["#e8203a", "#f2c23a", "#f070a0", "#f4f1ea", "#a83ad8"]); tf.position.set(6.5, 0.96, -6); tf.scale.setScalar(1.15); g.add(tf); }
       { const st = stall("#2a6ad0", "#f2c23a"); add(g, st, -8.4, 0, 6.4, 0.5); }
-      for (const [bx, bz] of [[3.4, -0.6], [4.2, -1.4], [8.9, -4.4]] as [number, number][]) { const bk = new Build(); bk.mat("t", lam("#7a6a5a")); bk.geo("t", new THREE.CylinderGeometry(0.28, 0.22, 0.5, 10), [0, 0.25, 0]); const bg = bk.done(true); add(g, bg, bx, 0, bz);
+      for (const [bx, bz] of [[9.6, -7.6]] as [number, number][]) { const bk = new Build(); bk.mat("t", lam("#7a6a5a")); bk.geo("t", new THREE.CylinderGeometry(0.28, 0.22, 0.5, 10), [0, 0.25, 0]); const bg = bk.done(true); add(g, bg, bx, 0, bz);
         const tf = tulipField(-0.18, 0.18, -0.18, 0.18, 3, 4, [["#e8203a", "#f2c23a", "#f070a0"][Math.round(bx) % 3]]); tf.position.set(bx, 0.32, bz); g.add(tf); }
       this.sc = scale(); add(g, this.sc.g, 0, 0, 4);
       { const pot = new Build(); pot.mat("t", lam("#b8603a")); pot.geo("t", new THREE.CylinderGeometry(0.16, 0.12, 0.26, 12), [0, 0.13, 0]); const pg = pot.done(true); pg.position.set(0, -1.09, 0); this.sc.pans[0].add(pg);
-        const ht = heroTulip(); ht.g.position.set(0, -0.83, 0); ht.g.scale.setScalar(0.9); this.sc.pans[0].add(ht.g); const mh = miniHouse(); mh.scale.setScalar(0.09); mh.position.set(0, -1.09, 0.12); this.sc.pans[1].add(mh); }
+        const ht = heroTulip(); ht.g.position.set(0, -0.83, 0); ht.g.scale.setScalar(1.5); this.sc.pans[0].add(ht.g); const mh = miniHouse(); mh.scale.setScalar(0.1); mh.position.set(0, -1.09, 0.12); this.sc.pans[1].add(mh); }
       // the Semper Augustus glass case outside the flower shop
       { const cg = new THREE.Group(), b = new Build(); b.mat("w", lam("#3a2014")).mat("v", lam("#8a1a2a")).mat("g", lam("#d8a83a")); b.box("w", [-0.32, 0, -0.32], [0.32, 1.0, 0.32]); b.box("w", [-0.38, 0.95, -0.38], [0.38, 1.02, 0.38]); b.box("v", [-0.26, 1.02, -0.26], [0.26, 1.08, 0.26]);
         b.box("g", [-0.16, 0.55, 0.32], [0.16, 0.7, 0.34]); cg.add(b.done()); const ht = heroTulip(); ht.g.position.y = 1.08; cg.add(ht.g);
@@ -244,7 +244,7 @@ export class TWorld {
     const PL: [V3, number, string][] = [];
     if (inside) PL.push([[-21.9, 0.7, -0.8], 16, "#ff9a40"], [[-18.63, 2.4, -0.8], 10, "#ffc070"], [[-17.0, 1.2, 0.8], 5, "#ffb060"], [[-20.2, 1.2, 0.6], 5, "#ffb060"]);
     else if (place === TOWN) { const lamps = [...this.lampsW, [-14.6, 1.8, 0.1] as V3, [13.4, 1.6, 9.8] as V3, [-13.4, 1.6, 10.4] as V3].sort((a, b) => focus.distanceTo(this.v.set(...a)) - focus.distanceTo(this.v.set(...b))).slice(0, 4); lamps.forEach((l) => PL.push([l, 9, "#ffb466"])); }
-    else PL.push([[FIELD[0] - 9, 7, -32], 8, "#ffc070"], [[FIELD[0] + 1.5, 1.2, 1.5], macro < 1 ? 0.35 : 0, "#ffd8a0"], [[FIELD[0], -10, 0], 0, "#000000"], [[FIELD[0], -10, 0], 0, "#000000"]);
+    else PL.push([[FIELD[0] - 9, 7, -32], 8, "#ffc070"], [[FIELD[0] + 0.9, 1.0, 1.2], macro < 1 ? 2.2 : 0, "#ffd8a0"], [[FIELD[0], -10, 0], 0, "#000000"], [[FIELD[0], -10, 0], 0, "#000000"]);
     this.pts.forEach((p, k) => { const e = PL[k]; if (!e) { p.intensity = 0; return; } p.position.set(...e[0]); p.intensity = e[1]; p.color.set(e[2]); p.distance = inside ? 9 : 16; });
     const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
     const light2D = (mirror: boolean) => Math.round(Math.atan2(-sunDir.y, sunDir.dot(right) * (mirror ? -1 : 1)) / (Math.PI / 4)) * (Math.PI / 4);
@@ -259,8 +259,8 @@ export class TWorld {
     { // the hero tulip: bloom, wilt (shot 25), one petal falls on "sick"
       const wilt = id === 25 ? smooth(clamp01((t - KW.fought + 0.3) / (KW.sick - KW.fought + 0.4))) : 0, open = id === 4 ? smooth(clamp01((t - KW.flames + 0.3) / 1.2)) : id >= 23 && id <= 24 ? 1 : 0.4;
       this.hero.head.rotation.set(wilt * 1.25, 0, wilt * 0.2); this.hero.head.position.set(0, 0.55 - wilt * 0.05, wilt * 0.04);
-      this.hero.petals.forEach((p, k) => { p.rotation.x = -0.18 - open * 0.22 + wilt * 0.25; const fall = id === 25 && k === 2 ? smooth(clamp01((t - KW.sick + 0.1) / 0.9)) : 0; p.position.y = -fall * 0.5; p.position.z = (k % 2 ? 0.018 : 0.03) + fall * 0.12; p.rotation.z = fall * 1.4;
-        this.heroMats[k].color.copy(this.heroBase[k]).lerp(new THREE.Color("#7a6a4a"), wilt * 0.75); }); }
+      this.hero.petals.forEach((p, k) => { p.rotation.x = -0.03 - open * 0.12 + wilt * 0.25; const fall = id === 25 && k === 2 ? smooth(clamp01((t - KW.sick + 0.1) / 0.9)) : 0; p.position.y = -fall * 0.5; p.position.z = (k % 2 ? 0.018 : 0.03) + fall * 0.12; p.rotation.z = fall * 1.4;
+        this.heroMats[k].color.copy(this.heroBase[k]).lerp(new THREE.Color("#7a6a4a"), wilt * 0.75); this.heroMats[k].emissive.copy(this.heroMats[k].color).multiplyScalar(0.28); }); }
     { // chalkboard prices
       const hi = t < KW.double - 0.05 ? 0 : t < KW.double2 - 0.05 ? 1 : t < KW.again ? 2 : 3; const crash = id >= 17;
       const m = this.chalk.material as THREE.MeshBasicMaterial; const tx = crash ? chalkTex(["100", "200", "400", "0"], 3) : chalkTex(["100", "200", "400", "800"], id === 15 ? hi : 0); if (m.map !== tx) { m.map = tx; m.needsUpdate = true; } }
@@ -292,14 +292,14 @@ export class TWorld {
 
     // ================= the shots =================
     if (id === 1 || id === 27 || id === 28) { // the scale: one flower outweighs a house
-      person("trader", TRADER, X - 2.7, 5.0, id === 1 ? (t > KW.house ? "grin" : "smile") : id === 27 ? "sad" : "neutral", { seed: 1, pose: id === 1 && t > KW.house - 0.2 ? { r: [0.9, -0.3, true] } : undefined, mirror: false });
+      if (id === 27) person("trader", TRADER, X + 0.75, 4.9, "sad", { seed: 1, mode: "sit", y: 0.4, headTilt: -5 });
       strollers(6, -10, -2, 0.7);
-      if (id === 1) { sparkle([X - 1.5, 2.0, 4.1], 0.5, KW.house + 0.1); text("MORE THAN A HOUSE", [X - 0.2, 3.5, 4.3], KW.house - 0.08, 2.6, "#ffd860", 1.0); }
+      if (id === 1) { sparkle([X - 1.5, 2.3, 4.1], 0.5, KW.house + 0.1); text("MORE THAN A HOUSE", [X, 3.75, 4.4], KW.house - 0.08, 2.4, "#ffd860", 1.0); }
       if (id === 28) text("1637", [X + 2, 7.5, 6], KW.y1637b - 0.05, 5, "#ffd860", 1.6);
       motes([X, 2, 4.5], 5, 10, 0.5);
     } else if (id === 2) { // Holland, 1636: the canal at night
       strollers(5, -15.5, -13, 0.6, 3);
-      text("HOLLAND", [X + 7, 9.5, -27], KW.holland - 0.05, 9, "#ffd860", 2.2); text("1636", [X + 7, 6.2, -27], KW.y1636 - 0.05, 6, "#ffffff", 1.8);
+      text("HOLLAND", [X + 8, 8.2, -26], KW.holland - 0.05, 7, "#ffd860", 2.2); text("1636", [X + 8, 5.6, -26], KW.y1636 - 0.05, 4.6, "#ffffff", 1.8);
     } else if (id === 3 || id === 7) { // the tulip stall; everyone rushes in
       person("vendor", TOWNIE(4), X + 6.5, -7.1, "grin", { seed: 20, pose: { r: [0.6, -0.1, true] } });
       if (id === 3) { for (let k = 0; k < 4; k++) { const [bx, bz] = [[X + 5.0, -4.7], [X + 7.9, -4.9], [X + 4.2, -5.6], [X + 8.8, -5.9]][k]; person("buy" + k, TOWNIE(k * 3 + 2), bx, bz, (["laugh", "grin", "smile", "laugh"] as Expr[])[k], { seed: 21 + k, pose: { r: [0.4, -0.35, true] }, mirror: k % 2 === 1 }); }
@@ -308,7 +308,7 @@ export class TWorld {
           const x = sx + ((tx - sx) / d) * go, z = sz + ((tz - sz) / d) * go; person("run" + (k % 12), TOWNIE(k + 3), x, z, k % 3 ? "grin" : "laugh", { seed: 30 + k, mode: "march", phase: t * 2.6 + k * 0.4, pose: { l: [0.9, -0.4], r: [0.4, 0.3] }, mirror: tx < sx, roll: -0.08 }); } }
     } else if (id === 4 || id === 23 || id === 24 || id === 25) { // macro on the hero tulip in the moonlit field
       motes([Fx0, 0.65, 0.2], 1.4, 14, 0.7, id === 4 ? 0.01 : 0.008);
-      if (id === 4) sparkle([Fx0 + 0.05, 0.7, 0.1], 0.08, KW.flames);
+      if (id === 4) sparkle([Fx0 + 0.05, 0.7, 0.1], 0.035, KW.flames);
       if (id === 24 && t > KW.virus - 0.15) { for (let k = 0; k < 9; k++) { const a = hh(k, 91) * Math.PI * 2, r = 0.035 + hh(k, 92) * 0.05, u = smooth(clamp01((t - KW.virus + 0.15 - k * 0.05) / 0.3));
           card("vir" + (k % 3), 128, 128, VIRUS(k), [Fx0 + Math.cos(a) * r, 0.635 + (hh(k, 93) - 0.5) * 0.08 + Math.sin(t * 2 + k) * 0.003, 0.03 + Math.sin(a) * r * 0.5 + 0.02], 0.022 * u, 0.022 * u, { rot: Math.sin(t * 2 + k) * 0.3 }); }
         text("A VIRUS", [Fx0 + 0.02, 0.672, 0.07], KW.virus - 0.05, 0.06, "#9af06a", 0.9); }
@@ -317,7 +317,7 @@ export class TWorld {
     } else if (id === 5 || id === 6) { // the Semper Augustus in its glass case; whip to the mansion
       person("rich", RICH, X + 12.4, 8.7, id === 5 ? "smile_closed" : "grin", { seed: 40, pose: { r: [0.7, -0.15, true] } });
       if (id === 5) { text("SEMPER AUGUSTUS", [X + 12.0, 2.15, 9.75], KW.semper - 0.08, 0.95, "#ffd860", 2.0); sparkle([X + 12.5, 1.75, 9.7], 0.25, KW.augustus); motes([X + 12.5, 1.6, 9.6], 1.2, 8, 0.7, 0.012); }
-      else { if (t > KW.priced) text("A MANSION", [X + 3, 4.8, -19.5], KW.mansion - 0.05, 4.6, "#ffd860", 2.0); strollers(4, -16.8, -15.5, 0.6, 9); }
+      else { if (t > KW.priced) text("A MANSION", [X + 2.3, 5.0, -19.5], KW.mansion - 0.05, 4.2, "#ffd860", 2.0); strollers(4, -16.8, -15.5, 0.6, 9); }
     } else if (id === 8) { // bakers, weavers, chimney sweeps
       person("baker", BAKER, X - 12.7, 10.6, t < KW.weavers ? "laugh" : "smile", { seed: 50, pose: { r: [0.5, -0.1, true] }, mirror: true });
       card("bread", 256, 256, BREAD, [X - 12.45, 1.35, 10.1], 0.42, 0.42);

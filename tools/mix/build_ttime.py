@@ -9,7 +9,7 @@ def find(word, after):
     for n, a in W:
         if a >= after - 1e-6 and (n == k or (len(k) >= 4 and n.startswith(k))): return a
     raise SystemExit(f"word not found: {word} after {after}")
-SCENE = [("holland", 3), ("tulips", 5), ("and", 8), ("the", 11.4), ("was", 13.5), ("so", 16.7), ("bakers", 18.4), ("they", 21), ("and", 22.3), ("that", 23.1), ("they", 25.3),
+SCENE = [("holland", 3), ("tulips", 5), ("and", 8), ("the", 11.4), ("was", 13.5), ("so", 16.7), ("bakers", 18.4), ("they", 21), ("that", 23.1), ("they", 25.3),
          ("they", 27.1), ("one", 29.1), ("sheep", 32.1), ("prices", 37.2), ("then", 40.3), ("a", 43.9), ("the", 45.1), ("and", 47.2), ("not", 48.7), ("panic", 50.5),
          ("within", 52.3), ("and", 55.3), ("those", 56.4), ("the", 59.9), ("historians", 63.5), ("but", 67.3), ("because", 68.9)]
 sc = [0.0]

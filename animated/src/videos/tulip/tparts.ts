@@ -276,8 +276,8 @@ export const heroTulip = (base = "#f6f0e4", flame = "#c8102e") => { const g = ne
   for (const s of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(0.06, 0.12, 0.012, 0.32); sh.quadraticCurveTo(-0.04, 0.12, 0, 0); const lg = new THREE.ShapeGeometry(sh, 8); const P = lg.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, (P.getY(i) ** 2) * 0.9);
     lg.computeVertexNormals(); const l = new THREE.Mesh(lg, lam("#3f7a34", undefined, { side: THREE.DoubleSide })); l.rotation.y = s * 1.2; l.rotation.x = -0.2; l.position.y = 0.02; l.castShadow = true; g.add(l); g.add(ink(lg.clone().applyMatrix4(new THREE.Matrix4().compose(l.position, l.quaternion, l.scale)), true, 60)); }
   const head = new THREE.Group(); head.position.set(0, 0.55, 0); g.add(head); const petals: THREE.Mesh[] = [];
-  for (let k = 0; k < 6; k++) { const inner = k % 2; const pm = new THREE.MeshLambertMaterial({ map: flameTex(base, flame, k), side: THREE.DoubleSide }); const p = new THREE.Mesh(petalGeo(inner ? 0.18 : 0.2, 0.12, 0.5), pm);
-    const piv = new THREE.Group(); piv.rotation.y = (k / 6) * Math.PI * 2 + (inner ? 0.5 : 0); head.add(piv); p.position.z = inner ? 0.018 : 0.03; p.rotation.x = -0.18; piv.add(p); p.castShadow = true; petals.push(p); }
+  for (let k = 0; k < 6; k++) { const inner = k % 2; const pm = new THREE.MeshLambertMaterial({ map: flameTex(base, flame, k), side: THREE.DoubleSide, emissive: "#3a3430" }); const pg = petalGeo(inner ? 0.18 : 0.2, 0.13, 0.32); const p = new THREE.Mesh(pg, pm); p.add(ink(pg, true, 80));
+    const piv = new THREE.Group(); piv.rotation.y = (k / 6) * Math.PI * 2 + (inner ? 0.5 : 0); head.add(piv); p.position.z = inner ? 0.02 : 0.032; p.rotation.x = -0.05; piv.add(p); p.castShadow = true; petals.push(p); }
   return { g, head, petals, stem }; };
 /** a field of simple tulips as instanced meshes (rows along x) */
 export const tulipField = (x0: number, x1: number, z0: number, z1: number, rows: number, per: number, cols: string[]) => { const g = new THREE.Group(), n = rows * per;
