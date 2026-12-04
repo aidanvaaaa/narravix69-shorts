@@ -391,8 +391,8 @@ const histHat = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, l
       p.stroke(curve([cx, crown - 0.62 * b], [cx + 0.22 * W, crown - 0.55 * b], [cx + 0.25 * W, crown - 0.1 * b]), 1.8 * u, INK); p.ell(cx + 0.25 * W, crown - 0.05 * b, 2.5 * u, 4 * u, INK, 0); break; }
     case "spartan": case "roman": case "viking": case "kabuto": {
       const col = o.hat === "spartan" ? "#c8902a" : o.hat === "kabuto" ? "#2a2a34" : o.hat === "viking" ? "#9aa0aa" : "#b8bcc4";
-      if (o.hat === "spartan") { const cr: P2[] = [[cx - 0.1 * a, crown + 0.06 * b], [cx - 0.24 * a, crown - 0.95 * b], [cx, crown - 1.08 * b], [cx + 0.24 * a, crown - 0.95 * b], [cx + 0.1 * a, crown + 0.06 * b]];
-        p.poly(cr, RED, ow * 0.8); for (let k = -2; k <= 2; k++) p.stroke([[cx + k * 0.04 * a, crown - 0.05 * b], [cx + k * 0.08 * a, crown - 0.95 * b]], 1.2 * u, mul(RED, [0.7, 0.7, 0.7])); }
+      if (o.hat === "spartan") { const cr: P2[] = [[cx - 0.1 * a, crown + 0.06 * b], [cx - 0.24 * a, crown - 0.62 * b], [cx, crown - 0.72 * b], [cx + 0.24 * a, crown - 0.62 * b], [cx + 0.1 * a, crown + 0.06 * b]];
+        p.poly(cr, RED, ow * 0.8); for (let k = -2; k <= 2; k++) p.stroke([[cx + k * 0.04 * a, crown - 0.05 * b], [cx + k * 0.08 * a, crown - 0.62 * b]], 1.2 * u, mul(RED, [0.7, 0.7, 0.7])); }
       if (o.hat === "roman") { p.ell(cx, crown - 0.18 * b, 0.8 * a, 0.3 * b, RED, ow * 0.8); for (let k = -5; k <= 5; k++) p.stroke([[cx + k * 0.12 * a, crown - 0.02 * b], [cx + k * 0.14 * a, crown - 0.4 * b]], 1.2 * u, mul(RED, [0.7, 0.7, 0.7])); }
       if (o.hat === "kabuto") for (const sgn of [-1, 1]) p.poly([[cx + sgn * 0.8 * a, hc - 0.25 * b], [cx + sgn * 1.5 * a, hc + 0.05 * b], [cx + sgn * 1.42 * a, hc + 0.32 * b], [cx + sgn * 0.85 * a, hc + 0.12 * b]], "#3a3a48", ow * 0.8);
       metal(domeOf(hp, cx, hc, hc - 0.28 * b, 1.07), col);
@@ -698,8 +698,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const thick = thickAngle(light), ow = 5 * u * STYLE.outline;
   const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
   const legW = 5.8 * u * STYLE.limbs, footW = 7.5 * u * Math.sqrt(STYLE.limbs);
-  // ---- legs + feet (not rotated) ----
+  // ---- cape: behind everything, legs included ----
   p.rot = null;
+  if (o.cape && mode !== "sit") { const ta = ((Bd.tw / 2) * W) / 1.06, x0 = 300 + 3 * u * facing;
+    const cp: P2[] = [[x0 - 0.8 * ta, chin + 0.02 * HH], [x0 + 0.8 * ta, chin + 0.02 * HH], [x0 + 1.35 * ta, sole - 0.16 * HH], [x0, sole - 0.1 * HH], [x0 - 1.35 * ta, sole - 0.16 * HH]];
+    p.gradFill(cp, o.cape, mul(o.cape, SH_CLOTH), light); p.poly(cp, null, ow * 0.9); }
+  // ---- legs + feet (not rotated) ----
   if (mode === "sit") {
     for (const side of [-1, 1]) {
       const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 36 * u, hipY + 0.2 * HH], f: P2 = [300 + side * 44 * u, sole - 8 * u];
@@ -799,8 +803,6 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const s0: P2 = [tcx - 0.75 * T.a, torsoBot - 0.2 * HH];
     p.band([s0, [s0[0] - Math.sin(rad(25)) * 0.8 * HH, s0[1] + Math.cos(rad(25)) * 0.8 * HH]], "#c9ccd2", 3 * u, 1.2 * u, "round");
   }
-  if (o.cape && mode !== "sit") { const cp: P2[] = [[tcx - 0.8 * T.a, chin + 0.02 * HH], [tcx + 0.8 * T.a, chin + 0.02 * HH], [tcx + 1.35 * T.a, sole - 0.12 * HH], [tcx, sole - 0.06 * HH], [tcx - 1.35 * T.a, sole - 0.12 * HH]];
-    p.gradFill(cp, o.cape, mul(o.cape, SH_CLOTH), light); p.poly(cp, null, ow * 0.9); }
   for (const a of arms) if (!a.front) drawArm(a);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   if (dress) {
@@ -848,8 +850,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u);
     }
   }
-  if (o.spear && arms[1]) { const [hx, hy] = arms[1].pts[2]; p.band([[hx, sole - 0.02 * HH], [hx, crown - 0.45 * HH]], "#7a4b2a", 3.4 * u, 1.3 * u, "round");
-    p.poly([[hx - 5 * u, crown - 0.42 * HH], [hx, crown - 0.68 * HH], [hx + 5 * u, crown - 0.42 * HH]], "#c8ccd4", 1.6 * u); p.dot(hx, hy, 5.5 * u * Math.sqrt(STYLE.limbs)); }
+  if (o.spear && arms[1]) { const [hx, hy] = arms[1].pts[2]; p.band([[hx, sole - 0.02 * HH], [hx, crown - 0.12 * HH]], "#7a4b2a", 3.4 * u, 1.3 * u, "round");
+    p.poly([[hx - 5 * u, crown - 0.1 * HH], [hx, crown - 0.32 * HH], [hx + 5 * u, crown - 0.1 * HH]], "#c8ccd4", 1.6 * u); p.dot(hx, hy, 5.5 * u * Math.sqrt(STYLE.limbs)); }
   if (o.shield) { const sx = tcx - 0.62 * T.a, sy = chin + 0.62 * HH, r = 0.78 * T.a;
     p.ell(sx, sy, r, r, o.shield, ow * 0.9); p.ell(sx, sy, r * 0.82, r * 0.82, null, 1.8 * u);
     p.stroke([[sx - 0.35 * r, sy + 0.35 * r], [sx, sy - 0.4 * r], [sx + 0.35 * r, sy + 0.35 * r]], 4 * u, "#c8261e"); }
