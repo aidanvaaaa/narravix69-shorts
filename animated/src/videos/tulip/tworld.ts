@@ -315,7 +315,7 @@ export class TWorld {
       if (id === 23) text("THE TWIST?", [Fx0, 0.83, 0.15], KW.twist - 0.05, 0.36, "#ffd860", 0.9);
       if (id === 25 && t > KW.sick - 0.1) text("SICK", [Fx0 + 0.05, 0.75, 0.2], KW.sick - 0.08, 0.32, "#b8d070", 1.2);
     } else if (id === 5 || id === 6) { // the Semper Augustus in its glass case; whip to the mansion
-      person("rich", RICH, id === 5 ? X + 13.15 : X + 12.4, id === 5 ? 9.95 : 8.7, id === 5 ? "smile_closed" : "grin", { seed: 40, pose: { r: [0.7, -0.15, true] } });
+      
       if (id === 5) { text("SEMPER AUGUSTUS", [X + 12.0, 2.15, 9.75], KW.semper - 0.08, 0.95, "#ffd860", 2.0); sparkle([X + 12.5, 1.75, 9.7], 0.25, KW.augustus); motes([X + 12.5, 1.6, 9.6], 1.2, 8, 0.7, 0.012); }
       else { if (t > KW.priced) text("A MANSION", [X + 2.4, 5.4, -21.5], KW.mansion - 0.05, 3.4, "#ffd860", 2.0); strollers(4, -16.8, -15.5, 0.6, 9); }
     } else if (id === 8) { // bakers, weavers, chimney sweeps
