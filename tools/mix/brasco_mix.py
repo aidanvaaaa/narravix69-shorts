@@ -249,8 +249,9 @@ for i, ch in enumerate(chunks):
     toks = [re.sub(r'^[".…]+|[".,!?…]+$', "", w).strip().upper() for w, _, _ in ch]
     shown = set().union(*[s for t0, t1, s in TITLES if t0 - 0.15 < end and a < t1]) if TITLES else set()
     if shown:
-        toks = [x for x in toks if norm(x) not in shown]
-        if all(norm(x) in FILLER for x in toks if x): toks = []
+        kept = [x for x in toks if norm(x) not in shown]
+        if len(kept) < len([x for x in toks if x]) and all(norm(x) in FILLER for x in kept if x): kept = []
+        toks = kept
     text = " ".join(x for x in toks if x)
     if not text: continue
     style = "K" if any(re.sub(r"[^A-Z0-9]", "", x) in KEY for x in toks) else "W"
