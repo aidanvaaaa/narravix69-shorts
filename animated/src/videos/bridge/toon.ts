@@ -28,6 +28,12 @@ export type Outfit = {
   brows?: "bushy" | "long" | "uni" | "slit" | "thin";
   browCol?: string;
   glasses?: "round" | "square" | "shades" | "monocle";
+  /** tough-guy face: narrowed eyes, brows pulled down at the centre on calm expressions */
+  menace?: boolean;
+  /** stitched scars: through the right/left eye (with a milky eye), across a cheek, through the lip */
+  scars?: ("eyeR" | "eyeL" | "cheekR" | "cheekL" | "lip" | "brow")[];
+  /** fresh damage: black eye (R/L), crossed plaster on the forehead or cheek, a bleeding cut */
+  wounds?: ("blackR" | "blackL" | "plaster" | "plasterCheek" | "cut")[];
   shirt?: string; lapels?: boolean; vest?: string; tie?: string; bowtie?: string; scarf?: string; suspenders?: string;
   pattern?: "stripes" | "plaid" | "dots" | "zigzag"; patternCol?: string; pocket?: string; medal?: string; chain?: boolean; ruff?: boolean;
   // ---- history & cultures ----
@@ -320,16 +326,56 @@ const mouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) =
   }
 };
 
+/** tough guys keep a hard stare on calm expressions: narrowed eyes, brows pulled down at the centre */
+const MEAN_EYE: Partial<Record<Expr, EyeK>> = { neutral: "slit", stern: "slit", smile: "lid", smile_closed: "lid", grin: "lid", laugh: "slit", whistle: "slit", relief: "lid", relief_open: "lid", lick: "lid" };
+const menaceFace = (F: (typeof FACE)[Expr], expr: Expr, o?: Outfit): (typeof FACE)[Expr] => {
+  const e = o?.menace ? MEAN_EYE[expr] : undefined;
+  if (!e) return F;
+  const mouth: MouthK = expr === "smile_closed" || expr === "relief" || expr === "smile" ? "smirk" : expr === "neutral" ? "frown" : F.mouth;
+  return { eye: [e, e], brow: [7, -4], mouth };
+};
+/** stitched scars and fresh wounds, drawn over the face (before glasses) */
+const scarFlair = (p: Pen, sc: string[], wd: string[], fx: number, ey: number, ex: number, mx: number, my: number, u: number) => {
+  const scar = (a: P2, b: P2, n: number) => {
+    p.stroke([a, b], 4.8 * u, "#6e2a30"); p.stroke([a, b], 2.6 * u, "#c86a68");
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    for (let i = 1; i <= n; i++) { const t = i / (n + 1), cx = a[0] + dx * t, cy = a[1] + dy * t;
+      p.stroke([[cx - nx * 3.6 * u, cy - ny * 3.6 * u], [cx + nx * 3.6 * u, cy + ny * 3.6 * u]], 1.3 * u, "#3a1418"); }
+  };
+  for (const s of [1, -1]) {
+    const x = fx + s * ex;
+    if (sc.includes(s > 0 ? "eyeR" : "eyeL")) scar([x + s * 5 * u, ey - 25 * u], [x - s * 3 * u, ey + 19 * u], 5);
+    if (sc.includes(s > 0 ? "cheekR" : "cheekL")) scar([fx + s * 19 * u, ey + 5 * u], [fx + s * 35 * u, ey + 24 * u], 3);
+  }
+  if (sc.includes("lip")) scar([mx + 6 * u, my - 10 * u], [mx + 3 * u, my + 8 * u], 2);
+  if (sc.includes("brow")) scar([fx - ex - 7 * u, ey - 30 * u], [fx - ex + 3 * u, ey - 13 * u], 2);
+  const plaster = (cx: number, cy: number) => {
+    for (const a of [0.62, -0.62]) {
+      const c = Math.cos(a), s = Math.sin(a), hw = 10 * u, hh = 3.2 * u;
+      const pts: P2[] = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c] as P2);
+      p.poly(pts, "#e8d2a6", 1.3 * u);
+    }
+    p.dot(cx, cy, 2.4 * u, "#c8a878");
+  };
+  if (wd.includes("plaster")) plaster(fx + 17 * u, ey - 36 * u);
+  if (wd.includes("plasterCheek")) plaster(fx - 25 * u, ey + 15 * u);
+  if (wd.includes("cut")) { p.stroke([[fx - 17 * u, ey - 36 * u], [fx - 5 * u, ey - 31 * u]], 3 * u, "#9a1622"); p.stroke([[fx - 10 * u, ey - 33 * u], [fx - 11 * u, ey - 24 * u]], 1.8 * u, "#b8202c"); p.dot(fx - 11 * u, ey - 23.5 * u, 1.6 * u, "#b8202c"); }
+};
+
 /** face v2 (front / 3-4). u = 1 % of the head path width W. Eyes 26u apart on the centre line, brows 20u up, mouth 20u
  *  down, everything slid toward the facing side. No blush, no catchlights. */
 const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
   skin: string, moustache?: string, stout = false, o?: Outfit) => {
-  const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
+  const u = W / 100, F = menaceFace(FACE[expr], expr, o), fx = cx + 7 * u * facing;
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
+  const sc = o?.scars ?? [], wd = o?.wounds ?? [];
   for (const side of [-1, 1]) {
     const x = fx + side * ex;
+    if (wd.includes(side > 0 ? "blackR" : "blackL")) { p.ell(x, ey + 1 * u, 11 * u, 9.5 * u, "rgba(88,36,92,0.55)", 0); p.ell(x, ey + 1.5 * u, 8 * u, 7 * u, "rgba(120,40,70,0.45)", 0); }
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
-    eye(p, kind, x, ey, u, side, look, skin);
+    const milky = sc.includes(side > 0 ? "eyeR" : "eyeL") && kind !== "happy" && kind !== "squeeze" && kind !== "dash";
+    if (milky) { p.ell(x, ey, 5.2 * u, 5.2 * u, "#e6e2d8", 1.6 * u); p.dot(x + 0.6 * u, ey + 0.4 * u, 1.6 * u, "#b8b4ac"); }
+    else eye(p, kind, x, ey, u, side, look, skin);
     const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
     if (o?.brows) browFlair(p, o, x, by, dI, dO, side, u, skin, kind === "shock" || kind === "shockHalf");
     else if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
@@ -341,6 +387,7 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
   if (moustache && o?.stache) stacheFlair(p, o.stache, moustache, mx, cy, u);
   else if (moustache) for (const s of [-1, 1])
     taper(p, [mx + s * 1.5 * u, cy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, cy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
+  if (sc.length || wd.length) scarFlair(p, sc, wd, fx, ey, ex, mx, my, u);
   if (o?.glasses) glassesFlair(p, o.glasses, fx, ey, ex, u);
   if (expr === "nervous") p.ell(cx + 40 * u * (facing || 1), cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };

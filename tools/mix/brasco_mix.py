@@ -2,7 +2,7 @@
 key actions + an original sad piano/strings score ducked under the voice, Ricks-style captions (1-2 words at a time)
 and a small narravix69 watermark.
 usage: python3 -I brasco_mix.py video.mp4 voice.mp3 words.json wtime.ts out.mp4 [--no-music]"""
-import json, re, subprocess, sys, wave
+import json, os, re, subprocess, sys, wave
 import numpy as np
 
 video, voice_mp3, words_json, time_ts, out_mp4 = sys.argv[1:6]
@@ -227,6 +227,16 @@ ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920"
        "Style: M,Montserrat ExtraBold,30,&H70FFFFFF,&H70FFFFFF,&H70000000,&H00000000,1,0,0,0,100,100,6,0,1,2,0,3,44,44,44,1",
        "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 KEY = {"SIX", "YEARS", "MAFIA", "MAFIAS", "TRUSTED", "FBI", "AGENT", "NEW", "YORK", "1976", "PISTONE", "NAME", "DONNIE", "BRASCO", "JEWEL", "THIEF", "BADGE", "BACKUP", "FAKE", "ID", "STORY", "MOB", "BARS", "MONTHS", "LEFTY", "RUGGIERO", "WING", "VOUCHES", "RAT", "PAYS", "LIFE", "CLIMBS", "BOSSES", "RULES", "SONNY", "BLACK", "MEMBER", "JOB", "KILL", "RIVAL", "OUT", "REALLY", "BELIEVE", "VANISHED", "KILLED", "HALF", "CONTRACT", "HEAD", "HUNDRED", "PRISON", "NEVER", "FORGOT"}
+# on-screen titles (text() calls in bworld.ts): while a title shows, the bottom captions skip the words it already shows
+def norm(x): return re.sub(r"[^A-Z0-9]", "", x.upper())
+KWT = {k: float(v) for k, v in re.findall(r'"(\w+)":\s*([\d.]+)', re.search(r"KW = (\{.*?\})", open(time_ts).read(), re.S).group(1))}
+TITLES = []
+_bw = open(os.path.join(os.path.dirname(time_ts), "bworld.ts")).read()
+for txt, key, off, hold in re.findall(r'text\("([^"]+)",\s*\[[^\]]+\],\s*KW\.(\w+)\s*([-+]\s*[\d.]+)?,\s*[\d.]+(?:,\s*"[^"]*")?(?:,\s*([\d.]+))?\)', _bw):
+    if key not in KWT: continue
+    t0 = KWT[key] + (float(off.replace(" ", "")) if off else 0.0)
+    TITLES.append((t0, t0 + (float(hold) if hold else 2.0), {norm(x) for x in txt.split()} - {""}))
+FILLER = {"A", "AN", "THE", "OF", "AND", "TO", "HIS", "HE", "WAS", "IN", "ON", "FOR", "NO", "IS", "IT", "AT"}
 chunks, cur = [], []
 for w, a, b in words:
     cur.append((w, a, b))
@@ -237,6 +247,10 @@ for i, ch in enumerate(chunks):
     a = ch[0][1]; end = chunks[i + 1][0][1] if i + 1 < len(chunks) else ch[-1][2] + 0.5
     end = min(end, ch[-1][2] + 0.5)
     toks = [re.sub(r'^[".…]+|[".,!?…]+$', "", w).strip().upper() for w, _, _ in ch]
+    shown = set().union(*[s for t0, t1, s in TITLES if t0 - 0.15 < end and a < t1]) if TITLES else set()
+    if shown:
+        toks = [x for x in toks if norm(x) not in shown]
+        if all(norm(x) in FILLER for x in toks if x): toks = []
     text = " ".join(x for x in toks if x)
     if not text: continue
     style = "K" if any(re.sub(r"[^A-Z0-9]", "", x) in KEY for x in toks) else "W"

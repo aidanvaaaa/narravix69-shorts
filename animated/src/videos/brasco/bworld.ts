@@ -23,10 +23,10 @@ type Pz = { l?: [number, number, boolean?]; r?: [number, number, boolean?] };
 type PO = { seed: number; mode?: "stand" | "march" | "stroll" | "sit" | "fall"; phase?: number; headTilt?: number; y?: number; blink?: boolean; look?: number; pose?: Pz; roll?: number; scale?: number; mirror?: boolean; noShadow?: boolean };
 
 // ---------------- the cast (Brooklyn, 1976-81) ----------------
-const DONNIE: Outfit = { jacket: "#3a3a46", pattern: "stripes", patternCol: "#5e5e70", lapels: true, shirt: "#e8dcc4", chain: true, pocket: "#c8302a", pants: "#2e2e38", boots: "#141014", hat: "hair", hair: "#141010", hairStyle: "pompadour", moustache: "#141010", stache: "walrus", brows: "bushy", browCol: "#141010", skin: "#e8c09a", build: "tall" };
+const DONNIE: Outfit = { jacket: "#3a3a46", pattern: "stripes", patternCol: "#5e5e70", lapels: true, shirt: "#e8dcc4", chain: true, pocket: "#c8302a", pants: "#2e2e38", boots: "#141014", hat: "hair", hair: "#141010", hairStyle: "pompadour", moustache: "#141010", stache: "walrus", brows: "bushy", browCol: "#141010", skin: "#e8c09a", build: "tall", menace: true, scars: ["eyeL", "cheekR"] };
 const PISTONE: Outfit = { jacket: "#3a4048", lapels: true, shirt: "#f4f4f0", tie: "#2a2a5a", pants: "#3a4048", boots: "#141014", hat: "hair", hair: "#141010", moustache: "#141010", stache: "walrus", brows: "bushy", browCol: "#141010", skin: "#e8c09a", build: "tall" };
-const LEFTY: Outfit = { jacket: "#7a6a4a", pattern: "plaid", patternCol: "#3a2a1a", lapels: true, shirt: "#f4ecd8", tie: "#5a2a1a", pants: "#4a3a2a", boots: "#2a1a10", hat: "fedora", cap: "#4a3a2a", glasses: "square", brows: "thin", browCol: "#6a6a6a", skin: "#e8c8a8", build: "lanky" };
-const SONNY: Outfit = { jacket: "#16161a", lapels: true, shirt: "#e8e0d0", tie: "#8a1a2a", vest: "#26262c", chain: true, pocket: "#e8e0d0", pants: "#16161a", boots: "#0e0e10", hat: "hair", hair: "#0a0a0c", hairStyle: "pompadour", brows: "bushy", browCol: "#0a0a0c", skin: "#e0b48a", build: "round" };
+const LEFTY: Outfit = { jacket: "#7a6a4a", pattern: "plaid", patternCol: "#3a2a1a", lapels: true, shirt: "#f4ecd8", tie: "#5a2a1a", pants: "#4a3a2a", boots: "#2a1a10", hat: "fedora", cap: "#4a3a2a", glasses: "square", brows: "thin", browCol: "#6a6a6a", skin: "#e8c8a8", build: "lanky", menace: true, scars: ["brow"] };
+const SONNY: Outfit = { jacket: "#16161a", lapels: true, shirt: "#e8e0d0", tie: "#8a1a2a", vest: "#26262c", chain: true, pocket: "#e8e0d0", pants: "#16161a", boots: "#0e0e10", hat: "hair", hair: "#0a0a0c", hairStyle: "pompadour", brows: "bushy", browCol: "#0a0a0c", skin: "#e0b48a", build: "round", menace: true, scars: ["eyeR", "cheekL"], wounds: ["cut"] };
 /** the crew: New York Italian mobsters, 1970s: fedoras, pinstripes, tuxedos, vests, big bellies, thick moustaches, a monocle */
 const WISE = (i: number): Outfit => { const k = i % 8;
   const suits = ["#1e2a4a", "#2a2a2e", "#5a4a3a", "#3a3a46", "#16161a", "#4a2a2a", "#2e3a2e", "#6a6a72"];
@@ -37,7 +37,9 @@ const WISE = (i: number): Outfit => { const k = i % 8;
     hair: ["#141010", "#3a2414", "#6a6a6a", "#0a0a0c"][k % 4], hairStyle: k === 4 ? "pompadour" : k === 6 ? "bald" : undefined,
     moustache: k === 3 || k === 7 ? undefined : ["#141010", "#3a2414", "#6a6a6a", "", "#0a0a0c", "#3a2414", "#2a1a10", ""][k] || undefined, stache: (["walrus", "handlebar", "walrus", "pencil", "pencil", "handlebar", "walrus", "walrus"] as const)[k],
     beard: k === 5 ? "#3a2414" : undefined, beardStyle: "goatee", glasses: k === 1 ? "monocle" : k === 3 ? "shades" : k === 7 ? "shades" : undefined, brows: (["bushy", "thin", "uni", "bushy", "slit", "bushy", "uni", "thin"] as const)[k],
-    skin: ["#e8c09a", "#e0b48a", "#f0c8a0", "#d8a878"][k % 4], build: (["round", "lanky", "big", "tiny", "tall", "round", "lanky", "big"] as const)[k] }; };
+    skin: ["#e8c09a", "#e0b48a", "#f0c8a0", "#d8a878"][k % 4], build: (["round", "lanky", "big", "tiny", "tall", "round", "lanky", "big"] as const)[k], menace: true,
+    scars: ([["eyeR"], ["cheekL"], [], ["cheekR", "lip"], ["eyeL"], ["brow"], ["eyeR", "cheekL"], ["lip"]] as Outfit["scars"][])[k],
+    wounds: ([[], [], ["plaster", "blackL"], [], ["cut"], ["plasterCheek"], [], ["plaster"]] as Outfit["wounds"][])[k] }; };
 const FBI = (i: number): Outfit => ({ jacket: "#2a2e38", lapels: true, shirt: "#f4f4f0", tie: ["#1a1a2a", "#5a1a1a"][i % 2], pants: "#2a2e38", boots: "#141014", hat: "hair", hair: ["#3a2a1a", "#8a6a3a"][i % 2], glasses: i % 2 ? "square" : undefined, skin: ["#f0c8a0", "#e0b48a"][i % 2], build: i % 2 ? "stout" : "lanky" });
 const BARTENDER: Outfit = { jacket: "#f4f4ec", vest: "#2a2a2a", bowtie: "#8a1a2a",  pants: "#1a1a1a", boots: "#141014", hat: "hair", hair: "#3a2a1a", hairStyle: "bald", moustache: "#3a2a1a", stache: "handlebar", skin: "#f0c8a0", build: "round" };
 const COP = (i: number): Outfit => ({ jacket: "#1e2a4a", pants: "#1e2a4a", boots: "#0e0e10", hat: "cap", cap: "#1e2a4a", medal: "#d8c060", buttons: "#d8c060", belt: "#141014", moustache: i % 2 ? "#3a2414" : undefined, skin: ["#f0c8a0", "#e0b48a"][i % 2], build: (["big", "tall", "round", "lanky"] as const)[i % 4] });
@@ -174,7 +176,7 @@ export class BWorld {
     this.focusDist = cam.position.distanceTo(focus); this.blur = DOF[id] ?? 0;
     { const c0 = camAt(Math.max(0, f - 1)); const d0 = new THREE.Vector3(...c0.look).sub(new THREE.Vector3(...c0.pos)).normalize(), d1 = new THREE.Vector3(...c.look).sub(new THREE.Vector3(...c.pos)).normalize();
       const px = (d0.angleTo(d1) / ((c.fov * Math.PI) / 180)) * 1920; const same = shotAt(Math.max(0, f - 1)).id === id;
-      if (same && px > 30) { const p0 = new THREE.Vector3().copy(cam.position).add(d0).project(cam); this.motion = [-p0.x * 540 * 0.6, -p0.y * 960 * 0.6]; } else this.motion = [0, 0]; }
+      if (same && px > 30 && id !== 1 && id !== 26) { const p0 = new THREE.Vector3().copy(cam.position).add(d0).project(cam); this.motion = [-p0.x * 540 * 0.6, -p0.y * 960 * 0.6]; } else this.motion = [0, 0]; }
     const place = placeOf(id), inside = INSIDE.includes(id);
     this.sets.TOWN.visible = place === TOWN; this.sets.OFFICE.visible = place === OFFICE;
     const md = place === OFFICE ? OFFICE_MD : inside ? INSIDE_MD : NIGHT, sunDir = new THREE.Vector3(...md.dir).normalize();
@@ -234,7 +236,7 @@ export class BWorld {
         if (t > KW.fbi - 0.1) { card("badge", 256, 256, BADGE, [-0.15, 1.35, -5.2], 0.42, 0.42); sparkle([-0.1, 1.5, -5.1], 0.3, KW.fbi); } text("FBI AGENT", [-0.9, 2.55, -5.5], KW.fbi - 0.05, 1.1, "#ffd860", 1.7);
         passers(6, -6.4, -4.4, 0.9); steamAll(); }
       else { person("lefty", LEFTY, -0.9, -5.6, id === 25 ? "sad" : "neutral", { seed: 3, y: SW, headTilt: -4 }); smoke([-0.6, 1.75, -5.5], 3, 0.35, 0.3);
-        if (id === 26) text("SIX YEARS", [4, 5.5, -2], KW.almost - 0.05, 4, "#ffd860", 1.8); steamAll(); passers(3, 4.6, 6.2, 0.7, 4); }
+        if (id === 26) text("SIX YEARS", [-0.9, 2.62, -5.3], KW.almost - 0.05, 1.1, "#ffd860", 1.8); steamAll(); passers(3, 4.6, 6.2, 0.7, 4); }
     } else if (id === 2) { // New York, 1976
       passers(10, -6.6, -4.4, 1.0); passers(6, 4.4, 6.6, 0.8, 5); steamAll();
       text("NEW YORK", [-4.5, 6.0, 0.2], KW.york - 0.1, 5, "#ffd860", 2.4); text("1976", [-4.5, 4.2, 0.2], KW.y1976 - 0.05, 3.4, "#ffffff", 1.6);

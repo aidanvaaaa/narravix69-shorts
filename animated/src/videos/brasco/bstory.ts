@@ -42,15 +42,14 @@ const flyAt = (wp: [number, Cam][], t: number): Cam => {
 };
 const FLY = (wp: [number, Cam][]): Key[] => [{ t: wp[0][0], cut: true, c: (t) => flyAt(wp, t) }];
 const T = TOWN, OF = OFFICE;
-/** high above the end of the street, looking down it toward the lounge (first and last frame) */
-export const SKY_A = cam(T, [62, 46, 3], [0, 5, -4], 52, -0.03);
+/** street level, a few steps from Donnie at the lounge door: full body under the neon (first and last frame) */
+export const SKY_A = cam(T, [-0.3, 1.6, -1.6], [-0.9, 1.5, -5.6], 46, 0.03);
 // where Donnie stands outside the lounge in the first and last shots
 export const DOOR: V3 = [-0.9, 0, -5.6];
 
 const CAMS: Key[][] = [
-  // 1 HOOK: For almost six years, one of the Mafia's most trusted men was an FBI agent. (dive down the street, land on Donnie)
-  FLY([[S[0], SKY_A], [1.7, cam(T, [32, 16, 1.5], [0, 4, -4], 50, -0.05)], [3.1, cam(T, [7, 3.2, 0.5], [-0.9, 2.2, -5], 48, 0)],
-    [KW.fbi, cam(T, [-0.55, 1.64, -2.5], [-0.9, 1.62, -5.6], 40, 0.03)], [S[1], cam(T, [-0.65, 1.62, -3.05], [-0.9, 1.62, -5.6], 38, 0.04)]]),
+  // 1 HOOK: For almost six years, one of the Mafia's most trusted men was an FBI agent. (start close on Donnie at the lounge door, push in)
+  FLY([[S[0], SKY_A], [KW.fbi, cam(T, [-0.55, 1.64, -2.5], [-0.9, 1.62, -5.6], 40, 0.03)], [S[1], cam(T, [-0.65, 1.62, -3.05], [-0.9, 1.62, -5.6], 38, 0.04)]]),
   // 2 New York, 1976. (eye level down the street: neon, steam, a cab)
   glide(1, cam(T, [8, 1.7, 2.4], [-20, 3.2, -1.2], 50, -0.03), cam(T, [6.8, 1.8, 2.1], [-20, 3.4, -1.2], 50, -0.03)),
   // 3 Agent Joe Pistone gets a new name. (the FBI office)
@@ -102,7 +101,7 @@ const CAMS: Key[][] = [
   // 25 And the Mafia never forgot. (Lefty alone outside the lounge, the neon dies)
   glide(24, cam(T, [-0.3, 1.62, -2.5], [-0.9, 1.62, -5.6], 40, 0), cam(T, [-0.45, 1.62, -3.0], [-0.9, 1.62, -5.6], 38, 0.02)),
   // 26 Because for almost six years... (rise back up the street to the sky of the first frame)
-  FLY([[S[25], cam(T, [-0.45, 1.62, -3.0], [-0.9, 1.62, -5.6], 38, 0.02)], [KW.six, cam(T, [12, 7, 0.5], [-1, 3, -5], 48, -0.03)], [end(25), SKY_A]]),
+  FLY([[S[25], cam(T, [-0.45, 1.62, -3.0], [-0.9, 1.62, -5.6], 38, 0.02)], [KW.six, cam(T, [-0.4, 1.61, -2.3], [-0.9, 1.55, -5.6], 42, 0.03)], [end(25), SKY_A]]),
 ];
 export const camAt = (f: number): Cam => {
   const t = f / FPS, s = shotAt(f), keys = CAMS[Math.min(s.id, CAMS.length) - 1];
@@ -115,8 +114,8 @@ export const camAt = (f: number): Cam => {
   }
   return c;
 };
-export const DOF: Record<number, number> = { 1: 6, 2: 3, 3: 10, 4: 15, 5: 13, 6: 11, 7: 8, 8: 12, 9: 10, 10: 11, 11: 15, 12: 10, 13: 9, 14: 13, 15: 12, 16: 11, 17: 16, 18: 9, 19: 10, 20: 15,
-  21: 12, 22: 13, 23: 10, 24: 7, 25: 12, 26: 5 };
+export const DOF: Record<number, number> = { 1: 0, 2: 3, 3: 10, 4: 15, 5: 13, 6: 11, 7: 8, 8: 12, 9: 10, 10: 11, 11: 15, 12: 10, 13: 9, 14: 13, 15: 12, 16: 11, 17: 16, 18: 9, 19: 10, 20: 15,
+  21: 12, 22: 13, 23: 10, 24: 7, 25: 12, 26: 0 };
 export const shakeAt = (f: number) => { const t = f / FPS; let s = Math.sin(t * 0.9) * 0.003 + Math.sin(t * 1.7) * 0.0015;
   for (const [t0, a] of [[KW.fbi, 0.04], [KW.rat, 0.025], [KW.life, 0.04], [KW.kill, 0.05], [KW.vanished, 0.03], [KW.half, 0.035]] as [number, number][]) { const u = t - t0; if (u > 0 && u < 0.5) s += a * (1 - u / 0.5) * Math.sin(u * 70); }
   return s; };
