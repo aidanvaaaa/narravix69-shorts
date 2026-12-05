@@ -233,3 +233,57 @@ export const manhattan = () => { const g = new THREE.Group();
   for (const z of [70, 104]) { const t = new THREE.Mesh(new THREE.BoxGeometry(26, 410, 26), m); t.position.set(-420, 205, z); g.add(t); }
   const ant = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.6, 80, 6), dark); ant.position.set(-420, 450, 70); g.add(ant);
   return g; };
+
+// ======================= more street life (owner: "the surroundings need to be better") =======================
+/** wooden rooftop water tank on steel stilts, cone roof, metal hoops */
+export const waterTower = () => { const b = new Build(); b.mat("wood", lam("#7a5232")).mat("steel", lam("#3a3a40")).mat("roof", lam("#2e2a2a"));
+  for (const x of [-0.9, 0.9]) for (const z of [-0.9, 0.9]) b.box("steel", [x - 0.08, 0, z - 0.08], [x + 0.08, 2.2, z + 0.08]);
+  b.box("steel", [-1.1, 2.1, -1.1], [1.1, 2.25, 1.1]);
+  b.geo("wood", new THREE.CylinderGeometry(1.25, 1.3, 2.6, 16), [0, 3.55, 0]);
+  for (const y of [2.7, 3.5, 4.3]) b.geo("steel", new THREE.CylinderGeometry(1.33, 1.33, 0.08, 16), [0, y, 0]);
+  b.geo("roof", new THREE.ConeGeometry(1.42, 1.1, 16), [0, 5.4, 0]); b.geo("steel", new THREE.SphereGeometry(0.1, 8, 6), [0, 6.0, 0]);
+  return b.done(true); };
+/** a clothes line strung across the street between fire escapes: shirts, sheets, socks */
+export const laundryLine = (len: number, seed: number) => { const b = new Build(); b.mat("line", lam("#2a2a2a"));
+  const cols = ["#e8e4d8", "#c83a3a", "#3a6ac8", "#e8c040", "#ffffff", "#5a9a5a", "#d88aa8", "#8a6a4a"];
+  cols.forEach((c, i) => b.mat("c" + i, lam(c)));
+  b.box("line", [-0.02, -0.02, -len / 2], [0.02, 0.02, len / 2]);
+  let z = -len / 2 + 0.6, k = seed;
+  while (z < len / 2 - 0.8) { k = (k * 9301 + 49297) % 233280; const r = k / 233280, kind = Math.floor(r * 3), ci = Math.floor(r * 97) % cols.length;
+    const sag = -0.35 * (1 - ((2 * z) / len) ** 2);
+    if (kind === 0) { b.box("c" + ci, [-0.02, sag - 0.75, z], [0.02, sag, z + 0.6]); b.box("c" + ci, [-0.02, sag - 0.3, z - 0.18], [0.02, sag, z + 0.78]); z += 1.1; }    // shirt with sleeves
+    else if (kind === 1) { b.box("c" + ci, [-0.02, sag - 1.1, z], [0.02, sag, z + 1.0]); z += 1.3; }                                                     // sheet
+    else { b.box("c" + ci, [-0.02, sag - 0.4, z], [0.02, sag, z + 0.14]); b.box("c" + ci, [-0.02, sag - 0.4, z + 0.25], [0.02, sag, z + 0.39]); z += 0.7; } // socks
+  }
+  return b.done(true); };
+/** a corner fruit and vegetable stand: tilted crates heaped with tomatoes, oranges, lemons, peppers, under a striped awning */
+export const fruitStand = () => { const b = new Build(); b.mat("wood", lam("#8a6a42")).mat("aw", lam("#ffffff", ctex("b_frst", 64, 64, (c) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? "#e8e0c8" : "#2a7a4a"; c.fillRect(i * 8, 0, 8, 64); } })));
+  const fr = ["#d8282a", "#f08a1a", "#f0d030", "#3a9a3a", "#8a2a6a", "#e85a2a"]; fr.forEach((c, i) => b.mat("f" + i, lam(c)));
+  b.box("wood", [-1.3, 0, -0.5], [1.3, 0.8, 0.4]);
+  for (let i = 0; i < 4; i++) { const x0 = -1.25 + i * 0.64; b.box("wood", [x0, 0.8, -0.45], [x0 + 0.58, 0.98, 0.35]);
+    for (let j = 0; j < 9; j++) b.geo("f" + ((i + (j % 2)) % fr.length), new THREE.SphereGeometry(0.075 + (j % 3) * 0.008, 8, 6), [x0 + 0.1 + (j % 3) * 0.19, 1.02 + Math.floor(j / 3) * 0.035, -0.32 + Math.floor(j / 3) * 0.22]); }
+  for (const x of [-1.3, 1.25]) b.box("wood", [x, 0, 0.3], [x + 0.05, 2.3, 0.35]);
+  b.geo("aw", new THREE.BoxGeometry(2.8, 0.05, 1.3), [0, 2.25, -0.05], [0.25, 0, 0]);
+  return b.done(true); };
+/** a stoop planter: concrete box with a round shrub and red geraniums */
+export const planter = () => { const b = new Build(); b.mat("c", lam("#8a847a")).mat("leaf", lam("#2e6a32")).mat("fl", lam("#e0303a"));
+  b.box("c", [-0.35, 0, -0.35], [0.35, 0.55, 0.35]); b.geo("leaf", new THREE.SphereGeometry(0.42, 10, 8), [0, 0.85, 0]);
+  for (let k = 0; k < 7; k++) { const a = k * 0.9; b.geo("fl", new THREE.SphereGeometry(0.07, 6, 5), [Math.cos(a) * 0.32, 0.9 + (k % 3) * 0.1, Math.sin(a) * 0.32]); }
+  return b.done(true); };
+/** a blue street mailbox on four legs */
+export const mailbox = () => { const b = new Build(); b.mat("b", lam("#2a4a9a")).mat("d", lam("#1a1a24"));
+  for (const x of [-0.25, 0.2]) for (const z of [-0.22, 0.17]) b.box("d", [x, 0, z], [x + 0.05, 0.3, z + 0.05]);
+  b.box("b", [-0.3, 0.3, -0.27], [0.3, 1.1, 0.27]); b.geo("b", new THREE.CylinderGeometry(0.27, 0.27, 0.6, 12, 1, false, 0, Math.PI), [0, 1.1, 0], [0, 0, Math.PI / 2]);
+  b.box("d", [-0.18, 0.95, 0.27], [0.18, 1.0, 0.29]); return b.done(true); };
+/** a 70s parking meter */
+export const parkingMeter = () => { const b = new Build(); b.mat("p", lam("#4a4a50")).mat("h", lam("#8a8e94")).mat("g", lam("#c8d8e0"));
+  b.box("p", [-0.04, 0, -0.04], [0.04, 1.1, 0.04]); b.geo("h", new THREE.SphereGeometry(0.14, 10, 8), [0, 1.24, 0], undefined, [1, 1.3, 0.8]); b.box("g", [-0.08, 1.2, 0.1], [0.08, 1.32, 0.12]); return b.done(true); };
+/** a lit rooftop billboard on a steel frame (invented brands) */
+export const billboard = (title: string, sub: string, bg: string, fg: string) => { const b = new Build();
+  b.mat("steel", lam("#2a2a30")).mat("sign", M("bbb" + title, () => new THREE.MeshBasicMaterial({ map: ctex("b_bb" + title, 512, 192, (c) => {
+    c.fillStyle = bg; c.fillRect(0, 0, 512, 192); c.fillStyle = fg; c.textAlign = "center"; c.font = "900 84px Georgia, serif"; c.fillText(title, 256, 104);
+    c.font = "700 30px Georgia, serif"; c.fillText(sub, 256, 156); c.strokeStyle = fg; c.lineWidth = 6; c.strokeRect(10, 10, 492, 172); }) })), 0, true);
+  for (const x of [-3.5, 0, 3.5]) b.box("steel", [x - 0.1, -6, -0.6], [x + 0.1, 0, -0.4]);
+  b.box("steel", [-4.1, -0.2, -0.5], [4.1, 0, 0.3]); b.box("sign", [-4, 0, -0.1], [4, 3, 0]);
+  for (const x of [-3, 0, 3]) b.lights.push([x, -0.3, 0.6]);
+  return b.done(true); };

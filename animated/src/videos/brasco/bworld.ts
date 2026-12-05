@@ -12,7 +12,7 @@ import { skyDome, setSky } from "../ladder/lparts";
 import { ctex } from "../bridge/paint";
 import { hh } from "../tulip/tparts";
 import { FPS, KW, V3, SCENES, shotAt, camAt, shakeAt, placeOf, TOWN, OFFICE, INSIDE, DOF, endOf, clamp01, smooth } from "./bstory";
-import { nycBuilding, barRoom, fbiOffice, street, cobraLamp, car, hydrant, phoneBooth, newsstand, trashCan, manhole, Store, stringLights, italyArch, tricolorAwning, cafeTable, subway, streetSign, manhattan } from "./bparts";
+import { nycBuilding, barRoom, fbiOffice, street, cobraLamp, car, hydrant, phoneBooth, newsstand, trashCan, manhole, Store, stringLights, italyArch, tricolorAwning, cafeTable, subway, streetSign, manhattan, waterTower, laundryLine, fruitStand, planter, mailbox, parkingMeter, billboard } from "./bparts";
 
 const L0 = LIGHTS.day;
 const tier = (d: number): [number, number, number] => (d < 1.6 ? [1800, 3000, 3.0] : d < 4 ? [1080, 1800, 1.8] : d < 10 ? [600, 1000, 1.0] : [300, 500, 0.5]);
@@ -85,8 +85,8 @@ const STREAK = (col: string) => (p: Pen) => { const g = p.g, c = new THREE.Color
   const gy = g.createLinearGradient(0, 0, 0, 256); gy.addColorStop(0, "rgba(0,0,0,1)"); gy.addColorStop(1, "rgba(0,0,0,0)"); g.globalCompositeOperation = "destination-in"; g.fillStyle = gy; g.fillRect(0, 0, 64, 256); g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,0.45)"; for (let y = 10; y < 256; y += 16) g.fillRect(0, y, 64, 5); g.globalCompositeOperation = "source-over"; };
 
 type MD = { top: string; hor: string; moon: string; moonI: number; hemi: number; hemiSky: string; hemiGnd: string; dir: V3; ch: V3; fog: [number, number]; fogC: string };
-const NIGHT: MD = { top: "#0e1a48", hor: "#4a3a78", moon: "#b0c0ff", moonI: 1.4, hemi: 1.05, hemiSky: "#6a6ac8", hemiGnd: "#3a2a3a", dir: [0.4, 0.62, 0.6], ch: [1.02, 0.98, 1.06], fog: [40, 300], fogC: "#3a3470" };
-const INSIDE_MD: MD = { ...NIGHT, moonI: 0.15, hemi: 0.6, hemiSky: "#ffc890", hemiGnd: "#4a2a1a", ch: [1.08, 0.98, 0.9], fog: [30, 200], fogC: "#2a1a14" };
+const NIGHT: MD = { top: "#1e3274", hor: "#7a62a8", moon: "#c8d4ff", moonI: 2.1, hemi: 1.75, hemiSky: "#8a8ae0", hemiGnd: "#5a4658", dir: [0.4, 0.62, 0.6], ch: [1.02, 0.98, 1.06], fog: [50, 320], fogC: "#5a4a90" };
+const INSIDE_MD: MD = { ...NIGHT, moonI: 0.15, hemi: 1.05, hemiSky: "#ffc890", hemiGnd: "#4a2a1a", ch: [1.08, 0.98, 0.9], fog: [30, 200], fogC: "#2a1a14" };
 const OFFICE_MD: MD = { ...NIGHT, moonI: 0.2, hemi: 1.15, hemiSky: "#e8f0ff", hemiGnd: "#7a7a6a", ch: [1.02, 1.02, 1.0], fog: [30, 200], fogC: "#3a3e48" };
 
 export class BWorld {
@@ -114,15 +114,15 @@ export class BWorld {
     // ================= the street =================
     { const g = set("TOWN", TOWN);
       g.add(street(-70, 80));
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: "#26242c" })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; g.add(ground);
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: "#3a3844" })); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; g.add(ground);
       // north side (fronts face +z at z = -7.2)
       const north: [number, number, boolean, Store | null, any?][] = [[8, 5, false, null], [6, 4, true, null], [8, 5, false, { sign: "PIZZERIA", col: "#ff5a3a", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [10, 3, false, { sign: "LOUNGE", col: "#ff4ab0" }, { bar: true, d: 12.4 }],
         [7, 5, false, { sign: "SALUMERIA", col: "#ffd04a", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [7, 3, false, { sign: "SOCIAL CLUB", col: "#5aff8a", dark: true }], [8, 6, false, { sign: "HOTEL", col: "#ff3a3a", vertical: true }], [6, 4, true, null], [8, 5, false, null], [6, 4, true, null]];
-      let x = -33; north.forEach(([w, fl, br, st, op], k) => { const b = nycBuilding(10 + k, w, fl, br, st, op ?? {}); add(g, b, x + w / 2, 0, -7.2); collect(b); if (st?.sign === "LOUNGE") { this.loungeNeon = b.children.find((c) => (c as THREE.Mesh).isMesh && ((c as THREE.Mesh).material as THREE.MeshBasicMaterial).map && (c as THREE.Mesh).geometry.type === "PlaneGeometry") as THREE.Mesh;
+      let x = -33; north.forEach(([w, fl, br, st, op], k) => { const b = nycBuilding(10 + k, w, fl, br, st, op ?? {}); add(g, b, x + w / 2, 0, -7.2); collect(b); if (k % 3 === 1) add(g, waterTower(), x + w / 2 + 0.8, fl * 3.1 + (br ? 1.4 : 0), -12.5); if (st?.sign === "LOUNGE") { this.loungeNeon = b.children.find((c) => (c as THREE.Mesh).isMesh && ((c as THREE.Mesh).material as THREE.MeshBasicMaterial).map && (c as THREE.Mesh).geometry.type === "PlaneGeometry") as THREE.Mesh;
           const room = barRoom(); b.add(room); collect(room); } x += w; });
       // south side (fronts face -z at z = 7.2)
       const south: [number, number, boolean, Store | null][] = [[8, 5, false, { sign: "CAFFÈ", col: "#ffd04a", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [7, 5, false, null], [6, 4, true, null], [8, 6, false, { sign: "TRATTORIA", col: "#ff7a3a", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [8, 5, false, null], [6, 4, true, null], [8, 5, false, { sign: "PASTICCERIA", col: "#ff8ad0", awning: ["#1e8a4a", "#c8202a"] }], [6, 4, true, null], [8, 5, false, null], [6, 4, true, null]];
-      x = -33; south.forEach(([w, fl, br, st], k) => { const b = nycBuilding(40 + k, w, fl, br, st); add(g, b, x + w / 2, 0, 7.2, Math.PI); collect(b); x += w; });
+      x = -33; south.forEach(([w, fl, br, st], k) => { const b = nycBuilding(40 + k, w, fl, br, st); add(g, b, x + w / 2, 0, 7.2, Math.PI); collect(b); if (k % 3 === 0) add(g, waterTower(), x + w / 2 - 0.6, fl * 3.1 + (br ? 1.4 : 0), 12.5); x += w; });
       // the far ends of the street: more blocks
       for (let k = 0; k < 10; k++) { const b = nycBuilding(70 + k, 8, 5 + (k % 3), k % 2 === 0, null, { litK: 0.4 }); add(g, b, k < 5 ? -48 - (k % 5) * 0.1 : 62, 0, -26 + (k % 5) * 13, k < 5 ? Math.PI / 2 : -Math.PI / 2); collect(b); }
       g.add(manhattan());
@@ -143,6 +143,15 @@ export class BWorld {
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(5.22, 0.3, 2.12), new THREE.MeshLambertMaterial({ color: "#e8e8e0" })); stripe.position.set(0, 1.4, 0); vb.add(stripe); for (const x of [-1.7, 1.7]) for (const z of [-1.0, 1.0]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.3, 12), new THREE.MeshLambertMaterial({ color: "#141418" })); w.rotation.x = Math.PI / 2; w.position.set(x, 0.4, z); vb.add(w); }
         this.van = add(g, vb, 2.5, 0, 2.2); }
       add(g, hydrant(), 9.6, 0.16, -4.6); add(g, hydrant(), -20.5, 0.16, 4.7); add(g, phoneBooth(), 13.6, 0.16, -5.0); add(g, newsstand(), -11.6, 0.16, 5.6, Math.PI); for (const [tx, tz] of [[-6.4, -4.6], [16.2, -4.7], [-3, 4.7], [19.5, -4.6]] as [number, number][]) add(g, trashCan(), tx, 0.16, tz);
+      // more street life: laundry across the street, fruit stands, planters, a mailbox, parking meters, rooftop billboards
+      for (const [lx, ly, sd] of [[-25, 9.6, 3], [-8.5, 10.4, 7], [11.5, 9.2, 11], [21, 10.8, 5]] as [number, number, number][]) add(g, laundryLine(14.4, sd), lx, ly, 0);
+      add(g, fruitStand(), -11.2, 0.16, -5.9); add(g, fruitStand(), 14.6, 0.16, 5.9, Math.PI);
+      for (const [px, pz] of [[-4.6, -6.85], [4.6, -6.85], [-9.2, -6.85], [-6.2, 6.85], [6.4, 6.85], [-22, 6.85], [19.4, -6.85]] as [number, number][]) add(g, planter(), px, 0.16, pz);
+      add(g, mailbox(), 5.9, 0.16, -4.85); add(g, mailbox(), -17.5, 0.16, 4.85, Math.PI);
+      for (let mx = -30; mx <= 30; mx += 6.5) { if (Math.abs(mx + 0.5) < 3.5) continue; add(g, parkingMeter(), mx, 0.16, -4.55); add(g, parkingMeter(), mx + 3, 0.16, 4.55, Math.PI); }
+      { const b1 = billboard("CAFFÈ ROMA", "THE TASTE OF NAPLES", "#c8282a", "#fff4d8"); add(g, b1, -21, 22, -13); collect(b1);
+        const b2 = billboard("OLIO D'ORO", "PURE OLIVE OIL SINCE 1921", "#1e6a3a", "#ffe8a0"); add(g, b2, 9, 23.5, -13); collect(b2);
+        const b3 = billboard("BROOKLYN BEER", "COLD AS THE WINTER", "#1e2a6a", "#ffd860"); add(g, b3, -4, 23, 13, Math.PI); collect(b3); }
       for (const [mx, mz] of [[-8, 1.4], [11, -1.2], [-26, -0.8]] as [number, number][]) { const m = manhole(); m.position.x = mx; m.position.z = mz; g.add(m); }
       // wet-street reflections under every neon sign and streetlight (one additive mesh)
       { const byCol: Record<string, THREE.BufferGeometry[]> = {}; for (const [p, col] of [...neonGlow, ...lampGlow.map((l) => [l, "#ffc070"] as [V3, string])]) { const pg = new THREE.PlaneGeometry(0.5 + hh(p[0], 1) * 0.3, 4.2); pg.rotateX(-Math.PI / 2); pg.translate(p[0], 0.02, p[2] < 0 ? -1.8 : 1.8); (byCol[col] ??= []).push(pg); }
@@ -195,7 +204,7 @@ export class BWorld {
     else if (inside) PL.push([[-2.9, 2.5, -9.8], 7, "#ffd090"], [[-2.9, 2.5, -11.8], 7, "#ffd090"], [[0, 2.5, -11.6], 6, "#ffd090"], [[3.9, 2.2, -8.6], 5, "#ff6ab0"]);
     else { const cands = this.lampsW.filter((l) => neonOn || l[1] !== "#ff4ab0").sort((a, b) => focus.distanceTo(this.v.set(...a[0])) - focus.distanceTo(this.v.set(...b[0]))).slice(0, 4); cands.forEach(([p, col]) => PL.push([p, col === "#ffb466" ? 14 : 7, col])); }
     if (id === 24) { const blink = Math.floor(t * 5) % 2; PL[2] = [[-6, 1.9, 1.8], 10, blink ? "#ff2030" : "#2a5aff"]; PL[3] = [[1.5, 1.9, 1.8], 10, blink ? "#2a5aff" : "#ff2030"]; }
-    this.pts.forEach((p, k) => { const e = PL[k]; if (!e) { p.intensity = 0; return; } p.position.set(...e[0]); p.intensity = e[1]; p.color.set(e[2]); p.distance = inside ? 9 : 16; });
+    this.pts.forEach((p, k) => { const e = PL[k]; if (!e) { p.intensity = 0; return; } p.position.set(...e[0]); p.intensity = e[1] * 1.35; p.color.set(e[2]); p.distance = inside ? 9 : 16; });
     if (this.loungeNeon) (this.loungeNeon.material as THREE.MeshBasicMaterial).opacity = neonOn ? 1 : 0.15;
     const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
     const light2D = (mirror: boolean) => Math.round(Math.atan2(-sunDir.y, sunDir.dot(right) * (mirror ? -1 : 1)) / (Math.PI / 4)) * (Math.PI / 4);
