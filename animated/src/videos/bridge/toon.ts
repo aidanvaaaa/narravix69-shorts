@@ -30,7 +30,7 @@ export type Outfit = {
   glasses?: "round" | "square" | "shades" | "monocle";
   /** tough-guy face: narrowed eyes, brows pulled down at the centre on calm expressions */
   menace?: boolean;
-  /** stitched scars: through the right/left eye (with a milky eye), across a cheek, through the lip */
+  /** stitched scars: through the right/left eye (over the eye), across a cheek, through the lip */
   scars?: ("eyeR" | "eyeL" | "cheekR" | "cheekL" | "lip" | "brow")[];
   /** fresh damage: black eye (R/L), crossed plaster on the forehead or cheek, a bleeding cut */
   wounds?: ("blackR" | "blackL" | "plaster" | "plasterCheek" | "cut")[];
@@ -344,11 +344,11 @@ const scarFlair = (p: Pen, sc: string[], wd: string[], fx: number, ey: number, e
   };
   for (const s of [1, -1]) {
     const x = fx + s * ex;
-    if (sc.includes(s > 0 ? "eyeR" : "eyeL")) scar([x + s * 5 * u, ey - 25 * u], [x - s * 3 * u, ey + 19 * u], 5);
+    if (sc.includes(s > 0 ? "eyeR" : "eyeL")) scar([x + s * 4 * u, ey - 15 * u], [x - s * 3 * u, ey + 17 * u], 4);
     if (sc.includes(s > 0 ? "cheekR" : "cheekL")) scar([fx + s * 19 * u, ey + 5 * u], [fx + s * 35 * u, ey + 24 * u], 3);
   }
   if (sc.includes("lip")) scar([mx + 6 * u, my - 10 * u], [mx + 3 * u, my + 8 * u], 2);
-  if (sc.includes("brow")) scar([fx - ex - 7 * u, ey - 30 * u], [fx - ex + 3 * u, ey - 13 * u], 2);
+  if (sc.includes("brow")) scar([fx - ex - 6 * u, ey - 15 * u], [fx - ex + 2 * u, ey - 6 * u], 2);
   const plaster = (cx: number, cy: number) => {
     for (const a of [0.62, -0.62]) {
       const c = Math.cos(a), s = Math.sin(a), hw = 10 * u, hh = 3.2 * u;
@@ -373,9 +373,7 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     const x = fx + side * ex;
     if (wd.includes(side > 0 ? "blackR" : "blackL")) { p.ell(x, ey + 1 * u, 11 * u, 9.5 * u, "rgba(88,36,92,0.55)", 0); p.ell(x, ey + 1.5 * u, 8 * u, 7 * u, "rgba(120,40,70,0.45)", 0); }
     const kind = eyeKind(F.eye[(facing ? side === facing : side > 0) ? 1 : 0], lid);
-    const milky = sc.includes(side > 0 ? "eyeR" : "eyeL") && kind !== "happy" && kind !== "squeeze" && kind !== "dash";
-    if (milky) { p.ell(x, ey, 5.2 * u, 5.2 * u, "#e6e2d8", 1.6 * u); p.dot(x + 0.6 * u, ey + 0.4 * u, 1.6 * u, "#b8b4ac"); }
-    else eye(p, kind, x, ey, u, side, look, skin);
+    eye(p, kind, x, ey, u, side, look, skin);
     const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
     if (o?.brows) browFlair(p, o, x, by, dI, dO, side, u, skin, kind === "shock" || kind === "shockHalf");
     else if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
