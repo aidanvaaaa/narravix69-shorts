@@ -147,7 +147,7 @@ export class BWorld {
       for (const [lx, ly, sd] of [[-25, 9.6, 3], [-8.5, 10.4, 7], [11.5, 9.2, 11], [21, 10.8, 5]] as [number, number, number][]) add(g, laundryLine(14.4, sd), lx, ly, 0);
       add(g, fruitStand(), -11.2, 0.16, -5.9); add(g, fruitStand(), 14.6, 0.16, 5.9, Math.PI);
       for (const [px, pz] of [[-4.6, -6.85], [4.6, -6.85], [-9.2, -6.85], [-6.2, 6.85], [6.4, 6.85], [-22, 6.85], [19.4, -6.85]] as [number, number][]) add(g, planter(), px, 0.16, pz);
-      add(g, mailbox(), 5.9, 0.16, -4.85); add(g, mailbox(), -17.5, 0.16, 4.85, Math.PI);
+      add(g, mailbox(), 11.6, 0.16, -4.85); add(g, mailbox(), -17.5, 0.16, 4.85, Math.PI);
       for (let mx = -30; mx <= 30; mx += 6.5) { if (Math.abs(mx + 0.5) < 3.5) continue; add(g, parkingMeter(), mx, 0.16, -4.55); add(g, parkingMeter(), mx + 3, 0.16, 4.55, Math.PI); }
       { const b1 = billboard("CAFFÈ ROMA", "THE TASTE OF NAPLES", "#c8282a", "#fff4d8"); add(g, b1, -21, 22, -13); collect(b1);
         const b2 = billboard("OLIO D'ORO", "PURE OLIVE OIL SINCE 1921", "#1e6a3a", "#ffe8a0"); add(g, b2, 9, 23.5, -13); collect(b2);
