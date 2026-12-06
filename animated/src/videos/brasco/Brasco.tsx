@@ -12,7 +12,7 @@ import { noInkFallback } from "../bridge/ink";
 import { TOTAL, shotAt, INSIDE, placeOf, OFFICE } from "./bstory";
 import { TitleLayer, TitleStyle } from "./BTitles";
 /** the owner's pick from the TitleStyles preview */
-export const BRASCO_TITLE_STYLE: TitleStyle = "gold";
+export const BRASCO_TITLE_STYLE: TitleStyle = "headline";
 
 export const BRASCO_FRAMES = TOTAL;
 const Inner: React.FC = () => {
