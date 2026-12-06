@@ -18,6 +18,9 @@ on:
       targets:
         description: "where to post: youtube,instagram,tiktok"
         default: "youtube,instagram,tiktok"
+      publish_at:
+        description: "YouTube only: schedule for this UTC time (e.g. 2026-12-06T07:42:00Z); empty = public now"
+        default: ""
 
 permissions:
   contents: write
@@ -39,6 +42,7 @@ jobs:
           DESCRIPTION: ${{ inputs.description }}
           HASHTAGS: ${{ inputs.hashtags }}
           TARGETS: ${{ inputs.targets }}
+          PUBLISH_AT: ${{ inputs.publish_at }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

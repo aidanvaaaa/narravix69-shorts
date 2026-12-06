@@ -9,7 +9,8 @@ from . import upload
 def main():
     path = os.environ["VIDEO"]
     plan = {"title": os.environ["TITLE"], "description": os.environ.get("DESCRIPTION", ""),
-            "hashtags": [h.strip().lstrip("#") for h in os.environ.get("HASHTAGS", "").split(",") if h.strip()]}
+            "hashtags": [h.strip().lstrip("#") for h in os.environ.get("HASHTAGS", "").split(",") if h.strip()],
+            "publish_at": os.environ.get("PUBLISH_AT", "").strip()}
     targets = [t.strip() for t in os.environ.get("TARGETS", "youtube,instagram").split(",") if t.strip()]
     results = {}
     for t in targets:
