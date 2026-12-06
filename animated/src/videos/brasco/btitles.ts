@@ -1,0 +1,33 @@
+// On-screen titles for "Donnie Brasco" (screen overlay, drawn by BTitles.tsx). Generated from the text() calls in bworld.ts,
+// which stay as the timing list the caption mix reads (tools/mix/brasco_mix.py).
+import { KW } from "./bstory";
+export type Title = { txt: string; t0: number; hold: number; col: string };
+export const TITLES: Title[] = [
+  { txt: "FBI AGENT", t0: KW.fbi - 0.05, hold: 1.7, col: "#ffd860" },
+  { txt: "SIX YEARS", t0: KW.almost - 0.05, hold: 1.8, col: "#ffd860" },
+  { txt: "NEW YORK", t0: KW.york - 0.1, hold: 2.4, col: "#ffd860" },
+  { txt: "1976", t0: KW.y1976 - 0.05, hold: 1.6, col: "#ffffff" },
+  { txt: "JOE PISTONE", t0: KW.pistone - 0.1, hold: 1.6, col: "#ffd860" },
+  { txt: "DONNIE BRASCO", t0: KW.donnie - 0.08, hold: 1.4, col: "#ffd860" },
+  { txt: "JEWEL THIEF", t0: KW.jewel - 0.05, hold: 1.2, col: "#bce8ff" },
+  { txt: "NO BADGE.", t0: KW.badge - 0.1, hold: 0.9, col: "#ffffff" },
+  { txt: "NO BACKUP.", t0: KW.backup - 0.05, hold: 1.2, col: "#ffffff" },
+  { txt: "A FAKE ID", t0: KW.fake - 0.05, hold: 1.5, col: "#ffd860" },
+  { txt: "LEFTY RUGGIERO", t0: KW.lefty - 0.1, hold: 2.0, col: "#ffd860" },
+  { txt: "THE RULES", t0: KW.rules - 0.05, hold: 1.2, col: "#ffd860" },
+  { txt: "VOUCHES", t0: KW.vouches - 0.05, hold: 1.4, col: "#ffd860" },
+  { txt: "A RAT?", t0: KW.rat - 0.08, hold: 1.0, col: "#ff6a5a" },
+  { txt: "HIS LIFE", t0: KW.life - 0.1, hold: 1.2, col: "#ff6a5a" },
+  { txt: "THE BOSSES", t0: KW.bosses - 0.05, hold: 1.2, col: "#ffd860" },
+  { txt: "SONNY BLACK", t0: KW.sonny - 0.08, hold: 1.7, col: "#ffd860" },
+  { txt: "A MEMBER", t0: KW.member - 0.08, hold: 1.2, col: "#ffd860" },
+  { txt: "KILL A RIVAL", t0: KW.kill - 0.06, hold: 1.4, col: "#ff4a4a" },
+  { txt: "WEEKS LATER", t0: KW.weeks - 0.05, hold: 0.95, col: "#ffffff" },
+  { txt: "VANISHED", t0: KW.vanished - 0.05, hold: 1.2, col: "#ffd860" },
+  { txt: "$500,000", t0: KW.half - 0.05, hold: 2.6, col: "#7aff8a" },
+  { txt: "CLIMBS", t0: KW.climbs - 0.05, hold: 1.2, col: "#ffd860" },
+  { txt: "FBI", t0: KW.fbi2 - 0.05, hold: 1.4, col: "#ffd860" },
+  { txt: "HE WAS FBI", t0: KW.really - 0.1, hold: 1.4, col: "#ffd860" },
+  { txt: "NO WAY", t0: KW.believe - 0.1, hold: 1.0, col: "#ffffff" },
+  { txt: "100+ TO PRISON", t0: KW.hundred - 0.05, hold: 2.2, col: "#ffd860" },
+].sort((a, b) => a.t0 - b.t0);

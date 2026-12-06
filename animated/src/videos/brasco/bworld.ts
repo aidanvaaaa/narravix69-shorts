@@ -12,7 +12,7 @@ import { skyDome, setSky } from "../ladder/lparts";
 import { ctex } from "../bridge/paint";
 import { hh } from "../tulip/tparts";
 import { FPS, KW, V3, SCENES, shotAt, camAt, shakeAt, placeOf, TOWN, OFFICE, INSIDE, DOF, endOf, clamp01, smooth } from "./bstory";
-import { nycBuilding, barRoom, fbiOffice, street, cobraLamp, car, hydrant, phoneBooth, newsstand, trashCan, manhole, Store, stringLights, italyArch, tricolorAwning, cafeTable, subway, streetSign, manhattan, waterTower, laundryLine, fruitStand, planter, mailbox, parkingMeter, billboard } from "./bparts";
+import { CHAIR_A, nycBuilding, barRoom, fbiOffice, street, cobraLamp, car, hydrant, phoneBooth, newsstand, trashCan, manhole, Store, stringLights, italyArch, tricolorAwning, cafeTable, subway, streetSign, manhattan, waterTower, laundryLine, fruitStand, planter, mailbox, parkingMeter, billboard } from "./bparts";
 
 const L0 = LIGHTS.day;
 const tier = (d: number): [number, number, number] => (d < 1.6 ? [1800, 3000, 3.0] : d < 4 ? [1080, 1800, 1.8] : d < 10 ? [600, 1000, 1.0] : [300, 500, 0.5]);
@@ -25,21 +25,19 @@ type PO = { seed: number; mode?: "stand" | "march" | "stroll" | "sit" | "fall"; 
 // ---------------- the cast (Brooklyn, 1976-81) ----------------
 const DONNIE: Outfit = { jacket: "#3a3a46", pattern: "stripes", patternCol: "#5e5e70", lapels: true, shirt: "#e8dcc4", chain: true, pocket: "#c8302a", pants: "#2e2e38", boots: "#141014", hat: "fedora", cap: "#141418", hair: "#141010", moustache: "#141010", stache: "walrus", brows: "bushy", browCol: "#141010", skin: "#e8c09a", build: "tall", menace: true, scars: ["eyeL"] };
 const PISTONE: Outfit = { jacket: "#3a4048", lapels: true, shirt: "#f4f4f0", tie: "#2a2a5a", pants: "#3a4048", boots: "#141014", hat: "hair", hair: "#141010", moustache: "#141010", stache: "walrus", brows: "bushy", browCol: "#141010", skin: "#e8c09a", build: "tall" };
-const LEFTY: Outfit = { jacket: "#7a6a4a", pattern: "plaid", patternCol: "#3a2a1a", lapels: true, shirt: "#f4ecd8", tie: "#5a2a1a", pants: "#4a3a2a", boots: "#2a1a10", hat: "fedora", cap: "#4a3a2a", glasses: "square", brows: "thin", browCol: "#6a6a6a", skin: "#e8c8a8", build: "lanky", menace: true, scars: ["eyeR"] };
-const SONNY: Outfit = { jacket: "#16161a", lapels: true, shirt: "#e8e0d0", tie: "#8a1a2a", vest: "#26262c", chain: true, pocket: "#e8e0d0", pants: "#16161a", boots: "#0e0e10", hat: "hair", hair: "#0a0a0c", hairStyle: "pompadour", brows: "bushy", browCol: "#0a0a0c", skin: "#e0b48a", build: "round", menace: true, scars: ["eyeR"], wounds: ["cut"] };
+const LEFTY: Outfit = { jacket: "#7a6a4a", pattern: "plaid", patternCol: "#3a2a1a", lapels: true, shirt: "#f4ecd8", tie: "#5a2a1a", pants: "#4a3a2a", boots: "#2a1a10", hat: "fedora", cap: "#4a3a2a", glasses: "square", brows: "thin", browCol: "#6a6a6a", skin: "#e8c8a8", build: "lanky", menace: true };
+const SONNY: Outfit = { jacket: "#16161a", lapels: true, shirt: "#e8e0d0", tie: "#8a1a2a", vest: "#26262c", chain: true, pocket: "#e8e0d0", pants: "#16161a", boots: "#0e0e10", hat: "fedora", cap: "#0c0c0e", hair: "#0a0a0c", moustache: "#0a0a0c", stache: "walrus", brows: "bushy", browCol: "#0a0a0c", skin: "#e0b48a", build: "round", menace: true };
 /** the crew: New York Italian mobsters, 1970s: fedoras, pinstripes, tuxedos, vests, big bellies, thick moustaches, a monocle */
 const WISE = (i: number): Outfit => { const k = i % 8;
   const suits = ["#1e2a4a", "#2a2a2e", "#5a4a3a", "#3a3a46", "#16161a", "#4a2a2a", "#2e3a2e", "#6a6a72"];
   const tux = k === 4;
   return { jacket: suits[k], pattern: tux ? undefined : k % 2 === 0 ? "stripes" : undefined, patternCol: "#8a8aa0", lapels: true, shirt: tux ? "#ffffff" : ["#f4f0e6", "#c8d8f0", "#f4e0c8", "#ffffff"][k % 4],
     tie: tux || k === 6 ? undefined : ["#8a1a2a", "#c8a040", "#2a4a8a", "#6a1a3a", "", "#1a1a1a", "", "#3a6a3a"][k], bowtie: tux ? "#0a0a0c" : k === 6 ? "#8a1a2a" : undefined, vest: k === 1 || k === 5 || k === 7 ? suits[k] : undefined, pocket: k % 3 === 0 ? "#f4f0e6" : k % 3 === 1 ? "#c8302a" : undefined,
-    chain: k === 2 || k === 5, pants: suits[k], boots: "#0e0c0e", hat: k === 4 || k === 6 ? "hair" : "fedora", cap: ["#2a2a30", "#3a2a20", "#e8e0d0", "#5a4a3a", "", "#1a1a1e", "", "#4a4a52"][k] || "#2a2a30",
-    hair: ["#141010", "#3a2414", "#6a6a6a", "#0a0a0c"][k % 4], hairStyle: k === 4 ? "pompadour" : k === 6 ? "bald" : undefined,
+    chain: k === 2 || k === 5, pants: suits[k], boots: "#0e0c0e", hat: "fedora", cap: ["#2a2a30", "#3a2a20", "#e8e0d0", "#5a4a3a", "#0c0c0e", "#1a1a1e", "#3a1e1e", "#4a4a52"][k],
+    hair: ["#141010", "#3a2414", "#6a6a6a", "#0a0a0c"][k % 4], 
     moustache: k === 3 || k === 7 ? undefined : ["#141010", "#3a2414", "#6a6a6a", "", "#0a0a0c", "#3a2414", "#2a1a10", ""][k] || undefined, stache: (["walrus", "handlebar", "walrus", "pencil", "pencil", "handlebar", "walrus", "walrus"] as const)[k],
     beard: k === 5 ? "#3a2414" : undefined, beardStyle: "goatee", glasses: k === 1 ? "monocle" : k === 3 ? "shades" : k === 7 ? "shades" : undefined, brows: (["bushy", "thin", "uni", "bushy", "slit", "bushy", "uni", "thin"] as const)[k],
-    skin: ["#e8c09a", "#e0b48a", "#f0c8a0", "#d8a878"][k % 4], build: (["round", "lanky", "big", "tiny", "tall", "round", "lanky", "big"] as const)[k], menace: true,
-    scars: ([["eyeR"], ["eyeL"], ["eyeR"], ["eyeL"], ["eyeL"], ["eyeR"], ["eyeR"], ["eyeL"]] as Outfit["scars"][])[k],
-    wounds: ([[], [], ["plaster", "blackL"], [], ["cut"], ["plasterCheek"], [], ["plaster"]] as Outfit["wounds"][])[k] }; };
+    skin: ["#e8c09a", "#e0b48a", "#f0c8a0", "#d8a878"][k % 4], build: (["round", "lanky", "big", "tiny", "tall", "round", "lanky", "big"] as const)[k], menace: true }; };
 const FBI = (i: number): Outfit => ({ jacket: "#2a2e38", lapels: true, shirt: "#f4f4f0", tie: ["#1a1a2a", "#5a1a1a"][i % 2], pants: "#2a2e38", boots: "#141014", hat: "hair", hair: ["#3a2a1a", "#8a6a3a"][i % 2], glasses: i % 2 ? "square" : undefined, skin: ["#f0c8a0", "#e0b48a"][i % 2], build: i % 2 ? "stout" : "lanky" });
 const BARTENDER: Outfit = { jacket: "#f4f4ec", vest: "#2a2a2a", bowtie: "#8a1a2a",  pants: "#1a1a1a", boots: "#141014", hat: "hair", hair: "#3a2a1a", hairStyle: "bald", moustache: "#3a2a1a", stache: "handlebar", skin: "#f0c8a0", build: "round" };
 const COP = (i: number): Outfit => ({ jacket: "#1e2a4a", pants: "#1e2a4a", boots: "#0e0e10", hat: "cap", cap: "#1e2a4a", medal: "#d8c060", buttons: "#d8c060", belt: "#141014", moustache: i % 2 ? "#3a2414" : undefined, skin: ["#f0c8a0", "#e0b48a"][i % 2], build: (["big", "tall", "round", "lanky"] as const)[i % 4] });
@@ -180,7 +178,8 @@ export class BWorld {
     const hx = (Math.sin(t * 0.83) * 0.6 + Math.sin(t * 1.91 + 1) * 0.4) * 0.01 * hk, hy = (Math.sin(t * 1.17 + 2) * 0.6 + Math.sin(t * 2.3) * 0.4) * 0.008 * hk;
     const close = id === 4 ? 0.3 : 1;
     cam.position.set(c.pos[0] + (sh + hx) * close, c.pos[1] + (sh * 0.6 + hy) * close, c.pos[2] + sh * 0.3 * close); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ((c.roll ?? 0) + sh * 0.4);
-    cam.fov = c.fov; cam.near = 0.05; cam.far = 900; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
+    cam.fov = c.fov; cam.near = 0.05; cam.far = 900;
+    if (INSIDE.includes(id) && c.pos[2] > -15.62 && c.look[2] < -15.7) { const d = new THREE.Vector3(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]).normalize(); cam.near = Math.max(0.05, (c.pos[2] + 15.66) / Math.max(0.2, -d.z) + 0.04); } cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const focus = new THREE.Vector3(...c.look);
     this.focusDist = cam.position.distanceTo(focus); this.blur = DOF[id] ?? 0;
     { const c0 = camAt(Math.max(0, f - 1)); const d0 = new THREE.Vector3(...c0.look).sub(new THREE.Vector3(...c0.pos)).normalize(), d1 = new THREE.Vector3(...c.look).sub(new THREE.Vector3(...c.pos)).normalize();
@@ -225,7 +224,7 @@ export class BWorld {
       cards.push({ key, draw, at: [x, opt.y ?? 0, z], mirror, roll: opt.roll ?? Math.sin(t * 1.0 + opt.seed * 2.1) * 0.012, scale: opt.scale });
       if (!opt.noShadow) fxc.push({ key: "shadow", cw: 128, ch: 128, draw: SHADOW, at: [x, (opt.y ?? 0) + 0.18, z + 0.02], w: 0.8 * (opt.scale ?? 1), h: 0.32 * (opt.scale ?? 1), soft: true, yaw: true });
     };
-    const text = (w: string, p: V3, t0: number, size: number, col = "#ffe8c0", hold = 2) => { const u = t - t0; if (u < 0 || u > hold) return; const a = Math.min(1, u / 0.22); fxc.push({ key: "tx_" + w + col, cw: 512, ch: 256, draw: TXT(w, col), at: [p[0], p[1] + u * size * 0.02, p[2]], w: size * (0.82 + 0.18 * a), h: size * 0.5 * (0.82 + 0.18 * a) }); };
+    const text = (_w: string, _p: V3, _t0: number, _size: number, _col = "", _hold = 2) => { /* drawn by BTitles.tsx as a screen overlay */ };
     const card = (key: string, cw: number, ch: number, draw: (p: Pen) => void, at: V3, w: number, h: number, extra: Partial<FxCard> = {}) => fxc.push({ key, cw, ch, draw, at, w, h, ...extra });
     const sparkle = (p: V3, size: number, t0: number) => { const u = (t - t0) * 1.4; if (u < 0 || u > 1.4) return; card("spk", 128, 128, drawSparkle, p, size * (0.5 + 0.5 * Math.min(1, u * 3)), size * (0.5 + 0.5 * Math.min(1, u * 3)), { rot: u * 1.5 }); };
     const motes = (base: V3, spread: number, n: number, op = 0.5, sz0 = 0.03) => { for (let k = 0; k < n; k++) { const u = (t * 0.05 + hh(k, 21)) % 1; const sz = sz0 + hh(k, 24) * sz0;
@@ -234,7 +233,7 @@ export class BWorld {
     const steam = (p: V3) => { for (let k = 0; k < 5; k++) { const u = (t * 0.3 + k / 5) % 1; card("steam", 256, 256, SMOKE, [p[0] + Math.sin(t + k) * 0.3, p[1] + u * 3.2, p[2]], 1.2 + u * 2.4, 1.2 + u * 2.4, { soft: true, op: 0.45 * Math.sin(u * Math.PI) }); } };
     const passers = (n: number, z0: number, z1: number, spd = 1, seed = 0) => { for (let k = 0; k < n; k++) { const dir = (k + seed) % 2 ? 1 : -1, x = ((((t - T0) * spd * dir + hh(k + seed, 71) * 40) % 40) + 40) % 40 - 20, z = z0 + hh(k + seed, 72) * (z1 - z0); if (cam.position.distanceTo(this.v.set(x, 1.2, z)) < 5 || Math.abs(x - focus.x) < 1.6) continue;
       person("ps" + ((k + seed) % 10), PASSER(k + seed), x, z, (k % 3 ? "neutral" : "smile") as Expr, { seed: 300 + k + seed, mode: "stroll", phase: t * 0.8 + k * 0.3, mirror: dir < 0, y: 0.16 }); } };
-    const seat = (n: string, o: Outfit, x: number, z: number, e: Expr, seed: number, extra: Partial<PO> = {}) => person(n, o, x, z, e, { seed, mode: "sit", y: 0.45, noShadow: true, ...extra });
+    const seat = (n: string, o: Outfit, x: number, z: number, e: Expr, seed: number, extra: Partial<PO> = {}) => { const dx = cam.position.x - x, dz = cam.position.z - z, L = Math.hypot(dx, dz) || 1; person(n, o, x + (dx / L) * 0.32, z + (dz / L) * 0.32, e, { seed, mode: "sit", y: 0.45, noShadow: true, ...extra }); };
     const SW = 0.16; // sidewalk height
     const steamAll = () => { steam([-8, 0, 1.4]); steam([11, 0, -1.2]); };
 
@@ -254,10 +253,10 @@ export class BWorld {
       if (id === 3) { person("pistone", PISTONE, X + 0.25, -3.1, t > KW.name - 0.2 ? "nervous" : "neutral", { seed: 2, headTilt: 0 }); person("boss", FBI(0), X + 1.35, -2.95, "stern", { seed: 210, mirror: true, pose: t > KW.name - 0.4 ? { l: [0.5, 0.05, true] } : undefined });
         person("ag1", FBI(1), X - 3.1, 0.2, "neutral", { seed: 211 }); if (t > KW.name - 0.3) card("idcard", 512, 360, IDCARD, [X + 0.85, 1.25, -2.75], 0.3, 0.21);
         text("JOE PISTONE", [X + 0.3, 2.55, -3.0], KW.pistone - 0.1, 1.5, "#ffd860", 1.6); }
-      else if (id === 4) { const u = smooth(clamp01((t - T0 + 0.1) / 0.4)); card("idcard", 512, 360, IDCARD, [X - 0.05, 0.86, -2.02], 0.36 * u, 0.25 * u); text("DONNIE BRASCO", [X - 0.05, 1.03, -2.0], KW.donnie - 0.08, 0.26, "#ffd860", 1.4);
-        if (t > KW.jewel - 0.1) { for (let k = 0; k < 8; k++) { const a = hh(k, 81) * Math.PI * 2, r = 0.12 + hh(k, 82) * 0.18, u2 = smooth(clamp01((t - KW.jewel + 0.1 - k * 0.05) / 0.3)); card("jw" + (k % 4), 128, 128, JEWEL(k), [X - 0.05 + Math.cos(a) * r * 0.8, 0.82 + u2 * 0.02, -2.0 + Math.sin(a) * r * 0.4 + 0.08], 0.06 * u2, 0.06 * u2); sparkle([X - 0.05 + Math.cos(a) * r * 0.8, 0.86, -1.95 + Math.sin(a) * r * 0.4], 0.04, KW.jewel + k * 0.06); }
+      else if (id === 4) { const u = smooth(clamp01((t - T0 + 0.1) / 0.4)); card("idcard", 512, 360, IDCARD, [X - 0.05, 0.795 + 0.125 * u, -2.02], 0.36 * u, 0.25 * u); text("DONNIE BRASCO", [X - 0.05, 1.03, -2.0], KW.donnie - 0.08, 0.26, "#ffd860", 1.4);
+        if (t > KW.jewel - 0.1) { for (let k = 0; k < 8; k++) { const jx = X - 0.05 + (k - 3.5) * 0.042, jz = -1.86 + (k % 2) * 0.03, u2 = smooth(clamp01((t - KW.jewel + 0.1 - k * 0.05) / 0.3)); card("jw" + (k % 4), 128, 128, JEWEL(k), [jx, 0.81 + 0.03 * u2, jz], 0.055 * u2, 0.055 * u2); sparkle([jx, 0.86, jz + 0.01], 0.04, KW.jewel + k * 0.06); }
           text("JEWEL THIEF", [X - 0.05, 1.03, -2.0], KW.jewel - 0.05, 0.24, "#bce8ff", 1.2); } }
-      else { const drop = smooth(clamp01((t - KW.badge + 0.2) / 0.5)); if (t < KW.backup - 0.15) { card("badge", 256, 256, BADGE, [X + 0.15, 1.1 - drop * 0.32, -2.3], 0.22, 0.22, { op: 1 - drop * 0.6 }); text("NO BADGE.", [X + 0.1, 1.38, -2.3], KW.badge - 0.1, 0.5, "#ffffff", 0.9); }
+      else { const gone = smooth(clamp01((t - KW.badge - 0.35) / 0.4)); if (t < KW.backup - 0.15) { if (gone < 1) card("badge", 256, 256, BADGE, [X + 0.42, 0.9 + gone * 0.05, -1.95], 0.2 * (1 - gone * 0.5), 0.2 * (1 - gone * 0.5), { op: 1 - gone }); text("NO BADGE.", [X + 0.1, 1.38, -2.3], KW.badge - 0.1, 0.5, "#ffffff", 0.9); }
         else { text("NO BACKUP.", [X - 2.4, 1.85, 0.6], KW.backup - 0.05, 1.2, "#ffffff", 1.2); } }
     } else if (id === 6) { // alone on the sidewalk
       person("donnie", DONNIE, 3.8 - (t - T0) * 1.1, -5.4, "neutral", { seed: 1, y: SW, mode: "stroll", phase: t * 0.9, mirror: true });
@@ -274,16 +273,16 @@ export class BWorld {
         seat("w2", WISE(2), 3.7, -8.75, "neutral", 230, { y: 0.4 }); seat("w3", WISE(3), 3.7, -10.05, "stern", 231, { y: 0.4, mirror: true }); text("VOUCHES", [2.4, 2.45, -9.2], KW.vouches - 0.05, 1.3, "#ffd860", 1.4); }
       smoke([-2.4, 1.6, -10.6], 2, 0.5, 0.2); motes([-1.5, 1.8, -11], 4, 14, 0.4, 0.02);
     } else if ([10, 11, 13, 15, 16, 17, 21, 23].includes(id)) { // the back room
-      const ring = (k: number): V3 => { const a = (k / 5) * Math.PI * 2 + 0.4; return [Math.sin(a) * 1.25, 0, -10.1 - 7.2 + Math.cos(a) * 1.25]; };
+      const ring = (k: number): V3 => { const a = CHAIR_A[k]; return [Math.sin(a) * 1.25, 0, -10.1 - 7.2 + Math.cos(a) * 1.25]; };
       if (id !== 21) { // the crew around the table
         for (let k = 0; k < 5; k++) { const [x, , z] = ring(k); if (z > -16.6) continue; if (id === 11 && x < 0) continue; if ((id === 15 || id === 16) && k === 2) continue;
           const who = k === 2 ? (id === 13 || id === 23 ? "sonny" : "w" + k) : "w" + k; const o = who === "sonny" ? SONNY : WISE(k + 1);
           seat(who, o, x, z, id === 10 ? "stern" : id === 13 ? (k % 2 ? "smile" : "neutral") : id === 23 ? "stern" : "neutral", 240 + k, { mirror: x > 0 }); } }
-      if (id === 10) { person("lefty", LEFTY, 1.0, -17.0, "nervous", { seed: 3 }); if (t > KW.rat - 0.15) { card("rat", 256, 256, RAT, [-0.1, 1.05, -16.9], 0.4, 0.4); text("A RAT?", [0, 1.95, -16.6], KW.rat - 0.08, 1.0, "#ff6a5a", 1.0); } }
+      if (id === 10) { if (t > KW.rat - 0.15) { card("rat", 256, 256, RAT, [-0.1, 1.05, -16.9], 0.4, 0.4); text("A RAT?", [0, 1.95, -16.6], KW.rat - 0.08, 1.0, "#ff6a5a", 1.0); } }
       if (id === 11) { person("lefty", LEFTY, -2.6, -17.0, t > KW.life - 0.1 ? "pained" : "stern", { seed: 3, headTilt: 0 }); text("HIS LIFE", [-2.55, 2.15, -16.9], KW.life - 0.1, 0.7, "#ff6a5a", 1.2); }
-      if (id === 13) { person("donnie", DONNIE, 2.0, -17.6, "smile", { seed: 1 }); person("lefty", LEFTY, 2.6, -18.2, "grin", { seed: 3, mirror: true }); text("THE BOSSES", [0, 2.2, -17.2], KW.bosses - 0.05, 1.5, "#ffd860", 1.2); }
-      if (id === 15) { person("sonny", SONNY, 0.7, -18.5, "grin", { seed: 5, pose: { r: [0.6, -0.15, true] }, headTilt: 0 }); text("SONNY BLACK", [0.7, 2.25, -18.2], KW.sonny - 0.08, 1.0, "#ffd860", 1.7); text("A MEMBER", [0.7, 2.25, -18.2], KW.member - 0.08, 1.0, "#ffd860", 1.2); }
-      if (id === 16 || id === 17) { if (id === 16) person("sonny", SONNY, 0.9, -18.4, "stern", { seed: 5, pose: { r: [-0.4, 0.05, true] } }); person("donnie", DONNIE, -1.0, -16.9, id === 17 ? "nervous" : "neutral", { seed: 1, headTilt: 0 });
+      if (id === 13) { text("THE BOSSES", [0, 2.2, -17.2], KW.bosses - 0.05, 1.5, "#ffd860", 1.2); }
+      if (id === 15) { person("sonny", SONNY, 0.12, -18.5, "grin", { seed: 5, pose: { r: [0.6, -0.15, true] }, headTilt: 0 }); text("SONNY BLACK", [0.12, 2.25, -18.2], KW.sonny - 0.08, 1.0, "#ffd860", 1.7); text("A MEMBER", [0.7, 2.25, -18.2], KW.member - 0.08, 1.0, "#ffd860", 1.2); }
+      if (id === 16 || id === 17) { if (id === 16) person("sonny", SONNY, 0.12, -18.5, "stern", { seed: 5, pose: { r: [-0.4, 0.05, true] } }); person("donnie", DONNIE, -1.0, -16.9, id === 17 ? "nervous" : "neutral", { seed: 1, headTilt: 0 });
         if (id === 16 && t > KW.job - 0.3) card("env", 256, 256, ENVELOPE, [-0.4, 0.95, -17.0], 0.32, 0.32);
         if (id === 17) { card("rival", 256, 276, PHOTO("rival"), [-0.42, 1.42, -16.55], 0.22, 0.24, { rot: -0.08 }); text("KILL A RIVAL", [-0.7, 1.9, -16.75], KW.kill - 0.06, 0.5, "#ff4a4a", 1.4); card("sw", 64, 64, SWEAT, [-0.78, 1.82, -16.8], 0.06, 0.06); } }
       if (id === 21) { smoke([0.5, 0.85, -16.5], 3, 0.4, 0.35); text("WEEKS LATER", [0, 1.95, -17.2], KW.weeks - 0.05, 1.2, "#ffffff", 0.95); text("VANISHED", [0, 1.95, -17.2], KW.vanished - 0.05, 1.25, "#ffd860", 1.2); }
@@ -303,7 +302,7 @@ export class BWorld {
       else { text("NO WAY", [0.4, 2.2, -6.5], KW.believe - 0.1, 0.55, "#ffffff", 1.0); card("sw", 64, 64, SWEAT, [0.62, 1.98, -6.4], 0.06, 0.06); }
       card("neonglow", 128, 128, COLGLOW("#ff4ab0"), [1.0, 3.0, -6.8], 2.4, 2.4, { soft: true, op: 0.4 });
     } else if (id === 22) { // the newspaper on the wet street
-      card("news", 512, 340, NEWSPAPER, [-0.6, 0.06 + Math.sin(t * 2) * 0.02, -3.4], 0.7, 0.46, { rot: Math.sin(t * 1.3) * 0.05 }); steamAll();
+      card("news", 512, 340, NEWSPAPER, [-2.6, 1.5, -6.98], 0.9, 0.6, { yaw: true }); steamAll();
     } else if (id === 24) { // a hundred mobsters to prison
       for (let k = 0; k < 4; k++) { const x = -1.6 + k * 1.1, z = -4.2 - (k % 2) * 0.4; person("pm" + k, WISE(k + 1), x, z, k % 2 ? "sad" : "stern", { seed: 260 + k, y: SW, pose: { l: [-0.3, 0.35, false], r: [-0.3, 0.35, false] } }); person("cop" + k, COP(k), x + 0.55, z - 0.3, "stern", { seed: 270 + k, y: SW, mirror: true });
         card("cuff", 256, 256, CUFFS, [x, 1.05, z + 0.12], 0.16, 0.16); }

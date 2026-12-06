@@ -55,9 +55,9 @@ const CAMS: Key[][] = [
   // 3 Agent Joe Pistone gets a new name. (the FBI office)
   glide(2, cam(OF, [0.7, 1.62, 0.8], [0.4, 1.5, -3.0], 44, 0), cam(OF, [0.55, 1.6, 0.1], [0.4, 1.5, -3.0], 42, 0.02)),
   // 4 Donnie Brasco. Jewel thief. (down on the desk: the new ID, then the jewels)
-  glide(3, cam(OF, [-0.05, 1.3, -1.2], [-0.05, 0.82, -2.02], 42, 0.03), cam(OF, [-0.06, 1.24, -1.36], [-0.05, 0.82, -2.02], 38, 0.04)),
+  glide(3, cam(OF, [-0.05, 1.36, -0.98], [-0.05, 0.9, -1.98], 44, 0.02), cam(OF, [-0.06, 1.32, -1.1], [-0.05, 0.9, -1.98], 42, 0.03)),
   // 5 No badge. No backup. (the badge goes in the drawer; empty desks)
-  [K(S[4], cam(OF, [-0.5, 1.4, -1.0], [0.1, 0.95, -2.4], 40, 0.02)), K(S[4] + 0.02, cam(OF, [-0.4, 1.38, -1.25], [0.1, 0.92, -2.4], 38, 0.02), KW.backup - S[4] - 0.2),
+  [K(S[4], cam(OF, [0.05, 1.34, -1.0], [0.38, 0.92, -1.98], 42, 0.02)), K(S[4] + 0.02, cam(OF, [0.1, 1.3, -1.12], [0.4, 0.92, -1.98], 40, 0.02), KW.backup - S[4] - 0.2),
     W(KW.backup - 0.15, cam(OF, [1.2, 1.7, -0.6], [-3.0, 1.1, 0.8], 46, -0.03), 0.28), K(KW.backup + 0.2, cam(OF, [1.0, 1.7, -0.4], [-3.0, 1.1, 0.8], 46, -0.03), end(4) - KW.backup)],
   // 6 Just a fake ID and a story. (low on the sidewalk, Donnie walks alone)
   glide(5, cam(T, [7.6, 0.65, -4.5], [3.6, 1.4, -5.6], 46, 0.07), cam(T, [6.6, 0.7, -4.5], [2.5, 1.45, -5.6], 46, 0.06)),
@@ -69,17 +69,17 @@ const CAMS: Key[][] = [
   // 9 Lefty vouches for him. (the booth of wiseguys)
   glide(8, cam(T, [-0.7, 1.7, -7.8], [2.8, 1.25, -9.2], 50, -0.02), cam(T, [-0.4, 1.68, -7.9], [2.8, 1.25, -9.2], 48, -0.02)),
   // 10 And in the Mafia, that means if Donnie's a rat... (the back room, slow push from the doorway)
-  glide(9, cam(T, [2.8, 1.7, -15.85], [-0.2, 1.15, -17.6], 50, 0.03), cam(T, [2.4, 1.62, -16.05], [-0.2, 1.15, -17.6], 46, 0.05)),
+  glide(9, cam(T, [-0.3, 2.35, -14.2], [0.0, 0.95, -17.9], 62, 0.02), cam(T, [-0.2, 2.28, -14.45], [0.0, 0.98, -17.9], 60, 0.03)),
   // 11 Lefty pays with his life. (close on Lefty under the lamp)
   glide(10, cam(T, [-1.55, 1.6, -15.95], [-2.6, 1.58, -17.0], 36, 0.04), cam(T, [-1.7, 1.6, -16.1], [-2.6, 1.58, -17.0], 34, 0.06)),
   // 12 Donnie climbs. (low angle outside the social club)
   glide(11, cam(T, [21.7, 0.45, -3.0], [21.2, 1.9, -5.6], 46, -0.06), cam(T, [21.6, 0.5, -3.4], [21.2, 1.95, -5.6], 44, -0.07)),
   // 13 He meets the bosses. (whip into the back room table)
-  [K(S[12], cam(T, [2.9, 1.75, -15.9], [4.2, 1.4, -18.0], 46, 0)), W(KW.bosses - 0.2, cam(T, [2.8, 1.85, -15.9], [0, 1.0, -17.6], 50, 0.03), 0.26), K(KW.bosses + 0.1, cam(T, [2.6, 1.8, -16.0], [0, 1.0, -17.6], 48, 0.03), end(12) - KW.bosses)],
+  [K(S[12], cam(T, [2.9, 1.75, -15.9], [4.2, 1.4, -18.0], 46, 0)), W(KW.bosses - 0.2, cam(T, [0.35, 1.75, -14.25], [0.05, 1.1, -18.0], 60, 0), 0.26), K(KW.bosses + 0.1, cam(T, [0.3, 1.72, -14.5], [0.05, 1.1, -18.0], 58, 0.02), end(12) - KW.bosses)],
   // 14 He learns the rules. (Lefty wags a finger at the bar)
   glide(13, cam(T, [0.55, 1.62, -9.65], [-2.0, 1.4, -11.3], 40, 0), cam(T, [0.35, 1.6, -9.8], [-2.0, 1.4, -11.3], 38, 0.02)),
   // 15 Captain Sonny Black even wants to make him an official member. (low angle on Sonny)
-  glide(14, cam(T, [0.2, 1.05, -15.95], [0.7, 1.35, -18.5], 40, -0.05), cam(T, [0.25, 1.08, -16.2], [0.7, 1.4, -18.5], 38, -0.06)),
+  glide(14, cam(T, [0.15, 1.05, -15.0], [0.12, 1.4, -18.5], 52, -0.04), cam(T, [0.15, 1.08, -15.3], [0.12, 1.42, -18.5], 50, -0.05)),
   // 16 Then Sonny gives Donnie a job. (across the table)
   glide(15, cam(T, [2.7, 1.6, -15.9], [-0.3, 1.3, -17.3], 48, 0.02), cam(T, [2.4, 1.55, -16.05], [-0.3, 1.3, -17.3], 46, 0.02)),
   // 17 Kill a rival. (extreme close on Donnie)
@@ -92,8 +92,8 @@ const CAMS: Key[][] = [
   glide(19, cam(T, [0.95, 1.62, -4.7], [0.4, 1.65, -6.6], 34, 0.03), cam(T, [0.82, 1.63, -5.0], [0.4, 1.65, -6.6], 32, 0.05)),
   // 21 Weeks later, he vanished. (the empty back room)
   glide(20, cam(T, [2.9, 1.7, -15.85], [0, 1.0, -17.4], 48, 0), cam(T, [2.5, 1.6, -16.05], [0, 1.0, -17.4], 44, 0.02)),
-  // 22 Killed for letting Donnie in. (a newspaper on the wet street, the neon flickering)
-  glide(21, cam(T, [-1.6, 0.4, -1.0], [-0.6, 0.3, -3.6], 44, 0.05), cam(T, [-1.4, 0.45, -1.5], [-0.6, 0.3, -3.6], 42, 0.06)),
+  // 22 Killed for letting Donnie in. (the newspaper taped up in the lounge window, the neon flickering)
+  glide(21, cam(T, [-2.45, 1.52, -4.3], [-2.6, 1.5, -7.0], 40, 0.02), cam(T, [-2.5, 1.51, -4.7], [-2.6, 1.5, -7.0], 38, 0.03)),
   // 23 The mob put a half-million-dollar contract on Donnie's head. (high over the back-room table)
   glide(22, cam(T, [0.7, 2.6, -15.9], [0, 0.8, -17.4], 46, 0), cam(T, [0.6, 2.45, -16.1], [0, 0.8, -17.4], 42, 0.03)),
   // 24 His work helped send over a hundred mobsters to prison. (police lights on the street)
@@ -114,8 +114,8 @@ export const camAt = (f: number): Cam => {
   }
   return c;
 };
-export const DOF: Record<number, number> = { 1: 0, 2: 3, 3: 10, 4: 15, 5: 13, 6: 11, 7: 8, 8: 12, 9: 10, 10: 11, 11: 15, 12: 10, 13: 9, 14: 13, 15: 12, 16: 11, 17: 16, 18: 9, 19: 10, 20: 15,
-  21: 12, 22: 13, 23: 10, 24: 7, 25: 12, 26: 0 };
+export const DOF: Record<number, number> = { 1: 0, 2: 3, 3: 10, 4: 6, 5: 6, 6: 11, 7: 8, 8: 12, 9: 10, 10: 0, 11: 15, 12: 10, 13: 0, 14: 13, 15: 4, 16: 11, 17: 16, 18: 9, 19: 10, 20: 15,
+  21: 12, 22: 5, 23: 10, 24: 7, 25: 12, 26: 0 };
 export const shakeAt = (f: number) => { const t = f / FPS; let s = Math.sin(t * 0.9) * 0.003 + Math.sin(t * 1.7) * 0.0015;
   for (const [t0, a] of [[KW.fbi, 0.04], [KW.rat, 0.025], [KW.life, 0.04], [KW.kill, 0.05], [KW.vanished, 0.03], [KW.half, 0.035]] as [number, number][]) { const u = t - t0; if (u > 0 && u < 0.5) s += a * (1 - u / 0.5) * Math.sin(u * 70); }
   return s; };

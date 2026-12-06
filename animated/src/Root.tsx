@@ -20,6 +20,7 @@ import { MansaShort, MANSA_FRAMES } from "./videos/mansa/Mansa";
 import { DanceShort, DANCE_FRAMES } from "./videos/dance/Dance";
 import { TulipShort, TULIP_FRAMES } from "./videos/tulip/Tulip";
 import { BrascoShort, BRASCO_FRAMES } from "./videos/brasco/Brasco";
+import { TitleStyles, TITLE_STYLES_FRAMES } from "./videos/brasco/BTitles";
 import { CharacterSheet, CharacterChoices, CharacterPrototypes, PROTO_H } from "./videos/charsheet/CharSheet";
 import { TestCube } from "./Test";
 
@@ -36,6 +37,7 @@ export const Root: React.FC = () => (
     <Composition id="MansaShort" component={MansaShort} durationInFrames={MANSA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DanceShort" component={DanceShort} durationInFrames={DANCE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="TulipShort" component={TulipShort} durationInFrames={TULIP_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="TitleStyles" component={TitleStyles} durationInFrames={TITLE_STYLES_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BrascoShort" component={BrascoShort} durationInFrames={BRASCO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={1} fps={30} width={1920} height={1080} />
     <Composition id="CharacterPrototypes" component={CharacterPrototypes} durationInFrames={1} fps={30} width={1920} height={PROTO_H} />

@@ -85,6 +85,8 @@ export const nycBuilding = (seed: number, w: number, floors: number, brown: bool
   g.userData.H = H; return g; };
 
 /** the mob lounge room inside the bar building (front z = 0, room z in [-11.7, -0.3], x in [-4.7, 4.7]) with the back room behind a partition at z = -8.4 */
+/** back-room chair angles around the round table (0 = toward the doorway side): three close together on the far side, two in front */
+export const CHAIR_A = [0.87, 2.36, Math.PI, 3.93, 5.41];
 export const barRoom = () => { const b = new Build(); b.mat("floor", lam("#ffffff", tileTex()), 0.5).mat("carpet", lam("#ffffff", carpetTex()), 0.6).mat("panel", lam("#ffffff", panelTex()), 0.5).mat("wall", lam("#3a2a2a")).mat("ceil", lam("#2a2224"))
   .mat("bar", lam("#5a2e18")).mat("top", lam("#2a1a14")).mat("chrome", lam("#c8ccd4")).mat("vinyl", lam("#8a1a22")).mat("felt", lam("#1e6a3a")).mat("bottleG", lam("#2a6a3a")).mat("bottleA", lam("#a8601e")).mat("bottleC", lam("#d8e0e8"))
   .mat("mirror", lam("#4a5a6a")).mat("lamp", M("blamp", () => new THREE.MeshBasicMaterial({ color: "#ffd890" })), 0, true).mat("juke", M("bjuke", () => new THREE.MeshBasicMaterial({ color: "#ff7ab0" })), 0, true).mat("jukeY", M("bjukeY", () => new THREE.MeshBasicMaterial({ color: "#ffd04a" })), 0, true)
@@ -112,7 +114,7 @@ export const barRoom = () => { const b = new Build(); b.mat("floor", lam("#fffff
   for (const [lx, lz] of [[-2.9, -2.6], [-2.9, -4.6], [-2.9, -6.6], [0, -4.4], [0, -5.8]] as [number, number][]) { b.box("chrome", [lx - 0.01, 2.8, lz - 0.01], [lx + 0.01, 3.42, lz + 0.01]); b.geo("felt", new THREE.ConeGeometry(0.3, 0.25, 12, 1, true), [lx, 2.75, lz]); b.geo("lamp", new THREE.SphereGeometry(0.09, 8, 6), [lx, 2.65, lz]); b.lights.push([lx, 2.55, lz]); }
   // the back room: round table, chairs, cards, cash, espresso cups, ashtray, a hanging lamp
   b.geo("top", new THREE.CylinderGeometry(0.9, 0.9, 0.06, 24), [0, 0.76, -10.1]); b.geo("bar", new THREE.CylinderGeometry(0.1, 0.3, 0.74, 10), [0, 0.37, -10.1]);
-  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 + 0.4, cx = Math.sin(a) * 1.25, cz = -10.1 + Math.cos(a) * 1.25; b.box("bar", [cx - 0.24, 0.42, cz - 0.24], [cx + 0.24, 0.48, cz + 0.24]); b.box("bar", [cx - 0.2, 0, cz - 0.2], [cx + 0.2, 0.42, cz + 0.2]); }
+  for (let k = 0; k < 5; k++) { const a = CHAIR_A[k], cx = Math.sin(a) * 1.25, cz = -10.1 + Math.cos(a) * 1.25; b.box("bar", [cx - 0.24, 0.42, cz - 0.24], [cx + 0.24, 0.48, cz + 0.24]); b.box("bar", [cx - 0.2, 0, cz - 0.2], [cx + 0.2, 0.42, cz + 0.2]); }
   for (let k = 0; k < 4; k++) b.box("cash", [-0.4 + k * 0.12, 0.79, -10.0 + (k % 2) * 0.1], [-0.25 + k * 0.12, 0.83, -9.88 + (k % 2) * 0.1]); for (let k = 0; k < 5; k++) b.box("card", [0.2 + k * 0.05, 0.79, -10.3 - k * 0.04], [0.3 + k * 0.05, 0.795, -10.16 - k * 0.04]);
   for (let k = 0; k < 3; k++) b.geo("cup", new THREE.CylinderGeometry(0.04, 0.035, 0.06, 10), [-0.5 + k * 0.5, 0.82, -10.55]); b.geo("ash", new THREE.CylinderGeometry(0.09, 0.08, 0.03, 12), [0.45, 0.8, -9.8]);
   b.box("chrome", [-0.01, 2.6, -10.11], [0.01, 3.42, -10.09]); b.geo("vinyl", new THREE.ConeGeometry(0.42, 0.3, 14, 1, true), [0, 2.55, -10.1]); b.geo("lamp", new THREE.SphereGeometry(0.1, 8, 6), [0, 2.45, -10.1]); b.lights.push([0, 2.35, -10.1]);
