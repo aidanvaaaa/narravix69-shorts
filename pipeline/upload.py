@@ -29,6 +29,8 @@ def youtube(path, plan):
                         "tags": plan["hashtags"], "categoryId": "24"},
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
                        "containsSyntheticMedia": False}}
+    if plan.get("publish_at"):  # scheduled: upload private, YouTube makes it public at this UTC time
+        body["status"]["privacyStatus"] = "private"; body["status"]["publishAt"] = plan["publish_at"]
     req = yt.videos().insert(part="snippet,status", body=body,
                              media_body=MediaFileUpload(str(path), mimetype="video/mp4", resumable=True))
     resp = None
@@ -36,6 +38,8 @@ def youtube(path, plan):
         _, resp = req.next_chunk()
     vid = resp["id"]
     status = resp.get("status", {}).get("privacyStatus")
+    if plan.get("publish_at") and resp.get("status", {}).get("publishAt"):
+        return {"ok": True, "url": f"https://youtube.com/shorts/{vid}", "msg": f"YouTube: scheduled for {resp['status']['publishAt']}"}
     note = "" if status == "public" else " (YouTube set it to PRIVATE: the Google project needs the API audit before uploads can be public)"
     return {"ok": True, "url": f"https://youtube.com/shorts/{vid}", "msg": f"YouTube: {status}{note}"}
 
