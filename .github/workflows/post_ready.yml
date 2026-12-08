@@ -43,6 +43,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: mkdir -p ready && gh release download "${{ inputs.release }}" -p "${{ inputs.video }}" -D ready --clobber
+      - name: Join split video parts (files over 100 MB)
+        run: if ls "ready/${{ inputs.video }}".part* >/dev/null 2>&1; then cat "ready/${{ inputs.video }}".part* > "ready/${{ inputs.video }}"; ls -la "ready/${{ inputs.video }}"; sha256sum "ready/${{ inputs.video }}"; fi
       - name: Post
         env:
           VIDEO: ready/${{ inputs.video }}
