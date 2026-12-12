@@ -37,11 +37,18 @@ def youtube(path, plan):
     while resp is None:
         _, resp = req.next_chunk()
     vid = resp["id"]
+    thumb_msg = ""
+    if plan.get("thumbnail") and os.path.exists(plan["thumbnail"]):
+        try:
+            yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(plan["thumbnail"], mimetype="image/jpeg")).execute()
+            thumb_msg = " + thumbnail set"
+        except Exception as e:  # e.g. channel not verified for custom thumbnails
+            thumb_msg = f" (thumbnail not set: {str(e)[:200]})"
     status = resp.get("status", {}).get("privacyStatus")
     if plan.get("publish_at") and resp.get("status", {}).get("publishAt"):
-        return {"ok": True, "url": f"https://youtube.com/shorts/{vid}", "msg": f"YouTube: scheduled for {resp['status']['publishAt']}"}
+        return {"ok": True, "url": f"https://youtube.com/shorts/{vid}", "msg": f"YouTube: scheduled for {resp['status']['publishAt']}{thumb_msg}"}
     note = "" if status == "public" else " (YouTube set it to PRIVATE: the Google project needs the API audit before uploads can be public)"
-    return {"ok": True, "url": f"https://youtube.com/shorts/{vid}", "msg": f"YouTube: {status}{note}"}
+    return {"ok": True, "url": f"https://youtube.com/shorts/{vid}", "msg": f"YouTube: {status}{note}{thumb_msg}"}
 
 
 # --------------------------------------------------------------- Instagram
